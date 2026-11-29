@@ -22,7 +22,7 @@ client = ["dep:uuid"]
 [dependencies]
 fs-person = { path = "../fs-person", version = "0.0.3" }
 # One source per library, the same as fs-person and the planning module (rev AND version, licence gate).
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec43363a6ffcfae9044f9b03a9ce291563c1b9a3", version = "0.1.4" } # PROVISIONAL: branch head unreviewed/pin-interfaces-1eb7daae; re-pin to fs-rpc main after it lands
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec43363a6ffcfae9044f9b03a9ce291563c1b9a3", version = "0.1.4" }
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0" }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11" }
 capnp = "0.27"
