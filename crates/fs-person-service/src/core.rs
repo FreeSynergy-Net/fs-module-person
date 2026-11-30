@@ -89,7 +89,7 @@ impl<R: PersonRepo + 'static> ModuleCore for PersonCore<R> {
 
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let Some(form) = served(&q.form) else {
-            let why = "this module draws me@1.0, rows@1.0, tiles@1.1 and single-record@1.2";
+            let why = "this module draws me@1.0.0, rows@1.0, tiles@1.1 and single-record@1.2";
             return Err(refuse("unknown-form", 404, why));
         };
         if refused(self.rules(), cx).is_some() {

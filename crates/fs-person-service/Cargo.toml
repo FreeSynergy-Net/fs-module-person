@@ -22,8 +22,8 @@ client = ["dep:uuid"]
 [dependencies]
 fs-person = { path = "../fs-person", version = "0.0.3" }
 # One source per library, the same as fs-person and the planning module (rev AND version, licence gate).
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "b07ef0ddfa9b3773fdf64795a52d70cc06349158", version = "0.1.4" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "55f100f5e924afc61baec8dc1e1b9b8250bf48f5", version = "0.1.4" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0" }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11" }
 capnp = "0.27"
 capnp-rpc = "0.27"
@@ -40,7 +40,7 @@ name = "sample_client"
 required-features = ["client"]
 
 [dev-dependencies]
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
 uuid = "1"

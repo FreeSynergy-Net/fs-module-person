@@ -33,7 +33,7 @@ pub const PAGE_MAX: u32 = 500;
 /// Which of its forms a key names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Served {
-    /// `me@1.0`.
+    /// `me@1.0.0`.
     Me,
     /// `rows@1.0`.
     Rows,

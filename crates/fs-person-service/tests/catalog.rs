@@ -86,16 +86,21 @@ fn check_entry(f: &Value) {
         let channel: &Channel = form
             .channel(name)
             .unwrap_or_else(|| panic!("{key}: `{name}` is no channel of the form"));
-        assert!(
-            !channel.accepts(Art::Command),
-            "{key}: `{name}` is a command, nothing writes"
-        );
         let fields = mapped(f, name);
         assert!(
             channel.count.allows(fields.len()),
             "{key}: `{name}` maps {} fields",
             fields.len()
         );
+        if channel.accepts(Art::Command) {
+            // forms.txt carries a command on this channel: the mapped value must be a command key of this module
+            // (a form that writes nothing maps none, see `the_service_names_the_versions_the_catalog_declares`)
+            assert!(
+                fields.iter().all(|c| commands().contains(c)),
+                "{key}: `{name}` maps {fields:?}, not a command of catalog/commands.json"
+            );
+            continue;
+        }
         if channel.accepts(Art::Records) {
             continue;
         }
@@ -122,9 +127,9 @@ fn check_entry(f: &Value) {
 fn the_catalog_agrees_with_forms_txt() {
     let forms = catalog();
     assert_eq!(forms.len(), 4, "me, rows, tiles, single-record");
-    // `me` is the form of this module's own contract (scope own-contract): forms.txt does not know it, so nothing is compared
-    assert!(find_key("me@1.0.0").is_none());
-    for f in forms.iter().filter(|f| f["name"] != "me") {
+    // `me` is in the catalog of fs-interfaces since 4d2e804f, so it is compared like the other three
+    assert!(find_key("me@1.0.0").is_some());
+    for f in &forms {
         check_entry(f);
     }
 }
@@ -157,7 +162,7 @@ fn the_tiles_show_the_four_facts_of_the_decision_and_nothing_writes() {
     assert_eq!(mapped(&tiles, "label"), ["label"]);
     assert_eq!(mapped(&tiles, "state"), ["state"]);
     assert_eq!(mapped(&tiles, "preview"), ["media"]);
-    // no command channel: `open` and `actions` are not mapped (checked in `check_entry` too: no channel accepts a command)
+    // no command channel: `open` and `actions` are not mapped (`check_entry` maps a command channel only where forms.txt carries one)
     assert!(tiles["map"].get("open").is_none() && tiles["map"].get("actions").is_none());
     // the facts are the columns of the list that the form can carry (`nicknames` is a column, not a fact)
     let rows = entry("rows");
@@ -197,4 +202,15 @@ fn the_list_has_the_columns_and_the_record_has_the_fields_of_the_decision() {
             assert_eq!(declared, word(f.basic), "{}", f.name);
         }
     }
+}
+
+/// The command keys (`capability`) of `catalog/commands.json`.
+fn commands() -> Vec<String> {
+    let v: Value = serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+    v["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["capability"].as_str().unwrap().to_owned())
+        .collect()
 }

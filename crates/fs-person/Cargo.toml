@@ -18,17 +18,17 @@ tokio = { version = "1", features = ["rt"] }
 capnp = "0.27"
 # One source per library, pinned to the landed main heads (rev AND version, licence gate). fs-types is the rev that
 # fs-interfaces and fs-objects use (722d3ce0), so there is ONE copy of `PersonRef` (a different rev would be a second crate).
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0" }
 # The one JSContact card (RFC 9553) of FreeSynergy: typed model, no store, no clock (own `Error`, uid and time as parameters).
 fs-lib-jscontact = { git = "https://github.com/FreeSynergy-Net/fs-lib-jscontact", rev = "4d47badc3273b9ba8190cc5034e4477200710389", version = "0.0.1" }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11" }
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "722d3ce0156711d40cb278f2e835e865d9448290", version = "0.0.7" }
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0" }
+fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0" }
 
 [dev-dependencies]
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "1eb7daae7a1edb9e3f70fba7267d91cf8955a34f", version = "0.3.0", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0", features = ["fake"] }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11", features = ["testing"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # The pairing check of the texts (en/de, same variables); the same rev as every other crate of the graph.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4a923bbc843f07534376213a04ee9e2806070611", version = "0.1.0", features = ["compile"] }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed", version = "0.1.0", features = ["compile"] }
