@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pin wave 16 (only pins and lock, no code): `fs-rpc` `rev b07ef0dd` (was `ec43363a`; one fs-components rev in the graph). Written with the help of Claude (Anthropic).
+- Auf Deutsch: Pin-Welle 16 (nur Pins und Lock, kein Code): `fs-rpc` `rev b07ef0dd` (war `ec43363a`; eine fs-components-Rev im Graph). Geschrieben mit Hilfe von Claude (Anthropic).
+
 - Pins (r3, only pins and lock): `fs-interfaces` and `fs-person-directory` `rev 1eb7daae` (capabilities `person.profile.create`, `person.update`, `person.delete`); `fs-rpc` `ec43363a` is now main of fs-rpc (landed 27.11.), no re-pin needed. Written with the help of Claude (Anthropic).
 - Auf Deutsch: Pins (r3, nur Pins und Lock): `fs-interfaces` und `fs-person-directory` `rev 1eb7daae` (Fähigkeiten `person.profile.create/update/delete`); `fs-rpc` VORLÄUFIG auf dem Branch-Kopf `ec43363a` (`unreviewed/pin-interfaces-1eb7daae`), vor dem Landen auf fs-rpc main umzupinnen. Geschrieben mit Hilfe von Claude (Anthropic).
 

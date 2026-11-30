@@ -766,7 +766,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=ec43363a6ffcfae9044f9b03a9ce291563c1b9a3#ec43363a6ffcfae9044f9b03a9ce291563c1b9a3"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=b07ef0ddfa9b3773fdf64795a52d70cc06349158#b07ef0ddfa9b3773fdf64795a52d70cc06349158"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -786,7 +786,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=ec43363a6ffcfae9044f9b03a9ce291563c1b9a3#ec43363a6ffcfae9044f9b03a9ce291563c1b9a3"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=b07ef0ddfa9b3773fdf64795a52d70cc06349158#b07ef0ddfa9b3773fdf64795a52d70cc06349158"
 dependencies = [
  "windows-sys 0.61.2",
 ]
