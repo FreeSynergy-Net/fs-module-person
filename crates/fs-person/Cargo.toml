@@ -31,4 +31,4 @@ fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # The pairing check of the texts (en/de, same variables); the same rev as every other crate of the graph.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "5acbb7be449b2cffc3f7375f41d801133d843e24", version = "0.1.0", features = ["compile"] }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b760029fece346f6b10e1191c17665b519eee66b", version = "0.1.0", features = ["compile"] }

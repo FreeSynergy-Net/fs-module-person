@@ -731,7 +731,7 @@ dependencies = [
 [[package]]
 name = "fs-components-mf2"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=5acbb7be449b2cffc3f7375f41d801133d843e24#5acbb7be449b2cffc3f7375f41d801133d843e24"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=b760029fece346f6b10e1191c17665b519eee66b#b760029fece346f6b10e1191c17665b519eee66b"
 dependencies = [
  "fs-components-words",
  "icu_calendar",
@@ -746,7 +746,7 @@ dependencies = [
 [[package]]
 name = "fs-components-words"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=5acbb7be449b2cffc3f7375f41d801133d843e24#5acbb7be449b2cffc3f7375f41d801133d843e24"
+source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=b760029fece346f6b10e1191c17665b519eee66b#b760029fece346f6b10e1191c17665b519eee66b"
 
 [[package]]
 name = "fs-interfaces"
@@ -865,7 +865,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=7175f528ba5c513d367abfab60ce86b4f6431142#7175f528ba5c513d367abfab60ce86b4f6431142"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=e57e6071c5f7b7b7644e63c080f1a31c86ebaf92#e57e6071c5f7b7b7644e63c080f1a31c86ebaf92"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -885,7 +885,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=7175f528ba5c513d367abfab60ce86b4f6431142#7175f528ba5c513d367abfab60ce86b4f6431142"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=e57e6071c5f7b7b7644e63c080f1a31c86ebaf92#e57e6071c5f7b7b7644e63c080f1a31c86ebaf92"
 dependencies = [
  "windows-sys 0.61.2",
 ]
