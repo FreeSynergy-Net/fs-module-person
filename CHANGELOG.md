@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pin wave 21 (pins and lock, no version change; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components` crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI pin fs-release `7659dcc1`. `cargo tree -d` shows no fs-* twice. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Pin-Welle 21 (Pins und Lock, keine Versionsänderung; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components`-Crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI-Pin fs-release `7659dcc1`. `cargo tree -d` zeigt kein fs-* doppelt. Geschrieben von einem worker mit Hilfe von Claude (Anthropic).
+
 - Pin wave 19 (only pins and lock, no code, version number unchanged; worker C3): `fs-rpc` (with `fs-trusted-path`) `rev e57e6071` (was `7175f528`), dev dependency `fs-components-mf2` (with `fs-components-words`) `rev b760029f` (was `5acbb7be`; command dialog A1-A4 of fs-components); `fs-interfaces` stays `a249f174`. `cargo tree -d` shows no fs-* twice; the lock changes only the four source lines of these packages. Written with the help of Claude (Anthropic).
 - Auf Deutsch: Pin-Welle 19 (nur Pins und Lock, kein Code, Versionsnummer unverändert; worker C3): `fs-rpc` (mit `fs-trusted-path`) `rev e57e6071` (war `7175f528`), Dev-Abhängigkeit `fs-components-mf2` (mit `fs-components-words`) `rev b760029f` (war `5acbb7be`; Befehlsdialog A1-A4 von fs-components); `fs-interfaces` bleibt `a249f174`. `cargo tree -d` zeigt kein fs-* doppelt; das Lock ändert nur die vier Quellzeilen dieser Pakete. Geschrieben mit Hilfe von Claude (Anthropic).
 
