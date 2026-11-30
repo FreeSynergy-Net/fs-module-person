@@ -13,33 +13,33 @@
     {
       "capability": "person.profile.create", "call": "FormSource.invoke", "label": "person.cmd.profile-create", "access": "write",
       "params": [
-        { "path": "name", "type": "text", "required": true, "group": "person.group.contact", "hint": "person.hint.name", "order": 1 },
-        { "path": "email", "type": "text", "group": "person.group.contact", "hint": "person.hint.email", "order": 2 },
-        { "path": "phone", "type": "text", "group": "person.group.contact", "hint": "person.hint.phone", "order": 3 },
-        { "path": "organization", "type": "text", "group": "person.group.work", "hint": "person.hint.organization", "order": 4 },
-        { "path": "title", "type": "text", "group": "person.group.work", "hint": "person.hint.title", "order": 5 },
-        { "path": "address", "type": "text", "group": "person.group.address", "hint": "person.hint.address", "order": 6 },
-        { "path": "describes", "type": "text", "hint": "person.hint.describes", "order": 7 }
+        { "path": "name", "type": "text", "required": true, "group": "person.group.contact", "label": "person.name", "hint": "person.hint.name", "order": 1 },
+        { "path": "email", "type": "text", "group": "person.group.contact", "label": "person.param.email", "hint": "person.hint.email", "order": 2 },
+        { "path": "phone", "type": "text", "group": "person.group.contact", "label": "person.param.phone", "hint": "person.hint.phone", "order": 3 },
+        { "path": "organization", "type": "text", "group": "person.group.work", "label": "person.param.organization", "hint": "person.hint.organization", "order": 4 },
+        { "path": "title", "type": "text", "group": "person.group.work", "label": "person.param.title", "hint": "person.hint.title", "order": 5 },
+        { "path": "address", "type": "text", "group": "person.group.address", "label": "person.param.address", "hint": "person.hint.address", "order": 6 },
+        { "path": "describes", "type": "text", "label": "person.describes", "hint": "person.hint.describes", "order": 7 }
       ],
       "help": { "topic": "person-profile-create", "text": { "en": "Create a profile, a contact card without an account (a profile is never a person). The name is required; e-mail, phone, organization, title and address (one text) are optional, one value each; describes=me makes it the profile of the one person of this installation. The answer is the id of the new profile (urn:uuid:...). Who may call is the owner, the same as for me.create.", "de": "Legt ein Profil an, eine Kontaktkarte ohne Konto (ein Profil ist nie eine Person). Der Name ist Pflicht; E-Mail, Telefon, Organisation, Titel und Adresse (ein Text) sind frei, je ein Wert; describes=me macht es zum Profil der einen Person dieser Installation. Die Antwort ist die Id des neuen Profils (urn:uuid:...). Rufen darf der Eigentuemer, wie bei me.create." } }
     },
     {
       "capability": "person.update", "call": "FormSource.invoke", "label": "person.cmd.update", "access": "write",
       "params": [
-        { "path": "id", "type": "text", "hint": "person.hint.id", "order": 1 },
-        { "path": "name", "type": "text", "group": "person.group.contact", "hint": "person.hint.update-name", "order": 2 },
-        { "path": "email", "type": "text", "group": "person.group.contact", "hint": "person.hint.update-email", "order": 3 },
-        { "path": "phone", "type": "text", "group": "person.group.contact", "hint": "person.hint.update-phone", "order": 4 },
-        { "path": "organization", "type": "text", "group": "person.group.work", "hint": "person.hint.update-organization", "order": 5 },
-        { "path": "title", "type": "text", "group": "person.group.work", "hint": "person.hint.update-title", "order": 6 },
-        { "path": "address", "type": "text", "group": "person.group.address", "hint": "person.hint.update-address", "order": 7 }
+        { "path": "id", "type": "text", "label": "person.uid", "hint": "person.hint.id", "order": 1 },
+        { "path": "name", "type": "text", "group": "person.group.contact", "label": "person.name", "hint": "person.hint.update-name", "order": 2 },
+        { "path": "email", "type": "text", "group": "person.group.contact", "label": "person.param.email", "hint": "person.hint.update-email", "order": 3 },
+        { "path": "phone", "type": "text", "group": "person.group.contact", "label": "person.param.phone", "hint": "person.hint.update-phone", "order": 4 },
+        { "path": "organization", "type": "text", "group": "person.group.work", "label": "person.param.organization", "hint": "person.hint.update-organization", "order": 5 },
+        { "path": "title", "type": "text", "group": "person.group.work", "label": "person.param.title", "hint": "person.hint.update-title", "order": 6 },
+        { "path": "address", "type": "text", "group": "person.group.address", "label": "person.param.address", "hint": "person.hint.update-address", "order": 7 }
       ],
       "help": { "topic": "person-update", "text": { "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. Without id the profile that describes me is meant (none or several is refused). At least one field is needed, so send only the fields that changed. The sample data is read only.", "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Ohne id ist das Profil gemeint, das mich beschreibt (keines oder mehrere wird abgelehnt). Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
     },
     {
-      "capability": "person.delete", "call": "FormSource.invoke", "label": "person.cmd.delete", "access": "delete", "one_of": [["id", "record"]],
+      "capability": "person.delete", "call": "FormSource.invoke", "label": "person.cmd.delete", "access": "delete", "question": "person.ask.delete", "one_of": [["id", "record"]],
       "params": [
-        { "path": "id", "type": "text", "hint": "person.hint.delete-id", "order": 1 }
+        { "path": "id", "type": "text", "label": "person.uid", "hint": "person.hint.delete-id", "order": 1 }
       ],
       "help": { "topic": "person-delete", "text": { "en": "Delete a profile by its id. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", "de": "Loescht ein Profil anhand seiner Id. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
     }

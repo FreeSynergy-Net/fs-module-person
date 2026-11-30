@@ -19,15 +19,16 @@ fn ids(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The words `catalog/commands.json` names: the title of a command, the group and the hint of a parameter.
+/// The words `catalog/commands.json` names: the title and the question of a command, the group, the hint and the label of a parameter.
 fn command_words() -> BTreeSet<String> {
     let v: serde_json::Value =
         serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
     let mut out = BTreeSet::new();
     for c in v["commands"].as_array().unwrap() {
         out.extend(c["label"].as_str().map(str::to_owned));
+        out.extend(c["question"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
-            for key in ["group", "hint"] {
+            for key in ["group", "hint", "label"] {
                 out.extend(p[key].as_str().map(str::to_owned));
             }
         }

@@ -67,3 +67,11 @@ person.hint.update-phone = Neue erste Telefonnummer; leer entfernt sie
 person.hint.update-organization = Neue erste Organisation; leer entfernt sie
 person.hint.update-title = Neuer erster Titel; leer entfernt ihn
 person.hint.update-address = Neue erste Postadresse; leer entfernt sie
+
+# Wörter der Parameter (Beschriftung eines Feldes im Dialog; die Wörter des Kontakttyps werden wiederverwendet) und die Frage vor dem Löschen
+person.param.email = E-Mail-Adresse
+person.param.phone = Telefonnummer
+person.param.organization = Organisation
+person.param.title = Titel
+person.param.address = Adresse
+person.ask.delete = Kontakt „{$name}“ wirklich löschen?

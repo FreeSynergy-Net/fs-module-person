@@ -67,3 +67,11 @@ person.hint.update-phone = New first phone number; empty removes it
 person.hint.update-organization = New first organization; empty removes it
 person.hint.update-title = New first job title; empty removes it
 person.hint.update-address = New first postal address; empty removes it
+
+# Words of the parameters (label of a field in the dialog; the words of the contact type are reused) and the question before a delete
+person.param.email = Email address
+person.param.phone = Phone number
+person.param.organization = Organization
+person.param.title = Title
+person.param.address = Address
+person.ask.delete = Delete the contact “{$name}”?
