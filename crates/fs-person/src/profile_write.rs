@@ -14,6 +14,7 @@ use fs_objects::{
 
 use crate::Profile;
 use crate::profile::{CONTENT_TYPE, TYPE};
+use crate::profile_patch::{apply, fill_new};
 
 /// What a new profile (a contact without an account) is made of.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -24,6 +25,12 @@ pub struct NewProfile {
     pub email: Option<String>,
     /// One phone number, if given.
     pub phone: Option<String>,
+    /// One organization (RFC 9553 `organizations`, its name), if given.
+    pub organization: Option<String>,
+    /// One job title (RFC 9553 `titles`), if given.
+    pub title: Option<String>,
+    /// One postal address as one text (RFC 9553 `addresses`, `full`), if given.
+    pub address: Option<String>,
     /// Whom the profile describes (an IRI such as `urn:uuid:...`), or `None` for a written-down contact.
     pub describes: Option<String>,
 }
@@ -39,8 +46,8 @@ impl NewProfile {
     }
 }
 
-/// A change of a card: the fields that are `Some` are set, the others stay. For `email` and `phone` an empty text removes the
-/// field. Only the FIRST e-mail and the FIRST phone (the first id of the card) are the field here; further ones stay as they are.
+/// A change of a card: the fields that are `Some` are set, the others stay. For every field but `name` an empty text removes the
+/// field. Only the FIRST e-mail, phone, organization, title and address (the first id of the card) are the field here; further ones stay as they are.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ProfilePatch {
     /// The new display name; not empty after trimming.
@@ -49,13 +56,24 @@ pub struct ProfilePatch {
     pub email: Option<String>,
     /// The new first phone number; empty = remove it.
     pub phone: Option<String>,
+    /// The new first organization name; empty = remove it.
+    pub organization: Option<String>,
+    /// The new first job title; empty = remove it.
+    pub title: Option<String>,
+    /// The new first postal address (one text); empty = remove it.
+    pub address: Option<String>,
 }
 
 impl ProfilePatch {
     /// Whether the patch changes nothing.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.name.is_none() && self.email.is_none() && self.phone.is_none()
+        self.name.is_none()
+            && self.email.is_none()
+            && self.phone.is_none()
+            && self.organization.is_none()
+            && self.title.is_none()
+            && self.address.is_none()
     }
 }
 
@@ -109,7 +127,7 @@ fn utc(t: &Timestamp) -> String {
     t.format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
-fn checked(card: &Card) -> Result<()> {
+pub(crate) fn checked(card: &Card) -> Result<()> {
     validate(card).map_err(|e| Error::Invalid(format!("the card is not valid: {e}")))
 }
 
@@ -122,7 +140,7 @@ fn done(outcome: Outcome) -> Result<()> {
     }
 }
 
-fn name_of(text: &str) -> Result<&str> {
+pub(crate) fn name_of(text: &str) -> Result<&str> {
     match text.trim() {
         "" => Err(Error::Invalid("the name of a profile is empty".into())),
         name => Ok(name),
@@ -138,12 +156,16 @@ pub(crate) async fn create_in<S: Store + ?Sized>(
     let mut e = Envelope::new(TYPE, name);
     e.describes = new.describes.clone();
     let mut card = Card::individual(name, format!("urn:uuid:{}", e.id), &utc(&e.published));
-    for email in new.email.iter().filter(|t| !t.trim().is_empty()) {
-        card.add_email(email.trim());
-    }
-    for phone in new.phone.iter().filter(|t| !t.trim().is_empty()) {
-        card.add_phone(phone.trim());
-    }
+    fill_new(
+        &mut card,
+        new.email.as_deref(),
+        new.phone.as_deref(),
+        [
+            new.organization.as_deref(),
+            new.title.as_deref(),
+            new.address.as_deref(),
+        ],
+    );
     checked(&card)?;
     let object = StoredObject::new(e, CONTENT_TYPE, card.to_value());
     let made = Profile::from_object(&object)?;
@@ -153,54 +175,6 @@ pub(crate) async fn create_in<S: Store + ?Sized>(
     };
     done(store.write_by(by, vec![write]).await?)?;
     Ok(made)
-}
-
-/// The first value of a card's map by key order (`e1`, `e2` ...), as the field of the patch.
-fn first_key<T>(map: &fs_lib_jscontact::card::Map<T>) -> Option<String> {
-    map.keys().next().cloned()
-}
-
-fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<()> {
-    if let Some(name) = &patch.name {
-        let name = name_of(name)?;
-        let n = card.name.get_or_insert_with(Default::default);
-        n.full = Some(name.to_owned());
-        n.components.clear();
-    }
-    if let Some(email) = &patch.email {
-        match (first_key(&card.emails), email.trim()) {
-            (Some(k), "") => {
-                card.emails.remove(&k);
-            }
-            (Some(k), text) => {
-                if let Some(e) = card.emails.get_mut(&k) {
-                    text.clone_into(&mut e.address);
-                }
-            }
-            (None, "") => {}
-            (None, text) => {
-                card.add_email(text);
-            }
-        }
-    }
-    if let Some(phone) = &patch.phone {
-        match (first_key(&card.phones), phone.trim()) {
-            (Some(k), "") => {
-                card.phones.remove(&k);
-            }
-            (Some(k), text) => {
-                if let Some(p) = card.phones.get_mut(&k) {
-                    text.clone_into(&mut p.number);
-                }
-            }
-            (None, "") => {}
-            (None, text) => {
-                card.add_phone(text);
-            }
-        }
-    }
-    card.updated = Some(now.to_owned());
-    checked(card)
 }
 
 pub(crate) async fn update_in<S: Store + ?Sized>(

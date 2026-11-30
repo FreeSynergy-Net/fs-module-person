@@ -43,3 +43,27 @@ person.keywords = Stichwörter
 person.notes = Notizen
 person.personal-info = Persönliche Angaben
 person.describes = Beschreibt Person
+
+# Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
+person.cmd.me-create = Mich anlegen
+person.cmd.profile-create = Neuer Kontakt
+person.cmd.update = Kontakt bearbeiten
+person.cmd.delete = Kontakt löschen
+person.group.contact = Kontakt
+person.group.work = Arbeit
+person.group.address = Adresse
+person.hint.name = Anzeigename (Pflicht)
+person.hint.email = E-Mail-Adresse
+person.hint.phone = Telefonnummer
+person.hint.organization = Organisation oder Firma
+person.hint.title = Titel oder Rolle
+person.hint.address = Postadresse als ein Text
+person.hint.describes = „me“ schreiben, damit es das Profil der Person dieser Installation wird; leer lassen für einen Kontakt
+person.hint.id = Id des Kontakts (urn:uuid:...); leer heißt das Profil, das mich beschreibt
+person.hint.delete-id = Id des Kontakts (urn:uuid:...)
+person.hint.update-name = Neuer Anzeigename; er darf nicht leer sein
+person.hint.update-email = Neue erste E-Mail-Adresse; leer entfernt sie
+person.hint.update-phone = Neue erste Telefonnummer; leer entfernt sie
+person.hint.update-organization = Neue erste Organisation; leer entfernt sie
+person.hint.update-title = Neuer erster Titel; leer entfernt ihn
+person.hint.update-address = Neue erste Postadresse; leer entfernt sie

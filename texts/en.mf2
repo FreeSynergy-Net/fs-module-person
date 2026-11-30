@@ -43,3 +43,27 @@ person.keywords = Keywords
 person.notes = Notes
 person.personal-info = Personal details
 person.describes = Describes
+
+# Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
+person.cmd.me-create = Create me
+person.cmd.profile-create = New contact
+person.cmd.update = Edit contact
+person.cmd.delete = Delete contact
+person.group.contact = Contact
+person.group.work = Work
+person.group.address = Address
+person.hint.name = Display name (required)
+person.hint.email = E-mail address
+person.hint.phone = Phone number
+person.hint.organization = Organization or company
+person.hint.title = Job title or role
+person.hint.address = Postal address as one text
+person.hint.describes = Write "me" to make this the profile of the person of this installation; leave empty for a contact
+person.hint.id = Id of the contact (urn:uuid:...); empty means the profile that describes me
+person.hint.delete-id = Id of the contact (urn:uuid:...)
+person.hint.update-name = New display name; it cannot be empty
+person.hint.update-email = New first e-mail address; empty removes it
+person.hint.update-phone = New first phone number; empty removes it
+person.hint.update-organization = New first organization; empty removes it
+person.hint.update-title = New first job title; empty removes it
+person.hint.update-address = New first postal address; empty removes it

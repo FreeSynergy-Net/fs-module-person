@@ -1,4 +1,4 @@
-//! The words of the module: `texts/en.mf2` and `texts/de.mf2` pair up, and cover exactly the labels of the type catalog.
+//! The words of the module: `texts/en.mf2` and `texts/de.mf2` pair up, and cover exactly the labels of the type catalog and the words of `catalog/commands.json`.
 //!
 //! Pattern: Coverage test – the labels come from `ProfileType::describe()` (the one source), the words are the sources of
 //! `pack-texts`; a missing word or a word without a label is red.
@@ -19,9 +19,26 @@ fn ids(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
+/// The words `catalog/commands.json` names: the title of a command, the group and the hint of a parameter.
+fn command_words() -> BTreeSet<String> {
+    let v: serde_json::Value =
+        serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+    let mut out = BTreeSet::new();
+    for c in v["commands"].as_array().unwrap() {
+        out.extend(c["label"].as_str().map(str::to_owned));
+        for p in c["params"].as_array().unwrap() {
+            for key in ["group", "hint"] {
+                out.extend(p[key].as_str().map(str::to_owned));
+            }
+        }
+    }
+    out
+}
+
 fn labels() -> BTreeSet<String> {
     let d = ProfileType::describe();
     let mut out = BTreeSet::from([d.label.clone()]);
+    out.extend(command_words());
     for f in d.fields {
         out.extend(f.choices.iter().map(|c| format!("{}.{c}", f.label)));
         out.insert(f.label);

@@ -24,14 +24,33 @@ use crate::pages::profile_id;
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
 pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
-/// `person.update`: change the name, e-mail or phone of a profile (or of "me" without an `id`).
+/// `person.update`: change the name, e-mail, phone, organization, title or address of a profile (or of "me" without an `id`).
 pub const COMMAND_UPDATE: &str = "person.update";
 /// `person.delete`: delete a profile, never "me".
 pub const COMMAND_DELETE: &str = "person.delete";
 
-const CREATE_ARGS: [&str; 4] = ["name", "email", "phone", "describes"];
-const UPDATE_ARGS: [&str; 4] = ["id", "name", "email", "phone"];
-const DELETE_ARGS: [&str; 1] = ["id"];
+/// The arguments `person.profile.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
+pub const CREATE_ARGS: [&str; 7] = [
+    "name",
+    "email",
+    "phone",
+    "organization",
+    "title",
+    "address",
+    "describes",
+];
+/// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
+pub const UPDATE_ARGS: [&str; 7] = [
+    "id",
+    "name",
+    "email",
+    "phone",
+    "organization",
+    "title",
+    "address",
+];
+/// The arguments `person.delete` takes.
+pub const DELETE_ARGS: [&str; 1] = ["id"];
 
 /// The only value of `describes` that is taken: the profile then describes the one person of this installation.
 pub const DESCRIBES_ME: &str = "me";
@@ -143,7 +162,7 @@ fn made(profile: &Profile, text: &str) -> Applied {
     done
 }
 
-/// `person.profile.create`: `name` (required) and optional `email`, `phone`, `describes` (only `me`).
+/// `person.profile.create`: `name` (required) and optional `email`, `phone`, `organization`, `title`, `address`, `describes` (only `me`).
 pub(crate) async fn create<R: PersonRepo + ?Sized>(
     repo: &R,
     cx: &Context,
@@ -184,6 +203,9 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
         name,
         email: got.remove("email").filter(|t| !t.is_empty()),
         phone: got.remove("phone").filter(|t| !t.is_empty()),
+        organization: got.remove("organization").filter(|t| !t.is_empty()),
+        title: got.remove("title").filter(|t| !t.is_empty()),
+        address: got.remove("address").filter(|t| !t.is_empty()),
         describes,
     };
     let profile = repo
@@ -193,7 +215,7 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
     Ok(made(&profile, "profile-created"))
 }
 
-/// `person.update`: `id` (none = the profile of "me") and at least one of `name`, `email`, `phone`; empty `email` or `phone` removes it.
+/// `person.update`: `id` (none = the profile of "me") and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`; an empty one but `name` removes it.
 pub(crate) async fn update<R: PersonRepo + ?Sized>(
     repo: &R,
     cx: &Context,
@@ -205,9 +227,14 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         name: got.remove("name"),
         email: got.remove("email"),
         phone: got.remove("phone"),
+        organization: got.remove("organization"),
+        title: got.remove("title"),
+        address: got.remove("address"),
     };
     if patch.is_empty() {
-        return Err(bad("the change names no field (name, email, phone)"));
+        return Err(bad(
+            "the change names no field (name, email, phone, organization, title, address)",
+        ));
     }
     if patch.name.as_deref().is_some_and(|n| n.trim().is_empty()) {
         return Err(bad("`name` is empty: a profile needs a name"));
