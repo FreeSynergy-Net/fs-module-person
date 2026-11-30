@@ -1,10 +1,12 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
-//! Pattern: Contract test – the file is read as plain JSON (names and types as in the contract of fs-interfaces `fs-module`), the
+//! Pattern: Contract test – the file is read as plain JSON and by `fs_module::read_commands` (the reader of the host; names and
+//! types as in the contract of fs-interfaces `fs-module`), the
 //! argument lists of the service and the words of `texts/` are the truth it must agree with.
 
 use std::collections::BTreeSet;
 
+use fs_module::{Access, CommandKind, ParamKind, read_commands};
 use fs_person_service::{CREATE_ARGS, DELETE_ARGS, UPDATE_ARGS};
 use serde_json::Value;
 
@@ -75,8 +77,12 @@ fn only_what_the_service_does_is_declared() {
             "{}: a revert the module does not have",
             c["capability"]
         );
-        assert!(
-            c.get("one_of").is_none(),
+        // the only alternative: `person.delete` takes the profile as `record` or as `id`
+        let want =
+            (c["capability"] == "person.delete").then(|| serde_json::json!([["id", "record"]]));
+        assert_eq!(
+            c.get("one_of").cloned(),
+            want,
             "{}: a one_of the service does not know",
             c["capability"]
         );
@@ -95,7 +101,12 @@ fn only_what_the_service_does_is_declared() {
         .map(|p| p["path"].as_str().unwrap())
         .collect();
     assert_eq!(required, ["name"]);
-    assert_eq!(command("person.delete")["params"][0]["required"], true);
+    // delete: `id` is not required alone, it is one of `record` / `id` (`one_of`)
+    assert!(
+        command("person.delete")["params"][0]
+            .get("required")
+            .is_none()
+    );
     // update: nothing is required (no id = the profile of me; the field check is the service's)
     assert!(
         command("person.update")["params"]
@@ -152,4 +163,81 @@ fn a_group_is_one_run_of_the_order() {
             previous = Some(*g);
         }
     }
+}
+
+/// On what a command works, as the service treats it: `me.create` and `person.profile.create` are about the set, `person.update`
+/// and `person.delete` about one profile (`core.rs`: a record, or `id`, or me).
+fn kind_of(key: &str) -> CommandKind {
+    if key.ends_with(".create") {
+        CommandKind::Set
+    } else {
+        CommandKind::Record
+    }
+}
+
+#[test]
+fn the_reader_of_the_host_reads_the_same_declaration() {
+    // `fs_module::read_commands` is what the host calls; what it makes of the file must be what the module declares
+    let read = read_commands(include_str!("../../../catalog/commands.json"), kind_of).unwrap();
+    let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        [
+            "me.create",
+            "person.profile.create",
+            "person.update",
+            "person.delete"
+        ]
+    );
+    for c in &read {
+        assert!(c.label.as_deref().unwrap().starts_with("person.cmd."));
+        assert_eq!(c.revert, None, "{}", c.key);
+        assert_eq!(c.kind, kind_of(&c.key), "{}", c.key);
+        let want = if c.key == "person.delete" {
+            Access::Delete
+        } else {
+            Access::Write
+        };
+        assert_eq!(c.access, Some(want), "{}", c.key);
+        let (mut last, mut group) = (0.0, None::<&str>);
+        let mut seen = BTreeSet::new();
+        for p in &c.params {
+            assert_eq!(p.kind, Some(ParamKind::from_word("text")), "{}", p.name);
+            assert!(!p.repeats && p.choices.is_empty() && p.default.is_empty());
+            assert!(
+                p.hint
+                    .as_deref()
+                    .is_some_and(|h| h.starts_with("person.hint."))
+            );
+            let order = p.order.unwrap();
+            assert!(order > last, "{}: order does not rise", p.name);
+            last = order;
+            if p.group.as_deref() != group {
+                if let Some(g) = p.group.as_deref() {
+                    assert!(seen.insert(g), "{}: group {g} is split", c.key);
+                    assert!(g.starts_with("person.group."), "{g}");
+                }
+                group = p.group.as_deref();
+            }
+        }
+    }
+    let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
+    assert_eq!(delete.one_of, [["id", "record"]]);
+    assert!(delete.params.iter().all(|p| !p.required));
+    let create = read
+        .iter()
+        .find(|c| c.key == "person.profile.create")
+        .unwrap();
+    let required: Vec<_> = create
+        .params
+        .iter()
+        .filter(|p| p.required)
+        .map(|p| p.name.as_str())
+        .collect();
+    assert_eq!(required, ["name"]);
+    assert!(
+        read.iter()
+            .filter(|c| c.key != "person.delete")
+            .all(|c| c.one_of.is_empty())
+    );
 }

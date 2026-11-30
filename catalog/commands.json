@@ -37,9 +37,9 @@
       "help": { "topic": "person-update", "text": { "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. Without id the profile that describes me is meant (none or several is refused). At least one field is needed, so send only the fields that changed. The sample data is read only.", "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Ohne id ist das Profil gemeint, das mich beschreibt (keines oder mehrere wird abgelehnt). Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
     },
     {
-      "capability": "person.delete", "call": "FormSource.invoke", "label": "person.cmd.delete", "access": "delete",
+      "capability": "person.delete", "call": "FormSource.invoke", "label": "person.cmd.delete", "access": "delete", "one_of": [["id", "record"]],
       "params": [
-        { "path": "id", "type": "text", "required": true, "hint": "person.hint.delete-id", "order": 1 }
+        { "path": "id", "type": "text", "hint": "person.hint.delete-id", "order": 1 }
       ],
       "help": { "topic": "person-delete", "text": { "en": "Delete a profile by its id. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", "de": "Loescht ein Profil anhand seiner Id. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
     }
