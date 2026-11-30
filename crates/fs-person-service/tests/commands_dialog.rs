@@ -110,10 +110,8 @@ fn only_what_the_service_does_is_declared() {
 fn order_is_strictly_rising_and_every_word_exists_in_both_languages() {
     let (en, de) = (ids(EN), ids(DE));
     for c in commands() {
-        for w in [c["label"].as_str()] {
-            let w = w.unwrap();
-            assert!(en.contains(w) && de.contains(w), "{w}");
-        }
+        let w = c["label"].as_str().unwrap();
+        assert!(en.contains(w) && de.contains(w), "{w}");
         let mut last = 0.0;
         for p in c["params"].as_array().unwrap() {
             let order = p["order"]
