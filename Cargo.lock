@@ -752,9 +752,9 @@ checksum = "81b95e81f8b749f5c1d31554ed198a2d86b5597854530f41ff484382777a6970"
 
 [[package]]
 name = "fs-interfaces"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c68b08563bfc952ff3070bdf7e05e183f6dc72bed543937fc11185c1aeadee03"
+checksum = "c9a513851eeafc8c0fdbfcba2700d9f49a342d101e56977adf6a8f65b3d6d32a"
 dependencies = [
  "capnp",
  "fs-types",
@@ -791,9 +791,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6539516c091448ff2fcf483f404160226e0a720bc1395bb5d77f22f83020834b"
+checksum = "46715f30147a2c132ea24e3d7b1c5ca1a4c93c53adcecb32e3e5f140f0a69294"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -839,7 +839,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -856,9 +856,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "3809172a2d0f08f009609c0fb2a380df16c01d6913adfce7de2f42d930ff5c3c"
+checksum = "8cf5b3f354b9340402ae01947259afa34ea18a185b49a3e12740529a15441667"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -884,9 +884,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.2.1"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "babfc8e501c916e392b8f37cf27cd08f21eb5210ad5b9b2506385f0556c3126d"
+checksum = "cb1b5cd0e1aead12fed0b11afdafa5e4471c2a78dd00190f516ed3d422bcfc09"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -905,9 +905,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.2.1"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "72696ab47bdc8b0fac8c5952387456b70af8b469c66a244188c683ee526bda75"
+checksum = "728ee2ed708fb5e7e1ec9eff86333549cd9655fb214c392cde5711b746c8a961"
 dependencies = [
  "windows-sys 0.61.2",
 ]
