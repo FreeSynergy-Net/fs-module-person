@@ -21,27 +21,19 @@ fn next_id<T>(map: &Map<T>, prefix: &str) -> String {
 /// Adds a job title under the next free id.
 fn add_title(card: &mut Card, name: &str) {
     let id = next_id(&card.titles, "t");
-    card.titles.insert(
-        id,
-        Title {
-            type_: Some("Title".into()),
-            name: name.to_owned(),
-            ..Title::default()
-        },
-    );
+    let mut title = Title::default();
+    title.type_ = Some("Title".into());
+    title.name = name.to_owned();
+    card.titles.insert(id, title);
 }
 
 /// Adds a postal address, written as one text (`full`), under the next free id.
 fn add_address(card: &mut Card, text: &str) {
     let id = next_id(&card.addresses, "a");
-    card.addresses.insert(
-        id,
-        Address {
-            type_: Some("Address".into()),
-            full: Some(text.to_owned()),
-            ..Address::default()
-        },
-    );
+    let mut address = Address::default();
+    address.type_ = Some("Address".into());
+    address.full = Some(text.to_owned());
+    card.addresses.insert(id, address);
 }
 
 /// Sets the first entry of a map to `text`, makes it if there is none, removes it if `text` is empty.

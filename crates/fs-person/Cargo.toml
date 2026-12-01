@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+publish = ["freesynergy"]
 rust-version.workspace = true
 
 [lib]
@@ -16,19 +17,18 @@ async-trait = "0.1"
 serde_json = "1"
 tokio = { version = "1", features = ["rt"] }
 capnp = "0.27"
-# One source per library, pinned to the landed main heads (rev AND version, licence gate). fs-types is the rev that
-# fs-interfaces and fs-objects use (ddd9e136), so there is ONE copy of `PersonRef` (a different rev would be a second crate).
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
+# Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
 # The one JSContact card (RFC 9553) of FreeSynergy: typed model, no store, no clock (own `Error`, uid and time as parameters).
-fs-lib-jscontact = { git = "https://github.com/FreeSynergy-Net/fs-lib-jscontact", rev = "4d47badc3273b9ba8190cc5034e4477200710389", version = "0.0.1" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0", version = "0.0.8" }
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
+fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
+fs-objects = { version = "0.1", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
+fs-person-directory = { version = "0.4", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0", features = ["fake"] }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11", features = ["testing"] }
+fs-interfaces = { version = "0.4", registry = "freesynergy", features = ["fake"] }
+fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
-# The pairing check of the texts (en/de, same variables); the same rev as every other crate of the graph.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "38a049acc30f95c115431f4e79b2f04f293d6a39", version = "0.1.0", features = ["compile"] }
+# The pairing check of the texts (en/de, same variables).
+fs-components-mf2 = { version = "0.1", registry = "freesynergy", features = ["compile"] }

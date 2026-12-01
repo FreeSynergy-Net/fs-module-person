@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+publish = ["freesynergy"]
 rust-version.workspace = true
 
 [lib]
@@ -20,15 +21,15 @@ path = "src/main.rs"
 client = ["dep:uuid"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.0.3" }
-# One source per library, the same as fs-person and the planning module (rev AND version, licence gate).
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "a3869afb131584d5077d105e5bc83c71c1ff6b78", version = "0.1.4" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11" }
+fs-person = { path = "../fs-person", version = "0.1.0" }
+# Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
+fs-rpc = { version = "0.2", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
+fs-objects = { version = "0.1", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0", version = "0.0.8" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 uuid = { version = "1", optional = true }
 
 [[test]]
@@ -41,8 +42,8 @@ required-features = ["client"]
 
 [dev-dependencies]
 # The reader of `catalog/commands.json` the host uses (contract test), same rev as every other crate of fs-interfaces.
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0", features = ["fake"] }
+fs-module = { version = "0.4", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
 uuid = "1"
