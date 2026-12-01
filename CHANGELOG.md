@@ -2,8 +2,6 @@
 
 Version = tag.
 
-## Unreleased
-
 ## 0.1.0
 
 Break (scheme 0.N.x, a break = N; proposal, this branch is not tagged yet): the public API shows types of `fs-interfaces` (0.3 -> 0.4), `fs-types` (0.0.8 -> 0.1), `fs-objects` (0.0.11 -> 0.1) and `fs-lib-jscontact` (0.0.1 -> 0.1; `Title`, `Address` are now `#[non_exhaustive]`). All own dependencies come from the registry `freesynergy` by a version range (`fs-interfaces`, `fs-module`, `fs-person-directory` 0.4, `fs-types` 0.1, `fs-objects` 0.1, `fs-lib-jscontact` 0.1, `fs-rpc` 0.2, dev: `fs-components-mf2` 0.1); no `git`, no `rev`, no pin. Code: `profile_patch.rs` builds `Title` and `Address` by `Default` plus field assignment (no struct expression with `..Default::default()`). Both crates carry `publish = ["freesynergy"]`. `Cargo.lock` stays committed (`fs-person-service` is a program with a binary target: lock rule `locked program-without-lock`). The lock takes `fs-rpc` 0.2.1 and `fs-trusted-path` 0.2.1 from the registry (no git source in the lock); the workspace-internal path dependency `fs-person` carries `registry = "freesynergy"`. CI pins fs-release `54bea1a4`; new `semver.yml`. Marks (sensitive) are not in this repo yet; they belong here as an extension trait, not in `fs-lib-jscontact` (decision 8e). Written by a worker with the help of Claude (Anthropic).
