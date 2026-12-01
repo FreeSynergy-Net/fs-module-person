@@ -23,7 +23,7 @@ fn add_title(card: &mut Card, name: &str) {
     let id = next_id(&card.titles, "t");
     let mut title = Title::default();
     title.type_ = Some("Title".into());
-    title.name = name.to_owned();
+    name.clone_into(&mut title.name);
     card.titles.insert(id, title);
 }
 
