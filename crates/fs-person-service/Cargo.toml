@@ -21,7 +21,7 @@ path = "src/main.rs"
 client = ["dep:uuid"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.1.0" }
+fs-person = { path = "../fs-person", version = "0.1.0", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
 fs-rpc = { version = "0.2", registry = "freesynergy" }
 fs-interfaces = { version = "0.4", registry = "freesynergy" }
