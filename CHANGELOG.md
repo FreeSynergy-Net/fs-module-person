@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.2.1
+
+Fix: the heartbeat now comes from fs-rpc 0.3.1 (`Serving::with_heartbeat()`, started once the socket is bound and before `open`, ticked every second by the serving loop), on Windows as well. The local copy (`start_beat`, `Beating`, ticker; Unix only, an empty version elsewhere) is removed; behaviour on Unix is the same. Windows: package built, unsigned; sign of life present (test green), runs in the window only after acceptance. No API change (`PersonService::keeping` stays). Tests: `tests/heartbeat.rs` (2). `fs-rpc` 0.3.1; both crates (`fs-person`, `fs-person-service`) are 0.2.1; CI pin fs-release `2b088b3c`. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Korrektur: Der Herzschlag kommt jetzt aus fs-rpc 0.3.1 (`Serving::with_heartbeat()`, gestartet sobald der Socket gebunden ist und vor `open`, jede Sekunde von der dienenden Schleife getickt), unter Windows nun ebenfalls. Die lokale Kopie (`start_beat`, `Beating`, Ticker; nur Unix, sonst eine leere Fassung) ist entfernt; das Verhalten unter Unix bleibt gleich. Windows: Paket gebaut, unsigniert; Lebenszeichen vorhanden (Test grün), läuft im Fenster erst nach Abnahme. Keine API-Änderung (`PersonService::keeping` bleibt). Tests: `tests/heartbeat.rs` (2). `fs-rpc` 0.3.1; beide Crates (`fs-person`, `fs-person-service`) sind 0.2.1; CI-Pin fs-release `2b088b3c`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 
 Break (scheme 0.N.x, a break = N): the public API shows types of `fs-interfaces`, and that dependency changes its semver-incompatible line (`fs-interfaces`, `fs-module`, `fs-person-directory` 0.4 -> 0.5; `fs-rpc` 0.2 -> 0.3; in 0.5 `Param` and `DeclaredCommand` are `#[non_exhaustive]` and `Param` gets a field `context`). No code change: this repo builds no `Param` or `DeclaredCommand` literal, and no command of `catalog/commands.json` has a parameter bound to a page context, so no `context` is set. The lock holds exactly one `fs-interfaces` (0.5.0). Both crates (`fs-person`, `fs-person-service`) are 0.2.0; CI pin fs-release `2b088b3c`. Written by a worker with the help of Claude (Anthropic).

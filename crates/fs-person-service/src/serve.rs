@@ -11,7 +11,8 @@ use std::sync::Arc;
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore, SampleRepo};
 use fs_rpc::{
-    ServerIdentity, ServerOptions, default_data_dir, prepare_data_dir, run_until_signal_callers,
+    ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
+    run_until_signal_serving,
 };
 
 use crate::service::PersonService;
@@ -93,14 +94,11 @@ pub fn serve_with(args: impl IntoIterator<Item = OsString>, err: &mut dyn Write)
         }
     };
     let (socket, data) = (options.socket, options.data);
-    let beat_socket = socket.clone();
     let served = if sample {
         // fixed test data: no folder, no store, the same rights (`hello` says `fake`)
-        run(&socket, &beat_socket, || async {
-            Ok(Arc::new(SampleRepo::new()))
-        })
+        run(&socket, || async { Ok(Arc::new(SampleRepo::new())) })
     } else {
-        run(&socket, &beat_socket, || async move {
+        run(&socket, || async move {
             let data = prepare_data_dir(&data)?;
             let store = TursoStore::open(data.join("objects.db"))
                 .await
@@ -122,68 +120,28 @@ pub fn serve_with(args: impl IntoIterator<Item = OsString>, err: &mut dyn Write)
 }
 
 /// Serve the repository `open` makes: "me" is read here, once, before the loop serves, and born if the folder has none ([`PersonService::open_anchored`]); a failing birth does not start.
-fn run<R, F, Fut>(
-    socket: &std::path::Path,
-    beat_socket: &std::path::Path,
-    open: F,
-) -> io::Result<()>
+fn run<R, F, Fut>(socket: &std::path::Path, open: F) -> io::Result<()>
 where
     R: PersonRepo + 'static,
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = io::Result<Arc<R>>>,
 {
     let identity = ServerIdentity::new("fs-person-service", env!("CARGO_PKG_VERSION"));
-    run_until_signal_callers(socket, identity, || async move {
-        let repo = open().await?;
-        let service = PersonService::open_anchored(repo, |why| {
+    // The heartbeat (ADR 0104, a duty of every module service) is the one of fs-rpc: started once the socket is bound, before `open`,
+    // ticked every second by the loop that serves, on every system.
+    run_until_signal_serving(
+        socket,
+        Serving::new(identity).with_heartbeat(),
+        || async move {
+            let repo = open().await?;
+            let service = PersonService::open_anchored(repo, |why| {
             eprintln!(
                 "fs-person-service: connection dropped, the system did not say who it is: {why:?}"
             );
         })
         .await
         .map_err(io::Error::other)?;
-        keep_beat(service, beat_socket)
-    })
-}
-
-/// The heartbeat of the service (ADR 0104, a duty of every module service): started once the socket is bound, ticked every second
-/// by the loop that serves, so a loop that stands still is told apart from a healthy one. fs-rpc has it on Unix only.
-#[cfg(unix)]
-fn keep_beat<R: PersonRepo + 'static>(
-    service: PersonService<R>,
-    socket: &std::path::Path,
-) -> io::Result<PersonService<R>> {
-    let beat = std::rc::Rc::new(fs_rpc::Heartbeat::start(socket)?);
-    let tick = beat.clone();
-    let ticker = tokio::task::spawn_local(async move {
-        let mut every = tokio::time::interval(std::time::Duration::from_secs(1));
-        loop {
-            every.tick().await;
-            tick.tick();
-        }
-    });
-    Ok(service.keeping(Beating { beat, ticker }))
-}
-
-#[cfg(not(unix))]
-#[allow(clippy::unnecessary_wraps)] // the same signature as on Unix
-fn keep_beat<R: PersonRepo + 'static>(
-    service: PersonService<R>,
-    _: &std::path::Path,
-) -> io::Result<PersonService<R>> {
-    Ok(service)
-}
-
-#[cfg(unix)]
-struct Beating {
-    beat: std::rc::Rc<fs_rpc::Heartbeat>,
-    ticker: tokio::task::JoinHandle<()>,
-}
-
-#[cfg(unix)]
-impl Drop for Beating {
-    fn drop(&mut self) {
-        self.ticker.abort();
-        let _ = &self.beat;
-    }
+            Ok(service)
+        },
+    )
 }

@@ -27,9 +27,9 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-person
-          version: "0.2.0"
+          version: "0.2.1"
       - name: semver fs-person-service
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-person-service
-          version: "0.2.0"
+          version: "0.2.1"

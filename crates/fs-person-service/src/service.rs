@@ -21,7 +21,7 @@ use crate::owner::Owner;
 pub struct PersonService<R: PersonRepo + 'static> {
     guarded: Guarded<PersonCore<R>>,
     refused: Rc<dyn Fn(&CallerError)>,
-    /// What lives as long as the service (the heartbeat); dropped with it.
+    /// What lives as long as the service ([`PersonService::keeping`]); dropped with it. The heartbeat is not in it: fs-rpc keeps it (`Serving::with_heartbeat`).
     keep: Vec<Box<dyn std::any::Any>>,
 }
 
