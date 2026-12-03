@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.3.0
+
+Break (scheme 0.N.x, a break = N): `fs-rpc` 0.3 -> 0.4 (and with it the dependency line of `fs-settings-rpc` ^0.2 inside fs-rpc). The public API of `fs-person-service` shows types of fs-rpc: `PersonServiceOwner::with_times(SingleTimes)` takes the `SingleTimes` of fs-rpc, and `PersonService` / the owner implement traits and take values of fs-rpc; `SingleTimes` of 0.3 is not the type of 0.4 (E0308 for a caller on 0.4, e.g. fs-modules-planning), so this is not a patch. No code change in this repo. Both crates (`fs-person`, `fs-person-service`) are 0.3.0; `cargo tree -d`: one `fs-rpc` (0.4.0). Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Bruch (Schema 0.N.x, ein Bruch = N): `fs-rpc` 0.3 -> 0.4 (und damit die Abhängigkeitslinie von `fs-settings-rpc` ^0.2 in fs-rpc). Die öffentliche API von `fs-person-service` zeigt Typen aus fs-rpc: `PersonServiceOwner::with_times(SingleTimes)` nimmt das `SingleTimes` aus fs-rpc, und `PersonService` / der Owner implementieren Traits und nehmen Werte aus fs-rpc; das `SingleTimes` von 0.3 ist nicht der Typ von 0.4 (E0308 für einen Aufrufer auf 0.4, z. B. fs-modules-planning), also ist es kein Patch. Keine Codeänderung in diesem Repo. Beide Crates (`fs-person`, `fs-person-service`) sind 0.3.0; `cargo tree -d`: ein `fs-rpc` (0.4.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.1
 
 Fix: the heartbeat now comes from fs-rpc 0.3.1 (`Serving::with_heartbeat()`, ticked every second by the serving loop) and runs through fs-rpc on Windows as well (test green on the Windows runner). It now starts right after the socket is bound, BEFORE `open` (it started after it before). The local copy (`start_beat`, `Beating`, ticker; Unix only, an empty version elsewhere) is removed. A Windows package (MSI) is NOT built with this tag yet; it follows once the MSI build is proven for this module. Also in this version: `catalog/settings.toml`, an empty settings declaration (E0-4). No API change (`PersonService::keeping` stays). Tests: `tests/heartbeat.rs` (2). `fs-rpc` 0.3.1; both crates (`fs-person`, `fs-person-service`) are 0.2.1; CI pin fs-release `2b088b3c`. Written by a worker with the help of Claude (Anthropic).
