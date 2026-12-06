@@ -155,6 +155,10 @@ fn id_of(text: &str) -> Result<ObjectId, Refusal> {
     profile_id(text).ok_or_else(|| bad("`id` is the id of a profile (urn:uuid:...)"))
 }
 
+fn no_profile(id: ObjectId) -> Refusal {
+    refuse("unknown-record", 404, format!("no profile urn:uuid:{id}"))
+}
+
 fn made(profile: &Profile, text: &str) -> Applied {
     let mut done = Applied::default();
     done.record = format!("urn:uuid:{}", profile.id);
@@ -199,13 +203,14 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
     };
     writable(repo)?;
     needs_me(repo).await?;
+    let mut given = |field: &str| got.remove(field).filter(|t| !t.is_empty());
     let new = NewProfile {
         name,
-        email: got.remove("email").filter(|t| !t.is_empty()),
-        phone: got.remove("phone").filter(|t| !t.is_empty()),
-        organization: got.remove("organization").filter(|t| !t.is_empty()),
-        title: got.remove("title").filter(|t| !t.is_empty()),
-        address: got.remove("address").filter(|t| !t.is_empty()),
+        email: given("email"),
+        phone: given("phone"),
+        organization: given("organization"),
+        title: given("title"),
+        address: given("address"),
         describes,
     };
     let profile = repo
@@ -248,7 +253,7 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         .update_profile(&by_of(cx), id, patch)
         .await
         .map_err(|e| store_failed(&e))?
-        .ok_or_else(|| refuse("unknown-record", 404, format!("no profile urn:uuid:{id}")))?;
+        .ok_or_else(|| no_profile(id))?;
     Ok(made(&profile, "profile-updated"))
 }
 
@@ -275,11 +280,7 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
         .await
         .map_err(|e| store_failed(&e))?;
     if !gone {
-        return Err(refuse(
-            "unknown-record",
-            404,
-            format!("no profile urn:uuid:{id}"),
-        ));
+        return Err(no_profile(id));
     }
     let mut done = Applied::default();
     "profile-deleted".clone_into(&mut done.text);

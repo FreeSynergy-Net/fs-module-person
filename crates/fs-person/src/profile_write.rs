@@ -156,16 +156,7 @@ pub(crate) async fn create_in<S: Store + ?Sized>(
     let mut e = Envelope::new(TYPE, name);
     e.describes = new.describes.clone();
     let mut card = Card::individual(name, format!("urn:uuid:{}", e.id), &utc(&e.published));
-    fill_new(
-        &mut card,
-        new.email.as_deref(),
-        new.phone.as_deref(),
-        [
-            new.organization.as_deref(),
-            new.title.as_deref(),
-            new.address.as_deref(),
-        ],
-    );
+    fill_new(&mut card, &new);
     checked(&card)?;
     let object = StoredObject::new(e, CONTENT_TYPE, card.to_value());
     let made = Profile::from_object(&object)?;

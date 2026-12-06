@@ -7,8 +7,8 @@ use fs_lib_jscontact::Card;
 use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
 use fs_objects::Result;
 
-use crate::ProfilePatch;
 use crate::profile_write::{checked, name_of};
+use crate::{NewProfile, ProfilePatch};
 
 /// The next free id `<prefix><n>` of a map (`t1`, `a1` ...), as the card's own builders choose them.
 fn next_id<T>(map: &Map<T>, prefix: &str) -> String {
@@ -59,34 +59,88 @@ fn set_first<T>(
     }
 }
 
-/// The text without blanks, or nothing for an empty one.
-fn given(t: Option<&str>) -> Option<&str> {
-    t.map(str::trim).filter(|t| !t.is_empty())
+fn put_email(card: &mut Card, text: &str) {
+    set_first(
+        card,
+        |c| &mut c.emails,
+        text,
+        |e: &mut EmailAddress, t| t.clone_into(&mut e.address),
+        |c, t| {
+            c.add_email(t);
+        },
+    );
 }
 
-/// The new profile's optional fields, put on a fresh card (an empty text is no field).
-pub(crate) fn fill_new(
-    card: &mut Card,
-    email: Option<&str>,
-    phone: Option<&str>,
-    extra: [Option<&str>; 3],
-) {
-    if let Some(t) = given(email) {
-        card.add_email(t);
+fn put_phone(card: &mut Card, text: &str) {
+    set_first(
+        card,
+        |c| &mut c.phones,
+        text,
+        |p: &mut Phone, t| t.clone_into(&mut p.number),
+        |c, t| {
+            c.add_phone(t);
+        },
+    );
+}
+
+fn put_organization(card: &mut Card, text: &str) {
+    set_first(
+        card,
+        |c| &mut c.organizations,
+        text,
+        |o: &mut Organization, t| o.name = Some(t.to_owned()),
+        |c, t| {
+            c.add_organization(t);
+        },
+    );
+}
+
+fn put_title(card: &mut Card, text: &str) {
+    set_first(
+        card,
+        |c| &mut c.titles,
+        text,
+        |o: &mut Title, t| t.clone_into(&mut o.name),
+        add_title,
+    );
+}
+
+fn put_address(card: &mut Card, text: &str) {
+    let set = |a: &mut Address, t: &str| {
+        a.full = Some(t.to_owned());
+        a.components.clear();
+    };
+    set_first(card, |c| &mut c.addresses, text, set, add_address);
+}
+
+/// Puts every given text with the rule of its field; the ONE list of the fields that are the first entry of a map.
+fn put_firsts(card: &mut Card, fields: [&Option<String>; 5]) {
+    let puts = [
+        put_email,
+        put_phone,
+        put_organization,
+        put_title,
+        put_address,
+    ];
+    for (text, put) in fields.into_iter().zip(puts) {
+        if let Some(text) = text {
+            put(card, text);
+        }
     }
-    if let Some(t) = given(phone) {
-        card.add_phone(t);
-    }
-    let [organization, title, address] = extra;
-    if let Some(t) = given(organization) {
-        card.add_organization(t);
-    }
-    if let Some(t) = given(title) {
-        add_title(card, t);
-    }
-    if let Some(t) = given(address) {
-        add_address(card, t);
-    }
+}
+
+/// The new profile's optional fields, put on a fresh card (an empty text is no field: there is no entry to remove).
+pub(crate) fn fill_new(card: &mut Card, new: &NewProfile) {
+    put_firsts(
+        card,
+        [
+            &new.email,
+            &new.phone,
+            &new.organization,
+            &new.title,
+            &new.address,
+        ],
+    );
 }
 
 /// Puts the patch on the card: the fields that are `Some` are set, the others stay.
@@ -97,60 +151,16 @@ pub(crate) fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<
         n.full = Some(name.to_owned());
         n.components.clear();
     }
-    if let Some(t) = &patch.email {
-        set_first(
-            card,
-            |c| &mut c.emails,
-            t,
-            |e: &mut EmailAddress, t| t.clone_into(&mut e.address),
-            |c, t| {
-                c.add_email(t);
-            },
-        );
-    }
-    if let Some(t) = &patch.phone {
-        set_first(
-            card,
-            |c| &mut c.phones,
-            t,
-            |p: &mut Phone, t| t.clone_into(&mut p.number),
-            |c, t| {
-                c.add_phone(t);
-            },
-        );
-    }
-    if let Some(t) = &patch.organization {
-        set_first(
-            card,
-            |c| &mut c.organizations,
-            t,
-            |o: &mut Organization, t| o.name = Some(t.to_owned()),
-            |c, t| {
-                c.add_organization(t);
-            },
-        );
-    }
-    if let Some(t) = &patch.title {
-        set_first(
-            card,
-            |c| &mut c.titles,
-            t,
-            |o: &mut Title, t| t.clone_into(&mut o.name),
-            add_title,
-        );
-    }
-    if let Some(t) = &patch.address {
-        set_first(
-            card,
-            |c| &mut c.addresses,
-            t,
-            |a: &mut Address, t| {
-                a.full = Some(t.to_owned());
-                a.components.clear();
-            },
-            add_address,
-        );
-    }
+    put_firsts(
+        card,
+        [
+            &patch.email,
+            &patch.phone,
+            &patch.organization,
+            &patch.title,
+            &patch.address,
+        ],
+    );
     card.updated = Some(now.to_owned());
     checked(card)
 }

@@ -29,10 +29,11 @@ pub(crate) struct Field {
 const ONE: &str = "";
 
 fn one(value: Option<&String>) -> Vec<Read> {
-    value
-        .map(|v| (ONE.to_owned(), v.clone()))
-        .into_iter()
-        .collect()
+    single(value.cloned())
+}
+
+fn single(value: Option<String>) -> Vec<Read> {
+    value.map(|v| (ONE.to_owned(), v)).into_iter().collect()
 }
 
 fn each<T>(items: &Map<T>, pick: impl Fn(&T) -> Option<String>) -> Vec<Read> {
@@ -67,10 +68,7 @@ pub(crate) fn name_text(card: &Card) -> Option<String> {
 }
 
 fn name_of(card: &Card) -> Vec<Read> {
-    name_text(card)
-        .map(|t| (ONE.to_owned(), t))
-        .into_iter()
-        .collect()
+    single(name_text(card))
 }
 
 pub(crate) fn address_text(a: &fs_lib_jscontact::card::Address) -> Option<String> {
@@ -102,17 +100,14 @@ pub(crate) fn keywords_text(card: &Card) -> Option<String> {
 }
 
 fn keywords_of(card: &Card) -> Vec<Read> {
-    keywords_text(card)
-        .map(|t| (ONE.to_owned(), t))
-        .into_iter()
-        .collect()
+    single(keywords_text(card))
 }
 
 macro_rules! field {
     ($name:literal, $basic:ident, $multiple:expr, $read:expr) => {
-        field!($name, $basic, $multiple, "", &[], true, $read)
+        field!($name, $basic, $multiple, "", &[], $read)
     };
-    ($name:literal, $basic:ident, $multiple:expr, $target:literal, $choices:expr, $checked:expr, $read:expr) => {
+    ($name:literal, $basic:ident, $multiple:expr, $target:literal, $choices:expr, $read:expr) => {
         Field {
             name: $name,
             basic: BasicType::$basic,
@@ -136,23 +131,17 @@ pub(crate) const GENDERS: &[&str] = &[
 
 /// All fields, in the order of the RFC sections.
 pub(crate) fn table() -> Vec<Field> {
-    rows()
-}
-
-fn rows() -> Vec<Field> {
     vec![
-        field!("uid", Text, false, "", &[], false, |c| one(Some(&c.uid))),
-        field!("kind", Choice, false, "", &KINDS, false, |c| one(c
-            .kind
-            .as_ref())),
+        field!("uid", Text, false, "", &[], |c| one(Some(&c.uid))),
+        field!("kind", Choice, false, "", &KINDS, |c| one(c.kind.as_ref())),
         field!("language", Language, false, |c| one(c.language.as_ref())),
         field!("prodId", Text, false, |c| one(c.prod_id.as_ref())),
         field!("created", DateTime, false, |c| one(c.created.as_ref())),
         field!("updated", DateTime, false, |c| one(c.updated.as_ref())),
-        field!("members", Reference, true, "Person", &[], false, |c| {
+        field!("members", Reference, true, "Person", &[], |c| {
             c.members.keys().map(|u| (u.clone(), u.clone())).collect()
         }),
-        field!("relatedTo", Reference, true, "Person", &[], false, |c| {
+        field!("relatedTo", Reference, true, "Person", &[], |c| {
             c.related_to
                 .keys()
                 .map(|u| (u.clone(), u.clone()))
@@ -169,7 +158,7 @@ fn rows() -> Vec<Field> {
         field!("titles", Text, true, |c| each(&c.titles, |o| Some(
             o.name.clone()
         ))),
-        field!("grammaticalGender", Choice, false, "", GENDERS, true, |c| {
+        field!("grammaticalGender", Choice, false, "", GENDERS, |c| {
             one(c
                 .speak_as
                 .as_ref()
