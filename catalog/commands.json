@@ -2,6 +2,7 @@
   "module": "person",
   "version": "0.3.1",
   "contract": "person",
+  "contract_version": "0.0.3",
   "scope": "own-contract",
   "form_source_level": 2,
   "commands": [
