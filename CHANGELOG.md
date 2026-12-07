@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+Refactor (R-5): the profile ports (`ProfileRepo`, `ProfileWrite`) of `StoreProfiles` and `PersonStore` are written once (`profile_ports.rs`). No behaviour and no API change. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Umbau (R-5): Die Profil-Ports (`ProfileRepo`, `ProfileWrite`) von `StoreProfiles` und `PersonStore` stehen nur noch einmal (`profile_ports.rs`). Verhalten und API unverändert. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.1
 
 Patch with two fixes (below). Both crates (`fs-person`, `fs-person-service`) are 0.3.1; the version in `semver.yml` is 0.3.1.

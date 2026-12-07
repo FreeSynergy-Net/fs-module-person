@@ -20,6 +20,7 @@ mod person_store;
 mod preferred;
 mod profile;
 mod profile_patch;
+mod profile_ports;
 mod profile_store;
 mod profile_write;
 mod profiles;
