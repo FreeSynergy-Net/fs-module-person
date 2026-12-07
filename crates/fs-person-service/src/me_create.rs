@@ -1,0 +1,56 @@
+//! `me.create`, and the one birth it shares with the start of the service.
+//!
+//! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. It takes no argument: nobody names an
+//! actor, the log names the anchor as the actor of its own birth.
+
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
+
+use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_registry::Keyed;
+use fs_person::PersonRepo;
+
+use crate::forms::{COMMAND_CREATE, broken, no_args, refuse};
+use crate::handler::{PersonCommand, Reply, Unit};
+
+/// `me.create`: the one person of this installation.
+pub(crate) struct MeCreate;
+
+impl Keyed for MeCreate {
+    fn key(&self) -> &str {
+        COMMAND_CREATE
+    }
+}
+
+impl<R: PersonRepo + 'static> PersonCommand<R> for MeCreate {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
+        Box::pin(async move {
+            if c.record.as_deref().is_some_and(|r| !r.is_empty()) {
+                return Err(refuse(
+                    "bad-arguments",
+                    400,
+                    format!("{COMMAND_CREATE} is about the set, not about a record"),
+                ));
+            }
+            no_args(&c.args)?;
+            unit.birth().await
+        })
+    }
+}
+
+impl<R: PersonRepo + 'static> Unit<R> {
+    /// The one birth, shared by `me.create` and the start of the service (`PersonCore::ensure_me`): the repository births the
+    /// reserved anchor once (the anchor is the actor of its own birth), and says `me-exists` where "me" was there already.
+    pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
+        let made = self
+            .repo
+            .create_me_as(self.owner.reserved())
+            .await
+            .map_err(|e| broken(&e))?;
+        // another handle may have been first: new connections act for the stored anchor
+        self.owner.settle(&made.anchor);
+        let mut done = Applied::default();
+        done.record = made.anchor.urn();
+        (if made.new { "me-created" } else { "me-exists" }).clone_into(&mut done.text);
+        Ok(done)
+    }
+}
