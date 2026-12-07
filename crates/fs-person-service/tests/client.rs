@@ -176,3 +176,32 @@ fn program_is_never_a_bare_name() {
     std::fs::write(&got, b"").unwrap();
     assert_eq!(fs_person_service::service_program(&running).unwrap(), got);
 }
+
+/// A running person service of ANOTHER version is the one service: the client uses it and never stops it. A module carries the
+/// client of the version it was built with, so after an update of one of the two packages the versions differ.
+#[test]
+fn a_service_of_another_version_is_used_and_not_stopped() {
+    let dir = tmp();
+    let socket = dir.path().join("p.sock");
+    let bound = socket.clone();
+    let other = std::thread::spawn(move || {
+        let identity = fs_rpc::ServerIdentity::new("fs-person-service", "999.0.0");
+        fs_rpc::run_until_signal_serving(&bound, fs_rpc::Serving::new(identity), || async {
+            let repo = common::seeded().await;
+            fs_person_service::PersonService::open(repo, |_| {})
+                .await
+                .map_err(std::io::Error::other)
+        })
+    });
+    let until = std::time::Instant::now() + Duration::from_secs(5);
+    while !socket.exists() && std::time::Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    // No program to start a replacement from, as in the packages.
+    let owner = PersonServiceOwner::new(&socket, dir.path().join("none")).with_times(short());
+    let first = owner.owner();
+    let second = owner.owner();
+    let _ = local(fs_rpc::stop_server(&socket));
+    other.join().unwrap().unwrap();
+    assert_eq!(first.expect("the running service answers"), second.unwrap());
+}
