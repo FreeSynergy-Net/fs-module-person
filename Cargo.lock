@@ -752,11 +752,12 @@ checksum = "81b95e81f8b749f5c1d31554ed198a2d86b5597854530f41ff484382777a6970"
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c9a513851eeafc8c0fdbfcba2700d9f49a342d101e56977adf6a8f65b3d6d32a"
+checksum = "751bf1133ad3e673364ff2dc5e04a32c3e8395730c95c231520ec4a7e19d2dea"
 dependencies = [
  "capnp",
+ "fs-kernel-registry",
  "fs-types",
  "semver",
 ]
@@ -779,6 +780,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-registry"
+version = "0.5.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "938718e308210aa71c94f1c630864c625b761629f07020b832d8b1d62f47a4c0"
+
+[[package]]
 name = "fs-lib-jscontact"
 version = "0.1.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -791,9 +798,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "46715f30147a2c132ea24e3d7b1c5ca1a4c93c53adcecb32e3e5f140f0a69294"
+checksum = "c34e8ffb51906bc7f7542ac1c4499c3d5f80b4b9b233c2a832305a238f98051b"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -884,9 +891,8 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.4.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "88323b2ea5312ec8eb23416327c54b9a8d2def6081facbb63f41bac1b9ed7520"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -905,9 +911,8 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.4.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "72966c1f0f2c21ce827799b0edc0194027cd0cf954b55e01b138ce8a2aa8a73f"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
  "windows-sys 0.61.2",
 ]

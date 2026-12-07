@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+Bundle pins (pins and lock only, no code change): `fs-rpc` (with `fs-trusted-path`) 0.4.0 -> 0.5.0 by git rev `a584db20` of fs-kernel-rpc until 0.5 is in the registry; `fs-interfaces` and `fs-module` 0.5.4 (with `fs-kernel-registry` 0.5.4). `fs-person-service` shows types of fs-rpc in its public API, so its next version is a break (0.4.0). Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Bündel-Pins (nur Pins und Lock, keine Codeänderung): `fs-rpc` (mit `fs-trusted-path`) 0.4.0 -> 0.5.0 per git rev `a584db20` aus fs-kernel-rpc, bis 0.5 im Registry steht; `fs-interfaces` und `fs-module` 0.5.4 (mit `fs-kernel-registry` 0.5.4). `fs-person-service` zeigt Typen aus fs-rpc in seiner öffentlichen API, die nächste Version ist also ein Bruch (0.4.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Refactor (R-5): the profile ports (`ProfileRepo`, `ProfileWrite`) of `StoreProfiles` and `PersonStore` are written once (`profile_ports.rs`). No behaviour and no API change. Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Umbau (R-5): Die Profil-Ports (`ProfileRepo`, `ProfileWrite`) von `StoreProfiles` und `PersonStore` stehen nur noch einmal (`profile_ports.rs`). Verhalten und API unverändert. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
