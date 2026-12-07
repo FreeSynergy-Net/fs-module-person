@@ -9,6 +9,7 @@ use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 use fs_person::PersonRepo;
 
+use crate::commands::no_expect;
 use crate::forms::{COMMAND_CREATE, broken, no_args, refuse};
 use crate::handler::{PersonCommand, Reply, Unit};
 
@@ -31,6 +32,7 @@ impl<R: PersonRepo + 'static> PersonCommand<R> for MeCreate {
                     format!("{COMMAND_CREATE} is about the set, not about a record"),
                 ));
             }
+            no_expect(c)?;
             no_args(&c.args)?;
             unit.birth().await
         })

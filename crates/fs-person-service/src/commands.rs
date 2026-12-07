@@ -78,7 +78,7 @@ fn text_args(args: &[Value], allowed: &[&str]) -> Result<BTreeMap<String, String
 }
 
 /// None of the commands knows a compare-and-set yet: an `expect` is refused, never silently dropped.
-fn no_expect(c: &Invocation) -> Result<(), Refusal> {
+pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
     if c.expect.is_some() {
         return Err(refuse(
             "unsupported",

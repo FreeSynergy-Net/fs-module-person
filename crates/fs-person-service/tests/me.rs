@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{field, invoke, page, serve};
+use common::{field, invoke, invoke_expect, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Error, Query, Store};
 use fs_person::{Anchor, MeRepo};
@@ -133,6 +133,18 @@ async fn p9_a_given_actor_is_not_heeded() {
     assert!(reject_actor(["serve".as_ref(), "--actor".as_ref(), "urn:evil".as_ref()]).is_err());
     assert!(reject_actor(["--actor=urn:evil".as_ref()]).is_err());
     assert!(reject_actor(["serve".as_ref(), "--data".as_ref(), "d".as_ref()]).is_ok());
+}
+
+/// OM5-1: `me.create` knows no compare-and-set either: an `expect` is refused (`unsupported`), never silently dropped, and nothing
+/// is born.
+#[tokio::test(flavor = "current_thread")]
+async fn me_create_refuses_an_expect() {
+    connected!(source, repo, {
+        let answer = invoke_expect(source, COMMAND_CREATE, "", &[], "1").await;
+        assert!(answer.failed, "{answer:?}");
+        assert_eq!(answer.kind, "form-source-unsupported");
+        assert_eq!(repo.me().await.unwrap(), None, "nothing was written");
+    });
 }
 
 /// Error cases: an unknown command, an unknown form, and a broken store are told with their kind, never guessed.
