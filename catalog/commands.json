@@ -1,6 +1,6 @@
 {
   "module": "person",
-  "version": "0.0.3",
+  "version": "0.3.1",
   "contract": "person",
   "scope": "own-contract",
   "form_source_level": 2,
