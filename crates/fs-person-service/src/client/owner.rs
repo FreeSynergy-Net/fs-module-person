@@ -78,7 +78,9 @@ impl PersonServiceOwner {
             args.extend(["--data".as_ref(), data.as_os_str()]);
         }
         let starter = CommandStarter::new(&self.program, args);
-        let expected = Expected::new(env!("CARGO_PKG_VERSION")).with_program(SERVICE_PROGRAM);
+        // Any version, only program and protocol count: this client is built into OTHER modules, whose package is updated apart from
+        // the one of person. An exact version would stop the running service of a newer package, with nothing to start instead.
+        let expected = Expected::new("").with_program(SERVICE_PROGRAM);
         let single = ensure_single::<form_source::Client>(
             &self.socket,
             &expected,
