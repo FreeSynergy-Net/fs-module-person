@@ -883,6 +883,7 @@ dependencies = [
  "fs-objects",
  "fs-person",
  "fs-rpc",
+ "fs-trusted-path",
  "fs-types",
  "serde_json",
  "tempfile",
