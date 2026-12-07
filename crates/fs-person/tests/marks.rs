@@ -46,7 +46,7 @@ async fn edited(parts: Value, envelope: &[&str], patch: ProfilePatch) -> (Profil
     (profile, object)
 }
 
-fn marked_email(mark: Value) -> Value {
+fn marked_email(mark: &Value) -> Value {
     json!({"emails": {"e1": {"@type": "EmailAddress", "address": "a@x.org", MARK: mark}}})
 }
 
@@ -57,7 +57,7 @@ async fn removing_a_marked_entry_keeps_its_category_on_the_card() {
         ..ProfilePatch::default()
     };
     let (profile, object) = edited(
-        marked_email(json!(["pd:HealthRecord"])),
+        marked_email(&json!(["pd:HealthRecord"])),
         &["pd:HealthRecord"],
         patch,
     )
@@ -99,14 +99,14 @@ async fn an_unclear_mark_stays_what_it_was() {
         email: Some(String::new()),
         ..ProfilePatch::default()
     };
-    let (_, object) = edited(marked_email(json!(true)), &[UNCLEAR], patch).await;
+    let (_, object) = edited(marked_email(&json!(true)), &[UNCLEAR], patch).await;
     assert_eq!(object.content[MARK], json!(true));
     assert_eq!(object.envelope.sensitive, [UNCLEAR]);
 }
 
 #[tokio::test]
 async fn a_named_category_elsewhere_does_not_swallow_an_unclear_mark() {
-    let mut parts = marked_email(json!(true));
+    let mut parts = marked_email(&json!(true));
     parts[MARK] = json!(["pd:Religion"]);
     let patch = ProfilePatch {
         email: Some(String::new()),
@@ -126,7 +126,7 @@ async fn an_edit_marks_the_envelope_that_missed_a_mark_of_the_card() {
             name: Some("A. K.".into()),
             ..ProfilePatch::default()
         };
-        let (profile, object) = edited(marked_email(mark), &[], patch).await;
+        let (profile, object) = edited(marked_email(&mark), &[], patch).await;
         assert_eq!(object.envelope.sensitive, [expected]);
         assert!(profile.sensitive);
     }

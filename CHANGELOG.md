@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+Fix (privacy, ADR 0029): an edit of a profile never removes a sensitive mark. A mark that sat on a part the edit removed or rewrote (an e-mail entry, a name or address component) is put back at card level, and the envelope gets every category the card names (it only ever adds). Tests: `crates/fs-person/tests/marks.rs`. No API change. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Korrektur (Datenschutz, ADR 0029): Eine Änderung an einem Profil entfernt nie eine Kennzeichnung als schutzbedürftig. Eine Kennzeichnung an einem Teil, den die Änderung entfernt oder neu schreibt (ein E-Mail-Eintrag, ein Namens- oder Adressbestandteil), kommt auf die Ebene der Karte zurück, und der Umschlag bekommt jede Kategorie, die die Karte nennt (er bekommt nur dazu). Tests: `crates/fs-person/tests/marks.rs`. Keine API-Änderung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.0
 
 Break (scheme 0.N.x, a break = N): `fs-rpc` 0.3 -> 0.4. The public API of `fs-person-service` shows types of fs-rpc: `PersonServiceOwner::with_times(SingleTimes)` takes the `SingleTimes` of fs-rpc, and `PersonService` / the owner implement traits and take values of fs-rpc; `SingleTimes` and `CallerError` of 0.3 are not the types of 0.4 (E0308 for a caller on 0.4, e.g. fs-modules-planning), so this is not a patch. No code change in this repo. Both crates (`fs-person`, `fs-person-service`) are 0.3.0; `cargo tree -d`: one `fs-rpc` (0.4.0). Written by a worker with the help of Claude (Anthropic).

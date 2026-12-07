@@ -13,6 +13,7 @@ use fs_objects::{
 };
 
 use crate::Profile;
+use crate::marks::{keep_marks, mark_envelope};
 use crate::profile::{CONTENT_TYPE, TYPE};
 use crate::profile_patch::{apply, fill_new};
 
@@ -185,7 +186,11 @@ pub(crate) async fn update_in<S: Store + ?Sized>(
     }
     let mut profile = Profile::from_object(&object)?;
     let now: Timestamp = std::time::SystemTime::now().into();
+    let old = profile.card.clone();
     apply(&mut profile.card, &patch, &utc(&now))?;
+    // ADR 0029: an edit never removes a mark, neither from the card nor from the envelope
+    keep_marks(&mut profile.card, &old);
+    mark_envelope(&mut object.envelope, &profile.card);
     object.envelope.name = profile.card.display_name();
     object.content = profile.card.to_value();
     let changed = Profile::from_object(&object)?;
