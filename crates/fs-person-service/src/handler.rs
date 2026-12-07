@@ -27,8 +27,8 @@ pub(crate) struct Unit<R> {
 pub(crate) type Reply<'a> = Pin<Box<dyn Future<Output = Result<Applied, Refusal>> + 'a>>;
 
 /// Pattern: Command (handler) - runs ONE command key ([`Keyed::key`] = the contract key). It never checks rights (`Guarded` asked
-/// the rules before) and never reads a sender from the arguments.
-pub(crate) trait PersonCommand<R>: Keyed {
+/// the rules before) and never reads a sender from the arguments. `Send + Sync` so that `PersonCore` stays both (public API).
+pub(crate) trait PersonCommand<R>: Keyed + Send + Sync {
     /// Run the command `what` of `who` on `unit`.
     fn run<'a>(&'a self, unit: &'a Unit<R>, who: &'a Context, what: &'a Invocation) -> Reply<'a>;
 }
