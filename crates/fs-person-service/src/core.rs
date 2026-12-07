@@ -3,8 +3,8 @@
 //!
 //! Pattern: Template Method (steps) – this delivers only `page` and `blob` (no image or file field); the order
 //! check -> change -> report stands once in `Guarded<PersonCore>`. Adapter: the port [`PersonRepo`] (the anchor and the profiles)
-//! as the records of `catalog/forms.json` (`pages.rs`, `rows.rs`). Deviation: `apply` knows `me.create` (it takes no argument:
-//! nobody names an actor, the log names the anchor as the actor of its own birth); `revert` answers `not-revertible` (the one
+//! as the records of `catalog/forms.json` (`pages.rs`, `rows.rs`). A command is a handler object (`handler.rs`, pattern Command in a
+//! Registry): `apply` only looks it up. Deviation: `revert` answers `not-revertible` (the one
 //! birth is not taken back) and `changes` is empty, and there is no feed; the three profile commands (`commands.rs`) make, change and delete profiles, and `revert` of them is `not-revertible` too (no change is logged for taking back).
 //! Rights are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `pages::refused`; the actor is the
 //! connection, never an argument.
@@ -20,8 +20,8 @@ use fs_interfaces::module::{
 };
 use fs_person::PersonRepo;
 
-use crate::commands::{self, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
-use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, broken, no_args, refuse, served};
+use crate::forms::{LEVEL, PROVIDER, refuse, served};
+use crate::handler::{Handlers, Unit, handlers};
 use crate::owner::Owner;
 use crate::pages::{page_of, refused};
 use crate::rules::PersonRules;
@@ -31,6 +31,7 @@ pub struct PersonCore<R> {
     repo: Arc<R>,
     owner: Owner,
     rules: Box<dyn RightsRules>,
+    commands: Handlers<R>,
 }
 
 impl<R: PersonRepo + 'static> PersonCore<R> {
@@ -44,23 +45,25 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
     /// The module with other rules (a test that shows what the rules are for).
     #[must_use]
     pub fn with_rules(repo: Arc<R>, owner: Owner, rules: Box<dyn RightsRules>) -> Self {
-        Self { repo, owner, rules }
+        Self {
+            repo,
+            owner,
+            rules,
+            commands: handlers(),
+        }
     }
 
-    /// The one birth, shared by `me.create` and the start of the service ([`PersonCore::ensure_me`]): the repository births the
-    /// reserved anchor once (the anchor is the actor of its own birth), and says `me-exists` where "me" was there already.
+    /// What a command works on.
+    fn unit(&self) -> Unit<R> {
+        Unit {
+            repo: self.repo.clone(),
+            owner: self.owner.clone(),
+        }
+    }
+
+    /// The one birth of `me.create`, for the start of the service ([`PersonCore::ensure_me`]).
     pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
-        let made = self
-            .repo
-            .create_me_as(self.owner.reserved())
-            .await
-            .map_err(|e| broken(&e))?;
-        // another handle may have been first: new connections act for the stored anchor
-        self.owner.settle(&made.anchor);
-        let mut done = Applied::default();
-        done.record = made.anchor.urn();
-        (if made.new { "me-created" } else { "me-exists" }).clone_into(&mut done.text);
-        Ok(done)
+        self.unit().birth().await
     }
 
     /// The owner of this installation (for the context of the service itself, `bootstrap.rs`).
@@ -107,25 +110,14 @@ impl<R: PersonRepo + 'static> ModuleCore for PersonCore<R> {
     }
 
     async fn apply(&self, cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
-        match (c.command.as_str(), c.record.as_deref().unwrap_or("")) {
-            (COMMAND_CREATE, "") => {
-                no_args(&c.args)?;
-                self.birth().await
-            }
-            (COMMAND_CREATE, _) => Err(refuse(
-                "bad-arguments",
-                400,
-                format!("{COMMAND_CREATE} is about the set, not about a record"),
-            )),
-            (COMMAND_PROFILE_CREATE, _) => commands::create(&*self.repo, cx, &c).await,
-            (COMMAND_UPDATE, _) => commands::update(&*self.repo, cx, &c).await,
-            (COMMAND_DELETE, _) => commands::delete(&*self.repo, cx, &c).await,
-            (other, _) => Err(refuse(
+        let Some(handler) = self.commands.get(&c.command) else {
+            return Err(refuse(
                 "unknown-command",
                 404,
-                format!("no command {other:?}"),
-            )),
-        }
+                format!("no command {:?}", c.command),
+            ));
+        };
+        handler.run(&self.unit(), cx, &c).await
     }
 
     async fn revert(

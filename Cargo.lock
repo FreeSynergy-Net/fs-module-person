@@ -878,6 +878,7 @@ dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-interfaces",
+ "fs-kernel-registry",
  "fs-module",
  "fs-objects",
  "fs-person",

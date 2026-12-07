@@ -27,6 +27,8 @@ fs-person = { path = "../fs-person", version = "0.3.1", registry = "freesynergy"
 fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "a584db2016fb4ac647b3120f72db2e092a663c10", version = "0.5" }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy" }
+# The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
+fs-kernel-registry = { version = "0.5.4", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
