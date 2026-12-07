@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+Fix (security-relevant, review before release): `service_program` of the client did not know the module folder the package installs (`modules/person/service`), so a module could never start person again. It now asks, in this order, the module folder of the system, `/usr/bin` (both checked with `fs-trusted-path`), and last the file next to the running program (never a link). A refused installed file gives no program at all. A module gets the fix only when it is built again with this client. New optional dependency `fs-trusted-path` (feature `client`, same rev as `fs-rpc`). Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Korrektur (sicherheitsrelevant, vor dem Release prüfen): `service_program` im Client kannte den module-Ordner des Pakets nicht (`modules/person/service`), ein module konnte person also nie neu starten. Gefragt wird jetzt in dieser Reihenfolge: der module-Ordner des Systems, `/usr/bin` (beide mit `fs-trusted-path` geprüft), zuletzt die Datei neben dem laufenden Programm (nie ein Link). Wird eine installierte Datei abgelehnt, gibt es gar kein Programm. Ein module bekommt die Korrektur erst, wenn es mit diesem Client neu gebaut wird. Neue optionale Abhängigkeit `fs-trusted-path` (Feature `client`, gleiche rev wie `fs-rpc`). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Fix: `catalog/commands.json` said version `0.0.3` while the package was 0.3.1, so a neighbour that needs `person` at least 0.1.0 (`event`) was refused with `module-requires-too-old`. The catalog now says the package version and a test is red when the two differ. No stored data changes. Written with AI help.
 - Auf Deutsch: Korrektur: `catalog/commands.json` nannte Version `0.0.3`, das Paket war 0.3.1; ein Nachbar mit `person` ab 0.1.0 (`event`) wurde abgelehnt. Der Katalog nennt jetzt die Paketversion, ein Test wird rot, wenn beide abweichen. Gespeicherte Daten bleiben. Mit KI-Hilfe geschrieben.
 
