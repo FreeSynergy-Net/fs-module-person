@@ -1,4 +1,4 @@
-//! Where the service may come from. A temporary folder stands in for the system: `modules/person/service`, `bin/` and the
+//! Pattern: Object Mother (`World` builds the places a case needs) – where the service may come from. A temporary folder stands in for the system: `modules/person/service`, `bin/` and the
 //! folder `app/` of the calling program.
 
 use std::fs;
@@ -48,7 +48,10 @@ impl World {
 
     fn trust(&self, root: &str) -> SystemPlaces {
         let uid = fs::metadata(self.dir.path()).unwrap().uid();
-        SystemPlaces::for_test(vec![self.path(root)], Trust::for_test(vec![Owner::uid(uid)]))
+        SystemPlaces::for_test(
+            vec![self.path(root)],
+            Trust::for_test(vec![Owner::uid(uid)]),
+        )
     }
 
     fn places(&self) -> Places {
@@ -133,7 +136,11 @@ fn bin_is_checked_and_goes_before_the_folder_of_the_caller() {
 fn next_to_the_caller_is_the_last_place_and_no_link() {
     let w = World::new();
     let next = w.path(&format!("app/{NAME}"));
-    assert_eq!(w.find(), Some(next.clone()), "nothing anywhere: the start fails there");
+    assert_eq!(
+        w.find(),
+        Some(next.clone()),
+        "nothing anywhere: the start fails there"
+    );
     let planted = w.file("home/evil");
     symlink(&planted, &next).unwrap();
     assert_eq!(w.find(), None);

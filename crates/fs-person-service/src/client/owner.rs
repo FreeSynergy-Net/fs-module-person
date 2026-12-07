@@ -42,7 +42,7 @@ impl PersonServiceOwner {
     }
 
     /// The usual place: `default_socket("person")` and [`service_program`] (never on `PATH`). `None` if the system has no place
-    /// for the socket or `running` is not an absolute path.
+    /// for the socket, `running` is not an absolute path or the installed program is refused.
     #[must_use]
     pub fn standard(running: &Path) -> Option<Self> {
         Some(Self::new(
