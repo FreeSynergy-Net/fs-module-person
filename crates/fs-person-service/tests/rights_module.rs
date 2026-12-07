@@ -16,7 +16,7 @@
 mod common;
 mod crud_common;
 
-use common::{Repo, invoke, page, seeded, serve_service};
+use common::{Repo, invoke, page, page_with, seeded, serve_service};
 use crud_common::create;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
@@ -26,8 +26,8 @@ use fs_interfaces::module::{
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
 use fs_person::{Anchor, ProfileRepo};
 use fs_person_service::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_ROWS,
-    NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_RECORD,
+    FORM_ROWS, FORM_TILES, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
 };
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
 use fs_types::{PersonRef, Utc};
@@ -198,6 +198,24 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
             // the read passes the door too; the module answers it with nothing
             let shown = page(s, FORM_ME).await.unwrap();
             assert!(shown.rows.is_empty() && shown.may.is_empty());
+            // no list, no total, and a known id answers like an unknown one
+            for (form, scope) in [
+                (FORM_ROWS, "all"),
+                (FORM_TILES, "all"),
+                (FORM_RECORD, id.as_str()),
+                (FORM_RECORD, "urn:uuid:01900000-0000-7000-8000-0000000000ff"),
+            ] {
+                let shown = page_with(s, form, scope, "", 0).await.unwrap();
+                assert!(
+                    shown.rows.is_empty() && shown.may.is_empty(),
+                    "{form} {scope}"
+                );
+                assert_eq!(
+                    (shown.total, shown.next.as_str()),
+                    (None, ""),
+                    "{form} {scope}"
+                );
+            }
         })
         .await;
 }
