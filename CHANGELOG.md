@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+Refactor (R5-1): `MeRepo` over an fs-objects store is written once. `StoreMe` is now another name of `PersonStore` (same path, same constructor); it therefore also has the profile ports. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Umbau (R5-1): `MeRepo` über einem fs-objects-Speicher steht nur noch einmal. `StoreMe` ist jetzt ein zweiter Name von `PersonStore` (gleicher Pfad, gleicher Konstruktor) und hat damit auch die Profil-Ports. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Refactor (OM-5): `PersonCore::apply` was a `match` over 4 command keys and is now a lookup of one handler object per command in the registry of `handler.rs` (new leaf dependency `fs-kernel-registry` 0.5.4). Commands, keys, answers, refusals and rights rules are the same; no API change. Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Umbau (OM-5): `PersonCore::apply` war ein `match` über 4 Befehlsschlüssel und schlägt jetzt ein Handler-Objekt je Befehl in der Registry von `handler.rs` nach (neue Blatt-Abhängigkeit `fs-kernel-registry` 0.5.4). Befehle, Schlüssel, Antworten, Absagen und Rechteregeln sind gleich; keine API-Änderung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

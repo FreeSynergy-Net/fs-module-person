@@ -1,8 +1,8 @@
 //! The whole module over ONE fs-objects store: "me" and the profiles.
 //!
-//! Pattern: Adapter – [`PersonStore`] is `MeRepo` and `ProfileRepo` on one store. `TursoStore` cannot be cloned, so the two
-//! adapters `StoreMe` and `StoreProfiles` cannot each own it; this one owns it once and both ports read the same objects
-//! (the anchor and the profiles that describe it). Deviation: none, it only joins the free steps the two adapters also use.
+//! Pattern: Adapter – [`PersonStore`] is `MeRepo` and `ProfileRepo` on one store. `TursoStore` cannot be cloned, so two
+//! adapters cannot each own it; this one owns it once and both ports read the same objects (the anchor and the profiles that
+//! describe it). It is also exported as `StoreMe` ("me" in a store), so `MeRepo` over a store is written once. Deviation: none.
 
 use async_trait::async_trait;
 use fs_objects::{Result, Store};
