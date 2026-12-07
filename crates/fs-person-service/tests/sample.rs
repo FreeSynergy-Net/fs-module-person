@@ -2,13 +2,15 @@
 //! the rights are the same as for a store: the sample does not let a bot or a stranger read.
 //!
 //! Pattern: Scenario test + Oracle (the store seeded with the sample is the oracle of the list the sample provider serves).
+//! FIRST LOCK for a bot: the door of fs-rpc refuses a bot without a run (`outside profile`); another person is refused by the
+//! rules of the module (`PersonRules`).
 #![cfg(unix)]
 
 mod common;
 
 use std::sync::Arc;
 
-use common::{all, field, invoke, page_with, seeded, serve_service};
+use common::{all, field, invoke, page_with, refused_at_the_door, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::SAMPLE_PROVIDER;
 use fs_person::{Anchor, SampleRepo, sample_anchor};
@@ -59,6 +61,21 @@ async fn ask(asker: Asker) -> Seen {
                 .to_str()
                 .unwrap()
                 .to_owned();
+            if matches!(asker, Asker::Bot) {
+                for (form, scope) in [
+                    (FORM_ROWS, "all"),
+                    (FORM_RECORD, "urn:uuid:01900000-0000-7000-8000-000000000001"),
+                    (FORM_ME, ""),
+                ] {
+                    refused_at_the_door(page_with(s, form, scope, "", 0).await);
+                }
+                return Seen {
+                    list: Vec::new(),
+                    one: 0,
+                    me: 0,
+                    provider,
+                };
+            }
             let list = page_with(s, FORM_ROWS, "all", "", 0).await.unwrap();
             let one = page_with(
                 s,

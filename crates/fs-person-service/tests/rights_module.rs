@@ -1,0 +1,224 @@
+//! The SECOND LOCK: `PersonRules` refuse a bot and a stranger on their own. The first lock (fs-rpc
+//! refuses a bot without a run) would hide a missing second one, so it is not in the way here.
+//!
+//! The direct tests ask the `PersonCore` that `Guarded` wraps with a hand-made `Context` (`Guarded` itself takes no context from
+//! outside): the verdict `Guarded` asks before every write, and the page the core answers. The core does not ask its rules in
+//! `apply` (that is the step of `Guarded`), so "nothing is written" for a bot is shown by the one test through the door: a bot
+//! that HAS a run seat whose profile permits the command.
+//!
+//! MISSING: `no-connection`. `Caller` has only the variant `Connection` and is `non_exhaustive`, so no context without a connection
+//! can be made outside fs-interfaces; that branch of `PersonRules` has no test.
+//!
+//! Pattern: Scenario test + counter-proof (`PersonCore::with_rules`) + Test double (Fake of the port `Permits`).
+#![cfg(unix)]
+#![allow(clippy::field_reassign_with_default)] // `PageQuery` is `#[non_exhaustive]`: built by Default plus assignment
+
+mod common;
+mod crud_common;
+
+use common::{Repo, invoke, page, seeded, serve_service};
+use crud_common::create;
+use fs_interfaces::formsource_capnp::form_source;
+use fs_interfaces::module::{
+    Actor, Ask, Caller, Connection, Context, HiddenReason, ModuleCore, PageQuery, RightsRules,
+    Verdict,
+};
+use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
+use fs_person::{Anchor, ProfileRepo};
+use fs_person_service::{
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_ROWS,
+    NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
+};
+use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
+use fs_types::{PersonRef, Utc};
+use tokio::sync::oneshot;
+use tokio::task::LocalSet;
+
+const KEYS: [&str; 5] = [
+    READ_COMMAND,
+    COMMAND_CREATE,
+    COMMAND_PROFILE_CREATE,
+    COMMAND_UPDATE,
+    COMMAND_DELETE,
+];
+
+/// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
+struct AllowAll;
+
+impl RightsRules for AllowAll {
+    fn may(&self, _: &Ask<'_>) -> Verdict {
+        Verdict::Allow
+    }
+    fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
+        None
+    }
+}
+
+/// A context on a living connection (the returned `Connection` keeps it alive).
+fn context(actor: Actor, person: PersonRef) -> (Context, Connection) {
+    let connection = Connection::new();
+    let who = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    let cx = Context::from_connection(who, actor, person).over(&connection);
+    (cx, connection)
+}
+
+/// The reason `core` refuses `command` for `cx`, or `None` when it allows it.
+fn reason(
+    core: &PersonCore<impl fs_person::PersonRepo + 'static>,
+    cx: &Context,
+    command: &str,
+) -> Option<String> {
+    match core
+        .rules()
+        .may(&Ask::new(cx, command, None, Utc::from_millis(0)))
+    {
+        Verdict::Allow => None,
+        Verdict::Deny { reason } => Some(reason),
+        _ => Some("unknown verdict".into()),
+    }
+}
+
+async fn rows(core: &PersonCore<impl fs_person::PersonRepo + 'static>, cx: &Context) -> usize {
+    let mut query = PageQuery::default();
+    query.form = FORM_ROWS.into();
+    query.scope = "all".into();
+    query.limit = 100;
+    core.page(cx, query).await.unwrap().records.len()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_module_itself_refuses_a_bot_and_a_stranger() {
+    let repo = seeded().await;
+    let owner = Owner::read(&*repo).await.unwrap();
+    let core = PersonCore::new(repo.clone(), owner.clone());
+    let (me, _a) = context(Actor::Person, owner.person());
+    let (bot, _b) = context(Actor::Bot, owner.person());
+    let (stranger, _c) = context(Actor::Person, Anchor::new().person_ref());
+    for command in KEYS {
+        assert_eq!(reason(&core, &me, command), None, "{command}");
+        assert_eq!(reason(&core, &bot, command).as_deref(), Some(NOT_A_PERSON));
+        assert_eq!(
+            reason(&core, &stranger, command).as_deref(),
+            Some(NOT_THE_OWNER)
+        );
+    }
+    assert_eq!(rows(&core, &me).await, 7);
+    assert_eq!(rows(&core, &bot).await, 0, "a bot read the list");
+    assert_eq!(rows(&core, &stranger).await, 0, "a stranger read the list");
+}
+
+/// Counter-proof: with rules that allow everything the same bot and stranger are allowed and read.
+#[tokio::test(flavor = "current_thread")]
+async fn counter_proof_lax_rules_let_the_same_contexts_in() {
+    let repo = seeded().await;
+    let owner = Owner::read(&*repo).await.unwrap();
+    let core = PersonCore::with_rules(repo.clone(), owner.clone(), Box::new(AllowAll));
+    let (bot, _b) = context(Actor::Bot, owner.person());
+    let (stranger, _c) = context(Actor::Person, Anchor::new().person_ref());
+    for cx in [&bot, &stranger] {
+        for command in KEYS {
+            assert_eq!(reason(&core, cx, command), None, "{command}");
+        }
+        assert_eq!(rows(&core, cx).await, 7);
+    }
+}
+
+/// Pattern: Test double (Fake) - every profile lists the keys of this module, with a large budget.
+struct AllKeys;
+
+impl Permits for AllKeys {
+    fn permit<'a>(&'a self, _: &'a ProfileRef) -> Reply<'a, Permit> {
+        let budget = Budget::of([(STEPS, 1000), (SECONDS, 3600)]);
+        let permit = Permit::of(KEYS, Vec::new(), budget).expect("permit");
+        Box::pin(std::future::ready(Ok(permit)))
+    }
+}
+
+/// `core` behind the door of ONE run the owner started: every connection on `person.sock` in `dir` is a bot of that run.
+async fn serve_run(dir: &std::path::Path, repo: Repo) -> (std::path::PathBuf, oneshot::Sender<()>) {
+    let owner = Owner::read(&*repo).await.unwrap();
+    let starter = Ports::new(OsUserIsPerson, FixedPerson(owner.person()));
+    let by = starter
+        .seat(&fs_rpc::Caller::new("owner", None), None)
+        .expect("a person");
+    let run = starter
+        .start_run(
+            &by,
+            ProfileRef::named("test").expect("a name"),
+            Frame::new("test", "test"),
+            Utc::from_millis(0),
+        )
+        .await
+        .expect("started");
+    let core = PersonCore::new(repo, owner.clone());
+    let ports = Ports::new(AllBots, owner).with_permits(AllKeys);
+    let door = Guarded::new(core, ports).door(run);
+    let socket = dir.join("person.sock");
+    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let (stop, stopped) = oneshot::channel::<()>();
+    tokio::task::spawn_local(async move {
+        let _ = fs_rpc::serve_callers(bound, door, async {
+            let _ = stopped.await;
+        })
+        .await;
+    });
+    (socket, stop)
+}
+
+/// Both locks in a row: the profile of the run lets the bot through the first, the module refuses it (`not-a-person`).
+#[tokio::test(flavor = "current_thread")]
+async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let repo = seeded().await;
+            let kept = repo.page(0, 1).await.unwrap().remove(0);
+            let id = format!("urn:uuid:{}", kept.id);
+            let before = repo.count().await.unwrap();
+            let (socket, _stop) = serve_run(dir.path(), repo.clone()).await;
+            let c = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let s = &c.client;
+            for answer in [
+                invoke(s, COMMAND_CREATE, "", &[]).await,
+                create(s, &[("name", "Intruder")]).await,
+                invoke(s, COMMAND_UPDATE, "", &[("id", &id), ("name", "Hacked")]).await,
+                invoke(s, COMMAND_DELETE, "", &[("id", &id)]).await,
+            ] {
+                assert!(answer.failed, "{answer:?}");
+                assert_eq!(answer.kind, "form-source-forbidden");
+                assert_eq!(answer.detail, NOT_A_PERSON, "{answer:?}");
+            }
+            assert_eq!(repo.count().await.unwrap(), before);
+            assert_eq!(repo.get(kept.id).await.unwrap().unwrap(), kept);
+            // the read passes the door too; the module answers it with nothing
+            let shown = page(s, FORM_ME).await.unwrap();
+            assert!(shown.rows.is_empty() && shown.may.is_empty());
+        })
+        .await;
+}
+
+/// Serving the same store without a run is the first lock (kept next to the second for the contrast).
+#[tokio::test(flavor = "current_thread")]
+async fn the_same_bot_without_a_run_does_not_reach_the_module() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let repo = seeded().await;
+            let owner = Owner::read(&*repo).await.unwrap();
+            let core = PersonCore::new(repo, owner.clone());
+            let ports = Ports::new(AllBots, owner);
+            let service = fs_person_service::PersonService::guarding(core, ports, |_| {});
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let c = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
+            assert_eq!(made.detail, "outside profile: no profile", "{made:?}");
+        })
+        .await;
+}

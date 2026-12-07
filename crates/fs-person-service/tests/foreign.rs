@@ -1,7 +1,8 @@
 //! The rights of the person module (M2): a caller that is not the owner (a bot, or a connection that acts for another person) is
-//! refused `me.create` and reads nothing, over a real socket and the real `Guarded<PersonCore>`. The counter-proof runs the same
-//! module with rules "everything is allowed" (a wrong Strategy): the same call then gets through, so the refusal comes from
-//! `PersonRules`, not from the wrapper or the transport.
+//! refused `me.create` and reads nothing, over a real socket and the real `Guarded<PersonCore>`. FIRST LOCK for a bot: the door of
+//! fs-rpc refuses a bot without a run (`outside profile`), whatever the rules say; the second lock for a bot is proven in
+//! `rights_module.rs`. For another person the counter-proof runs the same module with rules "everything is allowed" (a wrong
+//! Strategy): the same call then gets through, so that refusal comes from `PersonRules`.
 //!
 //! Pattern: Scenario test (given a service, when a stranger calls, then 403 and nothing is written or shown) + Decorator-free
 //! counter-proof (`PersonCore::with_rules`).
@@ -11,7 +12,7 @@ mod common;
 
 use std::sync::Arc;
 
-use common::{Repo, invoke, page, serve_service};
+use common::{Repo, invoke, page, refused_at_the_door, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 use fs_objects::TursoStore;
@@ -72,10 +73,20 @@ async fn run(stranger: Stranger, lax: bool) -> Outcome {
         made.failed && made.kind == "form-source-forbidden" && repo.me().await.unwrap().is_none();
     // the person is made behind the service (as the owner would have): what does the stranger read?
     repo.create_me().await.unwrap();
-    let shown = page(source, FORM_ME).await.unwrap();
+    let shown = page(source, FORM_ME).await;
+    let read_refused = match stranger {
+        Stranger::Bot => {
+            refused_at_the_door(shown);
+            true
+        }
+        Stranger::OtherPerson => {
+            let shown = shown.unwrap();
+            shown.rows.is_empty() && shown.may.is_empty()
+        }
+    };
     Outcome {
         create_refused,
-        read_refused: shown.rows.is_empty() && shown.may.is_empty(),
+        read_refused,
     }
 }
 
@@ -101,16 +112,18 @@ async fn a_connection_for_another_person_cannot_create_me_and_reads_nothing() {
         .await;
 }
 
-/// Counter-proof: with rules that allow everything the same two strangers create and read; so the refusals above are the rules.
+/// Counter-proof: with rules that allow everything another person creates and reads, so that refusal above is the rules; a bot
+/// without a run still gets nothing (the door).
 #[tokio::test(flavor = "current_thread")]
 async fn counter_proof_rules_that_allow_everything_let_a_stranger_in() {
     LocalSet::new()
         .run_until(async {
-            for stranger in [Stranger::Bot, Stranger::OtherPerson] {
-                let o = run(stranger, true).await;
-                assert!(!o.create_refused, "AllowAll refused me.create");
-                assert!(!o.read_refused, "AllowAll hid the person");
-            }
+            let o = run(Stranger::OtherPerson, true).await;
+            assert!(!o.create_refused, "AllowAll refused me.create");
+            assert!(!o.read_refused, "AllowAll hid the person");
+            let bot = run(Stranger::Bot, true).await;
+            assert!(bot.create_refused, "the door let a bot create");
+            assert!(bot.read_refused);
         })
         .await;
 }
@@ -132,11 +145,8 @@ async fn a_refused_create_writes_nothing() {
             let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
             assert_eq!(made.kind, "form-source-forbidden");
             assert_eq!(repo.me().await.unwrap(), None);
-            let shown = page(&c.client, FORM_ME).await.unwrap();
-            assert!(
-                shown.rows.is_empty() && shown.may.is_empty(),
-                "a bot is offered `create`"
-            );
+            // refused as a whole: a bot is offered no `create` either
+            refused_at_the_door(page(&c.client, FORM_ME).await);
         })
         .await;
 }

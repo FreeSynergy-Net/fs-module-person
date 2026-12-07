@@ -82,6 +82,8 @@ pub struct Answer {
     pub kind: String,
     pub record: String,
     pub text: String,
+    /// The reason of a refusal (empty when the call went through).
+    pub detail: String,
 }
 
 pub async fn invoke(
@@ -124,6 +126,7 @@ pub async fn invoke_expect(
                 kind: text(answer.get_problem().unwrap().get_type()),
                 record: text(answer.get_result().unwrap().get_record()),
                 text: text(answer.get_result().unwrap().get_text()),
+                detail: text(answer.get_problem().unwrap().get_detail()),
             }
         }};
     }
@@ -223,4 +226,11 @@ pub async fn seeded() -> Repo {
     let by = By::new(anchor.urn(), anchor.person_ref());
     repo.0.write_by(&by, writes).await.unwrap();
     repo
+}
+
+/// The first lock, fs-rpc: a read of a bot without a run is refused at the door, before the module is asked.
+pub fn refused_at_the_door<T>(answer: Result<T, capnp::Error>) {
+    let why = answer.err().expect("the door let a bot read").to_string();
+    assert!(why.contains("403\u{1f}form-source-forbidden"), "{why}");
+    assert!(why.contains("outside profile: no profile"), "{why}");
 }

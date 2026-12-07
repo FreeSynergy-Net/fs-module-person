@@ -1,7 +1,8 @@
 //! Who may write: strangers are refused, the sample data is read only. Each test names what a wrong implementation would get wrong.
 //!
 //! Pattern: Scenario test (given a store, when the owner or a stranger calls, then the store shows exactly that) + counter-proof
-//! (`AllowAll` rules let a stranger through, so the refusals are the rules).
+//! (`AllowAll` rules let another person through, so that refusal is the rules). FIRST LOCK for a bot: the door of fs-rpc refuses a
+//! bot without a run (`outside profile`), whatever the rules say; the second lock for a bot is proven in `rights_module.rs`.
 #![cfg(unix)]
 
 mod common;
@@ -99,16 +100,18 @@ async fn a_stranger_may_neither_make_nor_change_nor_delete() {
         .await;
 }
 
-/// Counter-proof: with rules that allow everything the same strangers write, so the refusals above come from `PersonRules`.
+/// Counter-proof: with rules that allow everything another person writes, so that refusal above comes from `PersonRules`; a bot
+/// without a run still writes nothing (the door).
 #[tokio::test(flavor = "current_thread")]
 async fn counter_proof_rules_that_allow_everything_let_a_stranger_write() {
     LocalSet::new()
         .run_until(async {
-            for stranger in [Stranger::Bot, Stranger::OtherPerson] {
-                let (refused, untouched) = stranger_runs(stranger, true).await;
-                assert_eq!(refused, [false; 3], "AllowAll refused a command");
-                assert!(!untouched, "AllowAll wrote nothing");
-            }
+            let (refused, untouched) = stranger_runs(Stranger::OtherPerson, true).await;
+            assert_eq!(refused, [false; 3], "AllowAll refused a command");
+            assert!(!untouched, "AllowAll wrote nothing");
+            let (refused, untouched) = stranger_runs(Stranger::Bot, true).await;
+            assert_eq!(refused, [true; 3], "the door let a command through");
+            assert!(untouched, "a refused command wrote");
         })
         .await;
 }

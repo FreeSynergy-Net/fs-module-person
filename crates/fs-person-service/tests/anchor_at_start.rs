@@ -135,7 +135,8 @@ async fn a_refusing_rule_stops_the_birth() {
     assert_eq!(writes(&repo).await, 0);
 }
 
-/// Counter-proof 2: after the autostart a stranger (a bot) is still refused `me.create`; the anchor stays as it was.
+/// Counter-proof 2: after the autostart a stranger (a bot) is still refused `me.create`; the anchor stays as it was. The lock
+/// that refuses here is the first one, the door of fs-rpc (a bot without a run).
 #[tokio::test(flavor = "current_thread")]
 async fn a_stranger_stays_refused_after_the_start() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();

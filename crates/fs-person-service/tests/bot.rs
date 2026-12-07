@@ -1,12 +1,13 @@
-//! M3: a bot sees nothing of the lists, not even a total, and not the difference between an unknown id and a known one; with rules
-//! that allow everything the same bot reads (the counter-proof: the refusal is `PersonRules`, not the wrapper or the transport).
+//! M3: a bot sees nothing of the lists. FIRST LOCK (what this file shows for a bot): the door of fs-rpc refuses a bot without a run
+//! (`outside profile`), even where the rules of the module would allow everything. The second lock, `PersonRules`, is proven in
+//! `rights_module.rs`.
 //!
-//! Pattern: Scenario test + Decorator-free counter-proof (`PersonCore::with_rules`).
+//! Pattern: Scenario test.
 #![cfg(unix)]
 
 mod common;
 
-use common::{page_with, seeded, serve_service};
+use common::{page_with, refused_at_the_door, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, FORM_TILES, Owner, PersonCore, PersonService};
@@ -27,10 +28,10 @@ impl RightsRules for AllowAll {
 
 const FIRST: &str = "urn:uuid:01900000-0000-7000-8000-000000000001"; // Amara Zolenko (describes me)
 
-/// A bot, or a connection for another person, sees no row and no total on either form, not even to tell an unknown id from a
-/// known one. Counter-proof: with rules that allow everything the same bot reads the list.
+/// A bot without a run gets no row and no total on any form, and cannot tell an unknown id from a known one, whatever the rules
+/// of the module say.
 #[tokio::test(flavor = "current_thread")]
-async fn a_bot_sees_nothing_and_with_lax_rules_it_would() {
+async fn a_bot_sees_nothing_not_even_with_lax_rules() {
     for lax in [false, true] {
         let repo = seeded().await;
         let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
@@ -47,31 +48,13 @@ async fn a_bot_sees_nothing_and_with_lax_rules_it_would() {
                 let c = fs_rpc::connect::<form_source::Client>(&socket)
                     .await
                     .unwrap();
-                let list = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();
-                let tiles = page_with(&c.client, FORM_TILES, "all", "", 0)
-                    .await
-                    .unwrap();
-                let known = page_with(&c.client, FORM_RECORD, FIRST, "", 0)
-                    .await
-                    .unwrap();
-                let unknown = page_with(
-                    &c.client,
-                    FORM_RECORD,
-                    "urn:uuid:01900000-0000-7000-8000-0000000000ff",
-                    "",
-                    0,
-                )
-                .await
-                .unwrap();
-                if lax {
-                    assert_eq!(list.rows.len(), 7, "AllowAll lets the bot read");
-                    assert_eq!(tiles.rows.len(), 7, "AllowAll lets the bot read tiles");
-                    assert_eq!(known.rows.len(), 1);
-                } else {
-                    for shown in [&list, &tiles, &known, &unknown] {
-                        assert!(shown.rows.is_empty() && shown.may.is_empty());
-                        assert_eq!((shown.total, shown.next.as_str()), (None, ""));
-                    }
+                for (form, scope) in [
+                    (FORM_ROWS, "all"),
+                    (FORM_TILES, "all"),
+                    (FORM_RECORD, FIRST),
+                    (FORM_RECORD, "urn:uuid:01900000-0000-7000-8000-0000000000ff"),
+                ] {
+                    refused_at_the_door(page_with(&c.client, form, scope, "", 0).await);
                 }
             })
             .await;
