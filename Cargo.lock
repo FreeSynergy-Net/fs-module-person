@@ -839,7 +839,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "async-trait",
  "capnp",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "capnp",
  "capnp-rpc",

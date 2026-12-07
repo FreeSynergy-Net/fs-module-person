@@ -2,7 +2,10 @@
 
 Version = tag.
 
-## Unreleased
+## 0.3.1
+
+Patch with two fixes (below). Both crates (`fs-person`, `fs-person-service`) are 0.3.1; the version in `semver.yml` is 0.3.1.
+- Auf Deutsch: Patch mit zwei Korrekturen (unten). Beide Crates (`fs-person`, `fs-person-service`) sind 0.3.1; die Version in `semver.yml` ist 0.3.1.
 
 Fix (release blocker): `PersonServiceOwner` (the client other modules build in) accepts a running person service of any version; program name and protocol level are still compared. Before, it expected exactly its own version, stopped a service of another version and had no program to start instead (planning 0.1.4/0.2.0 next to person 0.2.1 did not start). A module gets the fix only when it is built again with this client. Test: `crates/fs-person-service/tests/client.rs`. No API change. Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Korrektur (Release-Blocker): `PersonServiceOwner` (der Client, den andere module einbauen) nimmt einen laufenden person-Dienst jeder Version; Programmname und Protokollstufe werden weiter verglichen. Vorher verlangte er genau seine eigene Version, beendete einen Dienst anderer Version und hatte nichts, um stattdessen einen zu starten (planning 0.1.4/0.2.0 neben person 0.2.1 startete nicht). Ein module bekommt die Korrektur erst, wenn es mit diesem Client neu gebaut wird. Test: `crates/fs-person-service/tests/client.rs`. Keine API-Änderung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
