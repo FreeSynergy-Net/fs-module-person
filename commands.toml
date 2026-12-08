@@ -1,0 +1,164 @@
+# Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-person-service/data/commands.json is the embedded copy.
+# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). No command is human-only here: PersonRules refuse every non-person.
+module = "person"
+contract = "person"
+contract_version = "0.0.3"
+scope = "own-contract"
+form_source_level = 2
+
+[[commands]]
+capability = "me.create"
+object = "Person"
+activity = "Create"
+call = "FormSource.invoke"
+label = "person.cmd.me-create"
+access = "write"
+help = { topic = "person-me-create", text = { en = "Create the one person of this installation (the anchor). The service already does this at its first start, so the command is for the case that \"me\" is missing; it is not needed after a normal start. If it exists, the same person is answered and nothing is written. Nobody can name an actor: there is no argument; the log names the new person (the anchor) as the actor of its own birth. The connection only decides who may call (the same user).", de = "Legt die eine Person dieser Installation an (den Anker). Der Dienst tut das schon bei seinem ersten Start; der Befehl gilt also für den Fall, dass \"me\" fehlt, und ist nach einem normalen Start nicht nötig. Gibt es sie schon, kommt dieselbe Person zurueck und nichts wird geschrieben. Niemand kann einen Akteur nennen: es gibt kein Argument; im Protokoll steht die neue Person (der Anker) als Akteur ihrer eigenen Geburt. Die Verbindung entscheidet nur, wer rufen darf (derselbe Benutzer)." } }
+params = []
+
+[[commands]]
+capability = "person.profile.create"
+object = "Profile"
+activity = "Create"
+call = "FormSource.invoke"
+label = "person.cmd.profile-create"
+access = "write"
+help = { topic = "person-profile-create", text = { en = "Create a profile, a contact card without an account (a profile is never a person). The name is required; e-mail, phone, organization, title and address (one text) are optional, one value each; describes=me makes it the profile of the one person of this installation. The answer is the id of the new profile (urn:uuid:...). Who may call is the owner, the same as for me.create.", de = "Legt ein Profil an, eine Kontaktkarte ohne Konto (ein Profil ist nie eine Person). Der Name ist Pflicht; E-Mail, Telefon, Organisation, Titel und Adresse (ein Text) sind frei, je ein Wert; describes=me macht es zum Profil der einen Person dieser Installation. Die Antwort ist die Id des neuen Profils (urn:uuid:...). Rufen darf der Eigentuemer, wie bei me.create." } }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+group = "person.group.contact"
+label = "person.name"
+hint = "person.hint.name"
+order = 1
+
+[[commands.params]]
+path = "email"
+type = "text"
+group = "person.group.contact"
+label = "person.param.email"
+hint = "person.hint.email"
+order = 2
+
+[[commands.params]]
+path = "phone"
+type = "text"
+group = "person.group.contact"
+label = "person.param.phone"
+hint = "person.hint.phone"
+order = 3
+
+[[commands.params]]
+path = "organization"
+type = "text"
+group = "person.group.work"
+label = "person.param.organization"
+hint = "person.hint.organization"
+order = 4
+
+[[commands.params]]
+path = "title"
+type = "text"
+group = "person.group.work"
+label = "person.param.title"
+hint = "person.hint.title"
+order = 5
+
+[[commands.params]]
+path = "address"
+type = "text"
+group = "person.group.address"
+label = "person.param.address"
+hint = "person.hint.address"
+order = 6
+
+[[commands.params]]
+path = "describes"
+type = "text"
+label = "person.describes"
+hint = "person.hint.describes"
+order = 7
+
+[[commands]]
+capability = "person.update"
+object = "Profile"
+activity = "Update"
+call = "FormSource.invoke"
+label = "person.cmd.update"
+access = "write"
+help = { topic = "person-update", text = { en = "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. Without id the profile that describes me is meant (none or several is refused). At least one field is needed, so send only the fields that changed. The sample data is read only.", de = "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Ohne id ist das Profil gemeint, das mich beschreibt (keines oder mehrere wird abgelehnt). Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "person.uid"
+hint = "person.hint.id"
+order = 1
+
+[[commands.params]]
+path = "name"
+type = "text"
+group = "person.group.contact"
+label = "person.name"
+hint = "person.hint.update-name"
+order = 2
+
+[[commands.params]]
+path = "email"
+type = "text"
+group = "person.group.contact"
+label = "person.param.email"
+hint = "person.hint.update-email"
+order = 3
+
+[[commands.params]]
+path = "phone"
+type = "text"
+group = "person.group.contact"
+label = "person.param.phone"
+hint = "person.hint.update-phone"
+order = 4
+
+[[commands.params]]
+path = "organization"
+type = "text"
+group = "person.group.work"
+label = "person.param.organization"
+hint = "person.hint.update-organization"
+order = 5
+
+[[commands.params]]
+path = "title"
+type = "text"
+group = "person.group.work"
+label = "person.param.title"
+hint = "person.hint.update-title"
+order = 6
+
+[[commands.params]]
+path = "address"
+type = "text"
+group = "person.group.address"
+label = "person.param.address"
+hint = "person.hint.update-address"
+order = 7
+
+[[commands]]
+capability = "person.delete"
+object = "Profile"
+activity = "Delete"
+call = "FormSource.invoke"
+label = "person.cmd.delete"
+access = "delete"
+question = "person.ask.delete"
+one_of = [["id", "record"]]
+help = { topic = "person-delete", text = { en = "Delete a profile by its id. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", de = "Loescht ein Profil anhand seiner Id. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "person.uid"
+hint = "person.hint.delete-id"
+order = 1

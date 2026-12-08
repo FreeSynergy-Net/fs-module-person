@@ -1,6 +1,6 @@
 //! The factory of the capability of one connection.
 //!
-//! Pattern: Factory – `PersonService` hands every connection fs-rpc accepts the `FormSource` of the one `Guarded<PersonCore>` (rights
+//! Pattern: Factory – `PersonService` hands every connection fs-rpc accepts the `FormSource` of the one `Guarded<Handled<PersonCore>>` (rights
 //! asked by `PersonRules` before every change and every read, never by this file). The caller is read by the system (`SO_PEERCRED`
 //! on Unix, the token of the pipe client on Windows); a connection whose caller the system does not tell is dropped by fs-rpc and
 //! reported to `refused`. The caller is admitted and typed (a person or a bot, `ActorOfConnection`), never recorded: nothing a client
@@ -10,6 +10,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_person::PersonRepo;
+use fs_rpc::handled::Handled;
 use fs_rpc::{
     ActorOfConnection, Caller, CallerError, Guarded, OsUserIsPerson, PerConnection, Ports,
 };
@@ -19,7 +20,7 @@ use crate::owner::Owner;
 
 /// The service: one repository behind one guarded core, one `FormSource` per connection.
 pub struct PersonService<R: PersonRepo + 'static> {
-    guarded: Guarded<PersonCore<R>>,
+    guarded: Guarded<Handled<PersonCore<R>>>,
     refused: Rc<dyn Fn(&CallerError)>,
     /// What lives as long as the service ([`PersonService::keeping`]); dropped with it. The heartbeat is not in it: fs-rpc keeps it (`Serving::with_heartbeat`).
     keep: Vec<Box<dyn std::any::Any>>,
@@ -74,13 +75,19 @@ impl<R: PersonRepo + 'static> PersonService<R> {
     }
 
     /// Serve `core` behind the wrapper with `ports` (the one way `FormSource` leaves this module).
+    ///
+    /// # Panics
+    /// Never in practice: the declared commands and the handlers are constants of this crate and are equal.
     pub fn guarding(
         core: PersonCore<R>,
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
         Self {
-            guarded: Guarded::new(core, ports),
+            guarded: Guarded::new(
+                Handled::new(core).expect("declared = handled, a test of handler.rs holds it"),
+                ports,
+            ),
             refused: Rc::new(refused),
             keep: Vec::new(),
         }

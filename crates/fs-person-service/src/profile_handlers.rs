@@ -2,14 +2,14 @@
 //!
 //! Pattern: Command (handler, `handler.rs`) - each object names its key and runs the one function of `commands.rs`. Deviation: none.
 
-use fs_interfaces::module::{Context, Invocation};
-use fs_kernel_registry::Keyed;
+use fs_interfaces::module::Applied;
+use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::PersonRepo;
 
 use crate::commands::{
     COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, create, delete, update,
 };
-use crate::handler::{PersonCommand, Reply, Unit};
+use crate::handler::Unit;
 
 /// The handler of `person.profile.create`.
 pub(crate) struct ProfileCreate;
@@ -20,9 +20,9 @@ impl Keyed for ProfileCreate {
     }
 }
 
-impl<R: PersonRepo + 'static> PersonCommand<R> for ProfileCreate {
-    fn run<'a>(&'a self, unit: &'a Unit<R>, who: &'a Context, what: &'a Invocation) -> Reply<'a> {
-        Box::pin(create(&*unit.repo, who, what))
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for ProfileCreate {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
+        Box::pin(create(&*unit.repo, sent.who(), &sent.command().what))
     }
 }
 
@@ -35,9 +35,9 @@ impl Keyed for Update {
     }
 }
 
-impl<R: PersonRepo + 'static> PersonCommand<R> for Update {
-    fn run<'a>(&'a self, unit: &'a Unit<R>, who: &'a Context, what: &'a Invocation) -> Reply<'a> {
-        Box::pin(update(&*unit.repo, who, what))
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for Update {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
+        Box::pin(update(&*unit.repo, sent.who(), &sent.command().what))
     }
 }
 
@@ -50,8 +50,8 @@ impl Keyed for Delete {
     }
 }
 
-impl<R: PersonRepo + 'static> PersonCommand<R> for Delete {
-    fn run<'a>(&'a self, unit: &'a Unit<R>, who: &'a Context, what: &'a Invocation) -> Reply<'a> {
-        Box::pin(delete(&*unit.repo, who, what))
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for Delete {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
+        Box::pin(delete(&*unit.repo, sent.who(), &sent.command().what))
     }
 }

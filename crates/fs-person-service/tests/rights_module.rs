@@ -20,7 +20,7 @@ use common::{Repo, invoke, page, page_with, seeded, serve_service};
 use crud_common::create;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Ask, Caller, Connection, Context, HiddenReason, ModuleCore, PageQuery, RightsRules,
+    Actor, Ask, Caller, Connection, Context, HiddenReason, ModuleRead, PageQuery, RightsRules,
     Verdict,
 };
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
@@ -29,6 +29,7 @@ use fs_person_service::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_RECORD,
     FORM_ROWS, FORM_TILES, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
 };
+use fs_rpc::handled::Handled;
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
 use fs_types::{PersonRef, Utc};
 use tokio::sync::oneshot;
@@ -155,6 +156,7 @@ async fn serve_run(dir: &std::path::Path, repo: Repo) -> (std::path::PathBuf, on
         .expect("started");
     let core = PersonCore::new(repo, owner.clone());
     let ports = Ports::new(AllBots, owner).with_permits(AllKeys);
+    let core = Handled::new(core).expect("declared = handled");
     let door = Guarded::new(core, ports).door(run);
     let socket = dir.join("person.sock");
     let bound = fs_rpc::bind_socket(&socket).await.unwrap();

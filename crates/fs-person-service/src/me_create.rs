@@ -5,13 +5,13 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
-use fs_kernel_registry::Keyed;
+use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::PersonRepo;
 
 use crate::commands::no_expect;
 use crate::forms::{COMMAND_CREATE, broken, no_args, refuse};
-use crate::handler::{PersonCommand, Reply, Unit};
+use crate::handler::Unit;
 
 /// `me.create`: the one person of this installation.
 pub(crate) struct MeCreate;
@@ -22,9 +22,10 @@ impl Keyed for MeCreate {
     }
 }
 
-impl<R: PersonRepo + 'static> PersonCommand<R> for MeCreate {
-    fn run<'a>(&'a self, unit: &'a Unit<R>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeCreate {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
         Box::pin(async move {
+            let c = &sent.command().what;
             if c.record.as_deref().is_some_and(|r| !r.is_empty()) {
                 return Err(refuse(
                     "bad-arguments",

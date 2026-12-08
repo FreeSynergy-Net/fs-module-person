@@ -1,11 +1,11 @@
-//! The person module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `me`, `rows` (the profiles as a list) and
-//! `tiles` (the same profiles as tiles), `single-record` (one profile as a whole), and the command `me.create`, and nothing else.
+//! The person module behind `fs_rpc::Guarded`: the forms `me`, `rows` (the profiles as a list) and `tiles` (the same profiles as
+//! tiles), `single-record` (one profile as a whole), and the commands of `commands.toml`, and nothing else.
 //!
-//! Pattern: Template Method (steps) – this delivers only `page` and `blob` (no image or file field); the order
-//! check -> change -> report stands once in `Guarded<PersonCore>`. Adapter: the port [`PersonRepo`] (the anchor and the profiles)
-//! as the records of `catalog/forms.json` (`pages.rs`, `rows.rs`). A command is a handler object (`handler.rs`, pattern Command in a
-//! Registry): `apply` only looks it up. Deviation: `revert` answers `not-revertible` (the one
-//! birth is not taken back) and `changes` is empty, and there is no feed; the three profile commands (`commands.rs`) make, change and delete profiles, and `revert` of them is `not-revertible` too (no change is logged for taking back).
+//! Pattern: Strategy (the `Parts` of one module for `fs_rpc::handled::Handled`) – the reading half (`ModuleRead`) here, the commands
+//! as handler objects (`handler.rs`), the forms as form objects (`pages.rs`); `apply` is written once in `Handled`, the order
+//! declared -> check -> stamp -> change once in `Guarded`. Adapter: the port [`PersonRepo`] (the anchor and the profiles) as the
+//! records of `catalog/forms.json` (`pages.rs`, `rows.rs`). Deviation: `revert` answers `not-revertible` (the one birth is not taken
+//! back, and no change of a profile command is logged for taking back), `changes` is empty and there is no feed.
 //! Rights are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `pages::refused`; the actor is the
 //! connection, never an argument.
 
@@ -15,15 +15,19 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleRead, Page,
     PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
+use fs_interfaces::object::Handlers;
+use fs_module::{CommandKind, declaration, read_commands};
 use fs_person::PersonRepo;
+use fs_rpc::handled::Parts;
+use fs_types::Utc;
 
-use crate::forms::{LEVEL, PROVIDER, refuse, served};
-use crate::handler::{Handlers, Unit, handlers};
+use crate::forms::{LEVEL, PROVIDER, refuse};
+use crate::handler::{Unit, handlers};
 use crate::owner::Owner;
-use crate::pages::{page_of, refused};
+use crate::pages::{ServedForms, refused, served, served_forms};
 use crate::rules::PersonRules;
 
 /// The person module over one repository of the anchor and the profiles.
@@ -31,7 +35,17 @@ pub struct PersonCore<R> {
     repo: Arc<R>,
     owner: Owner,
     rules: Box<dyn RightsRules>,
-    commands: Handlers<R>,
+    declared: Declaration,
+    commands: Handlers<Unit<R>>,
+    forms: ServedForms<R>,
+}
+
+/// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
+fn declared() -> Declaration {
+    // `declaration` reads the key, kind, activity and the two flags; record or set plays no part in it
+    let commands = read_commands(include_str!("../data/commands.json"), |_| CommandKind::Set)
+        .expect("the embedded commands.json reads");
+    declaration(&commands).expect("the embedded commands.json declares every command completely")
 }
 
 impl<R: PersonRepo + 'static> PersonCore<R> {
@@ -49,21 +63,22 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             repo,
             owner,
             rules,
+            declared: declared(),
             commands: handlers(),
-        }
-    }
-
-    /// What a command works on.
-    fn unit(&self) -> Unit<R> {
-        Unit {
-            repo: self.repo.clone(),
-            owner: self.owner.clone(),
+            forms: served_forms(),
         }
     }
 
     /// The one birth of `me.create`, for the start of the service ([`PersonCore::ensure_me`]).
     pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
-        self.unit().birth().await
+        self.fresh_unit().birth().await
+    }
+
+    fn fresh_unit(&self) -> Unit<R> {
+        Unit {
+            repo: self.repo.clone(),
+            owner: self.owner.clone(),
+        }
     }
 
     /// The owner of this installation (for the context of the service itself, `bootstrap.rs`).
@@ -72,7 +87,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
     }
 }
 
-impl<R: PersonRepo + 'static> ModuleCore for PersonCore<R> {
+impl<R: PersonRepo + 'static> ModuleRead for PersonCore<R> {
     fn level(&self) -> u32 {
         LEVEL
     }
@@ -90,15 +105,16 @@ impl<R: PersonRepo + 'static> ModuleCore for PersonCore<R> {
         self.rules.as_ref()
     }
 
+    fn declared(&self) -> &Declaration {
+        &self.declared
+    }
+
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
-        let Some(form) = served(&q.form) else {
-            let why = "this module draws me@1.0.0, rows@1.0, tiles@1.1 and single-record@1.2";
-            return Err(refuse("unknown-form", 404, why));
-        };
+        let form = served(&self.forms, &q.form)?;
         if refused(self.rules(), cx).is_some() {
             return Ok(Page::default());
         }
-        page_of(&*self.repo, form, &q).await
+        form.page(&*self.repo, &q).await
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, _field: &str) -> Result<Blob, Refusal> {
@@ -109,35 +125,38 @@ impl<R: PersonRepo + 'static> ModuleCore for PersonCore<R> {
         ))
     }
 
-    async fn apply(&self, cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
-        let Some(handler) = self.commands.get(&c.command) else {
-            return Err(refuse(
-                "unknown-command",
-                404,
-                format!("no command {:?}", c.command),
-            ));
-        };
-        handler.run(&self.unit(), cx, &c).await
-    }
-
-    async fn revert(
-        &self,
-        _cx: &Context,
-        _change: &str,
-        _step: StepRef,
-    ) -> Result<Applied, Refusal> {
-        Err(refuse(
-            "not-revertible",
-            422,
-            "the birth of the one person is not taken back",
-        ))
-    }
-
     async fn changes(&self, _cx: &Context, _q: ChangesQuery) -> Result<ChangePage, Refusal> {
         Ok(ChangePage::default())
     }
 
     fn feed(&self, _sink: ChangeFeed) {
         // No change feed: the one birth is told by the answer of `me.create`.
+    }
+}
+
+impl<R: PersonRepo + 'static> Parts for PersonCore<R> {
+    type Unit = Unit<R>;
+
+    fn handlers(&self) -> &Handlers<Unit<R>> {
+        &self.commands
+    }
+
+    fn unit(&self, _cx: &Context) -> Unit<R> {
+        self.fresh_unit()
+    }
+
+    /// No command of this module can be taken back, so there is no human-only step to ask here.
+    async fn revert(
+        &self,
+        _cx: &Context,
+        _change: &str,
+        _step: StepRef,
+        _at: Utc,
+    ) -> Result<Applied, Refusal> {
+        Err(refuse(
+            "not-revertible",
+            422,
+            "the birth of the one person is not taken back",
+        ))
     }
 }

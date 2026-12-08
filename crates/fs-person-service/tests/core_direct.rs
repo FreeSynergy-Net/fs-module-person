@@ -6,15 +6,18 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Actor, Applied, Caller, ChangesQuery, Context, Invocation, ModuleCore, PageQuery, StepRef,
+    Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, StepRef,
 };
+use fs_interfaces::object::{Command, Stamped};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};
+use fs_rpc::handled::Handled;
+use fs_types::Utc;
 use serde_json::json;
 
 async fn core() -> (
-    PersonCore<PersonStore<TursoStore>>,
+    Handled<PersonCore<PersonStore<TursoStore>>>,
     Context,
     Arc<PersonStore<TursoStore>>,
 ) {
@@ -25,14 +28,15 @@ async fn core() -> (
         system_name: None,
     };
     let cx = Context::from_connection(who, Actor::Person, owner.person());
-    (PersonCore::new(repo.clone(), owner), cx, repo)
+    let core = Handled::new(PersonCore::new(repo.clone(), owner)).expect("declared = handled");
+    (core, cx, repo)
 }
 
-fn call(command: &str, record: Option<&str>) -> Invocation {
-    let mut i = Invocation::default();
-    command.clone_into(&mut i.command);
-    i.record = record.map(str::to_owned);
-    i
+/// What the wrapper would hand the core: the command, stamped with the context of the connection.
+fn call(cx: &Context, command: &str, record: Option<&str>) -> Stamped {
+    let mut sent = Command::new("Person", "Create", command);
+    sent.what.record = record.map(str::to_owned);
+    sent.stamped_by_connection(cx.clone(), Utc::from_millis(0))
 }
 
 fn query(form: &str) -> PageQuery {
@@ -45,27 +49,27 @@ fn query(form: &str) -> PageQuery {
 #[tokio::test(flavor = "current_thread")]
 async fn the_core_is_narrower_than_the_contract_and_says_so() {
     let (core, cx, repo) = core().await;
-    let made: Applied = core.apply(&cx, call("me.create", None)).await.unwrap();
+    let made: Applied = core.apply(&call(&cx, "me.create", None)).await.unwrap();
     assert_eq!(made.text, "me-created");
     assert_eq!(made.record, repo.me().await.unwrap().unwrap().urn());
     assert!(made.change.is_none());
-    let again = core.apply(&cx, call("me.create", None)).await.unwrap();
+    let again = core.apply(&call(&cx, "me.create", None)).await.unwrap();
     assert_eq!(
         (again.text.as_str(), again.record),
         ("me-exists", made.record)
     );
-    let unknown = core.apply(&cx, call("me.delete", None)).await.unwrap_err();
+    let unknown = core.apply(&call(&cx, "me.delete", None)).await.unwrap_err();
     assert_eq!(
         (unknown.kind.as_str(), unknown.status),
         ("unknown-command", 404)
     );
     let on_record = core
-        .apply(&cx, call("me.create", Some("urn:uuid:x")))
+        .apply(&call(&cx, "me.create", Some("urn:uuid:x")))
         .await
         .unwrap_err();
     assert_eq!(on_record.kind, "bad-arguments");
     let taken = core
-        .revert(&cx, "any", StepRef::new("", ""))
+        .revert(&cx, "any", StepRef::new("", ""), Utc::from_millis(0))
         .await
         .unwrap_err();
     assert_eq!((taken.kind.as_str(), taken.status), ("not-revertible", 422));

@@ -1,5 +1,5 @@
 //! `fs-person-service`: the person module as a service (one process per person) over fs-rpc. It serves the form source of the
-//! module `person` as `Guarded<PersonCore>` (rights: `PersonRules`):
+//! module `person` as `Guarded<Handled<PersonCore>>` (rights: `PersonRules`):
 //! the command `me.create` and the form `me` (the one person of this installation, or nothing yet).
 //!
 //! Nobody names the actor: there is no `--actor` and no `actor` argument. The connection only decides who may call (fs-rpc admits
@@ -41,6 +41,7 @@ pub use forms::{
     COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL, PAGE_MAX, PROVIDER,
     SCOPE_ALL,
 };
+pub use handler::Unit;
 pub use owner::Owner;
 pub use rows::{MEDIA, me_record, profile_record, profile_records, record_fields, state_word};
 pub use rules::{NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER, PersonRules};
