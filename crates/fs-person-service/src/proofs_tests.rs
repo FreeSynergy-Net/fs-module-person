@@ -1,0 +1,171 @@
+//! What a neighbour module can learn of a person: only what the owner was shown, once, and only over a redeem-only link.
+//!
+//! Pattern: Scenario test over the Capability `Proof`; every refusal is a counter-proof against widening the door.
+
+#![allow(clippy::result_large_err)] // `Refusal` is the contract's own value
+
+use std::rc::Rc;
+use std::sync::Arc;
+
+use fs_interfaces::module::{Actor, PageQuery, Refusal};
+use fs_interfaces::object::{Dispatch, Link, Proof, ProofAsk, Redeem, Sight};
+use fs_objects::{By, TursoStore};
+use fs_person::{NewProfile, PersonRepo, PersonStore, ProfileWrite, SampleRepo, sample_profiles};
+use fs_rpc::handled::Handled;
+use fs_rpc::{AllBots, Caller, Linked, Made, Redeemer, Start};
+use fs_types::PersonRef;
+use tokio::task::LocalSet;
+
+use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
+
+const NEIGHBOUR: &str = "group";
+
+type Asker<R> = Linked<Handled<PersonCore<R>>>;
+
+fn me() -> Caller {
+    Caller::new("1000", None)
+}
+
+fn started() -> Start {
+    Start::new("unused", |_: &Caller| Actor::Person).with_self_caller(me())
+}
+
+/// A built module with one written-down contact; the contact's record id and the owner.
+async fn built() -> (PersonService<PersonStore<TursoStore>>, String, PersonRef) {
+    let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+    let service = build_over(repo.clone(), &started()).await.unwrap();
+    let owner = service.me().expect("born");
+    let by = By::new(owner_urn(&owner), owner.clone());
+    let ben = repo.create_profile(&by, NewProfile::named("Ben")).await;
+    let ben = format!("urn:uuid:{}", ben.unwrap().id);
+    (service, ben, owner)
+}
+
+fn owner_urn(owner: &PersonRef) -> String {
+    use fs_types::BasicValue as _;
+    owner.id.canonical()
+}
+
+fn sight(kind: &str, record: &str) -> Sight {
+    Sight::new(kind, record, "get").unwrap()
+}
+
+/// The program's own link to the module, as the person (or as whatever the root says the caller is). A proof lives only as
+/// long as the link it was asked over.
+fn asker<R: PersonRepo + 'static>(service: &PersonService<R>) -> Asker<R> {
+    let seat = service.guarded.ports().seat(&me(), None).map(Rc::new);
+    service.guarded.linked(seat)
+}
+
+async fn prove<R: PersonRepo + 'static>(
+    over: &Asker<R>,
+    kind: &str,
+    record: &str,
+) -> Result<Proof, Refusal> {
+    over.prove(ProofAsk::new(sight(kind, record), NEIGHBOUR))
+        .await
+}
+
+fn redeemer<R: PersonRepo + 'static>(service: &PersonService<R>, held_by: &str) -> Redeemer {
+    let door = service.redeemable().expect("redeemable");
+    door.redeemer_for(held_by, &me())
+}
+
+fn refused<T: std::fmt::Debug>(answer: Result<T, Refusal>, kind: &str, status: u16) {
+    let no = answer.expect_err("refused");
+    assert_eq!((no.kind.as_str(), no.status), (kind, status));
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_neighbour_redeems_a_shown_person_once() {
+    LocalSet::new()
+        .run_until(async {
+            let (service, ben, owner) = built().await;
+            let (link, over) = (redeemer(&service, NEIGHBOUR), asker(&service));
+            assert_eq!(link.kinds(), ["Person"]);
+            let proof = prove(&over, "Person", &ben).await.unwrap();
+            let redeem = Redeem::new(proof, sight("Person", &ben), Actor::Person, owner);
+            let got = link.redeem(redeem.clone()).await.unwrap();
+            assert_eq!(got, sight("Person", &ben));
+            refused(link.redeem(redeem).await, "not-shown", 403);
+        })
+        .await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_proof_is_good_for_nobody_else() {
+    LocalSet::new()
+        .run_until(async {
+            let (service, ben, owner) = built().await;
+            let mut stranger = owner.clone();
+            stranger.id =
+                fs_types::BasicValue::parse("urn:uuid:01900000-0000-7000-8000-0000000000ff")
+                    .unwrap();
+            let other = "urn:uuid:01900000-0000-7000-8000-000000000001";
+            let wrong = [
+                ("planning", sight("Person", &ben), Actor::Person, &owner),
+                (NEIGHBOUR, sight("Person", other), Actor::Person, &owner),
+                (NEIGHBOUR, sight("Profile", &ben), Actor::Person, &owner),
+                (NEIGHBOUR, sight("Person", &ben), Actor::Bot, &owner),
+                (NEIGHBOUR, sight("Person", &ben), Actor::Person, &stranger),
+            ];
+            let over = asker(&service);
+            for (held_by, expected, actor, person) in wrong {
+                let proof = prove(&over, "Person", &ben).await.unwrap();
+                let redeem = Redeem::new(proof, expected, actor, person.clone());
+                let link = redeemer(&service, held_by);
+                refused(link.redeem(redeem).await, "not-shown", 403);
+            }
+        })
+        .await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn only_a_record_the_door_shows_is_proven() {
+    LocalSet::new()
+        .run_until(async {
+            let (service, ben, owner) = built().await;
+            let unknown = "urn:uuid:01900000-0000-7000-8000-000000000001";
+            let bare = ben.trim_start_matches("urn:uuid:");
+            let over = asker(&service);
+            // the anchor of "me" is no record of the form that is the read door
+            for record in [unknown, bare, "all", &owner_urn(&owner)] {
+                refused(prove(&over, "Person", record).await, "not-shown", 403);
+            }
+            refused(prove(&over, "Profile", &ben).await, "unsupported", 501);
+        })
+        .await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_bot_root_and_the_sample_data_prove_nothing() {
+    LocalSet::new()
+        .run_until(async {
+            let (_, ben, _) = built().await;
+            let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+            let bots = build_over(repo, &Start::new("unused", AllBots)).await;
+            let over = asker(&bots.unwrap());
+            refused(prove(&over, "Person", &ben).await, "not-shown", 403);
+            let sample = build_over(Arc::new(SampleRepo::new()), &started()).await;
+            let sample = sample.unwrap();
+            let shown = format!("urn:uuid:{}", sample_profiles()[0].id);
+            let answer = prove(&asker(&sample), "Person", &shown).await;
+            refused(answer, "unsupported", 501);
+            assert_eq!(redeemer(&sample, NEIGHBOUR).kinds(), [] as [String; 0]);
+        })
+        .await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_link_of_a_neighbour_only_redeems() {
+    LocalSet::new()
+        .run_until(async {
+            let (service, ben, _) = built().await;
+            let link = redeemer(&service, NEIGHBOUR);
+            let mut query = PageQuery::default();
+            FORM_RECORD.clone_into(&mut query.form);
+            query.scope = ben;
+            refused(link.page("Person", query).await, "forbidden", 403);
+        })
+        .await;
+}

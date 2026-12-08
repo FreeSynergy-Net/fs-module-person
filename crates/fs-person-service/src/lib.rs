@@ -33,6 +33,8 @@ mod names;
 mod owner;
 mod pages;
 mod profile_handlers;
+#[cfg(all(test, feature = "maker"))]
+mod proofs_tests;
 mod rows;
 mod rules;
 mod service;

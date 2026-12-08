@@ -10,6 +10,9 @@ use fs_interfaces::module::{Refusal, Value};
 
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
+/// The kind of record this module proves to a neighbour that an asker may see ([`PersonService`](crate::PersonService)); its
+/// record form is [`FORM_RECORD`].
+pub(crate) const KIND_PERSON: &str = "Person";
 /// The level of `FormSource` this module says: 1 = page and invoke (the wrapper answers the levels above; nothing here is logged
 /// for taking back, so `command_of` names nothing and `changes` is empty).
 pub const LEVEL: u32 = 1;

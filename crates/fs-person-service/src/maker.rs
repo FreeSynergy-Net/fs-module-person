@@ -9,7 +9,7 @@ use std::io;
 use std::pin::Pin;
 
 use fs_interfaces::object::Keyed;
-use fs_rpc::{CatalogFile, Made, Maker, Start};
+use fs_rpc::{CatalogFile, Made, Maker, Redeemable, Start};
 use fs_types::PersonRef;
 
 use crate::build::build;
@@ -56,5 +56,11 @@ impl<R: fs_person::PersonRepo + 'static> Made for PersonService<R> {
     /// The anchor the store holds, or nothing (a service that was not built by [`build`], or the sample data).
     fn me(&self) -> Option<PersonRef> {
         self.anchored().cloned()
+    }
+
+    /// The door of this module: a neighbour that needs `person` gets a redeem-only link to it and nothing else. It proves
+    /// what [`build`] made provable (nothing over the sample data).
+    fn redeemable(&self) -> Option<&dyn Redeemable> {
+        Some(&self.guarded)
     }
 }

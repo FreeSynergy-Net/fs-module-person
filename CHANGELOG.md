@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+SECURITY (P-1, linked neighbour): the module built over its store now proves to a neighbour module that the owner may see a person record (kind `Person`, read door of `single-record@1.2.0`), and `PersonMaker`'s module is redeemable: a linked neighbour that needs `person` gets a redeem-only link. A bot, a run, an unknown id and the sample data are proven to nobody. Limit: the record form holds profiles, so the anchor of "me" itself cannot be proven, and a card of the kind group, org, location or device is proven like any other profile. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: SICHERHEIT (P-1): Das module beweist jetzt einem Nachbar-module, dass die Eigentümerin einen Personen-Eintrag sehen darf; ein eingebundener Nachbar bekommt einen Link, der nur einlösen kann. Bots, Läufe, unbekannte Ids und Beispieldaten bekommen keinen Beweis. Grenze: Der Anker von „me“ selbst kann so nicht bewiesen werden, und Karten der Art group, org, location oder device werden wie jedes Profil bewiesen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Breaking for a program that links the module in (bundle road, MK-x): the lib root exports `maker()`; it and `PersonMaker` are behind the new cargo feature `maker` (on by default), so such a program takes `default-features = false, features = ["maker"]`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Bruch für Programme, die das module einbinden: Am Anfang der Bibliothek steht jetzt `maker()`; zusammen mit `PersonMaker` hängt es am neuen cargo feature `maker` (standardmäßig an), solche Programme nehmen `default-features = false, features = ["maker"]`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

@@ -34,7 +34,8 @@ pub async fn build(start: &Start) -> io::Result<PersonService<PersonStore<TursoS
 
 /// The module over `repo` (the store, or the sample data): "me" is read, born if there is none (the first start, by the same
 /// birth and the same rules as `me.create`, see `bootstrap.rs`), and only then is there a door. Every connection of the door acts
-/// for that person. The birth happens only if the start value names a self caller ([`Start::self_caller`]) and its actor source
+/// for that person. Over the store (never over the sample data) the door also proves persons to
+/// neighbour modules. The birth happens only if the start value names a self caller ([`Start::self_caller`]) and its actor source
 /// says that caller is a person; else nothing is written and no "me" is born (a stored one is still told). Call it inside the
 /// `LocalSet` of the program.
 ///
@@ -59,6 +60,8 @@ pub async fn build_over<R: PersonRepo + 'static>(
     // Only a stored anchor is told, never the one that is merely reserved for a birth.
     let stored = repo.me().await.map_err(io::Error::other)?;
     let service = PersonService::guarding(core, ports, |_| {});
+    // Sample data is nobody's person: nothing of it is ever proven to a neighbour.
+    let service = if sample { service } else { service.proving() };
     // The person of the sample data is nobody's "me": a composition root is never told it.
     Ok(match stored {
         Some(anchor) if !sample => service.born(anchor.person_ref()),
