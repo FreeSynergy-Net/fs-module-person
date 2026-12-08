@@ -7,15 +7,19 @@
 
 use async_trait::async_trait;
 use fs_objects::{ObjectId, Result};
+use fs_person_directory::{FakeDirectory, PersonDirectory as _, Resolved};
+use fs_types::{PersonArt, PersonRef, Reference};
 
 use crate::sample_data::{sample_anchor, sample_profiles};
-use crate::{Anchor, Created, MeRepo, PersonRepo, Profile, ProfileRepo};
+use crate::{AccountFacts, AiAnswer, Anchor, Created, MeRepo, PersonRepo, Profile, ProfileRepo};
 
 /// The sample data as a repository: "me" is Amara Zolenko, the profiles are the eleven of [`sample_profiles`].
 pub struct SampleRepo {
     anchor: Anchor,
     /// In the order of the stores: by name (case-insensitive), ties by id.
     profiles: Vec<Profile>,
+    /// The accounts of the sample: the directory the cards are built from.
+    accounts: FakeDirectory,
 }
 
 impl SampleRepo {
@@ -27,6 +31,7 @@ impl SampleRepo {
         Self {
             anchor: sample_anchor(),
             profiles,
+            accounts: fs_person_directory::sample(),
         }
     }
 }
@@ -70,6 +75,22 @@ impl ProfileRepo for SampleRepo {
 
     async fn count(&self) -> Result<usize> {
         Ok(self.profiles.len())
+    }
+}
+
+/// The directory says who is an AI; an account it does not find stays unanswered.
+#[async_trait]
+impl AccountFacts for SampleRepo {
+    async fn ai_answer(&self, account: &Reference) -> Result<AiAnswer> {
+        let person = PersonRef {
+            id: account.clone(),
+            art: PersonArt::Person,
+            abzug: None,
+        };
+        Ok(match self.accounts.resolve(&person).await {
+            Ok(Resolved::Found(view)) => AiAnswer::of(&view),
+            _ => AiAnswer::Unknown,
+        })
     }
 }
 

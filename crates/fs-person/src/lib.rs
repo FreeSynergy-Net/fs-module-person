@@ -8,6 +8,7 @@
 //!
 //! Profiles are written by [`ProfileWrite`] (make, change, delete a contact) and read by [`ProfileRepo`]. There is never a second person next to the anchor.
 
+mod account;
 mod anchor;
 mod catalog_file;
 mod describe;
@@ -31,6 +32,7 @@ mod sample_data;
 mod store;
 mod values;
 
+pub use account::{AccountFacts, AiAnswer};
 pub use anchor::Anchor;
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use describe::{DESCRIBES, PROFILE, PROGRAM, ProfileType};

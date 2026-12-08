@@ -18,10 +18,10 @@ pub(crate) const KIND_PERSON: &str = "Person";
 pub const LEVEL: u32 = 1;
 /// The form of the one person, as `name@x.y.z`; `catalog/forms.json` declares it as `1.0`.
 pub const FORM_ME: &str = "me@1.0.0";
-/// The list of the profiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.0.0`.
-pub const FORM_ROWS: &str = "rows@1.0.0";
-/// One profile as a whole (scope = the id of the profile; the fields repeat per item); `catalog/forms.json` declares it as `1.2.0`.
-pub const FORM_RECORD: &str = "single-record@1.2.0";
+/// The list of the profiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`.
+pub const FORM_ROWS: &str = "rows@1.1.0";
+/// One profile as a whole (scope = the id of the profile; the fields repeat per item); `catalog/forms.json` declares it as `1.3.0`.
+pub const FORM_RECORD: &str = "single-record@1.3.0";
 /// The same profiles as tiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`. The records are those of `rows`; the
 /// catalog maps the preferred value of four columns as facts (`nicknames` is not mapped, so the host never sees it here).
 pub const FORM_TILES: &str = "tiles@1.1.0";

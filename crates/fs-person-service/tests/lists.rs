@@ -1,4 +1,4 @@
-//! M3: the list `rows@1.0.0` and the single record `single-record@1.2.0` of the person module over a real socket and the real
+//! M3: the list `rows@1.1.0` and the single record `single-record@1.3.0` of the person module over a real socket and the real
 //! `Guarded<PersonCore>`: page, order, filter, state column, repeated values, no second person, and a bot sees nothing.
 //!
 //! Pattern: Scenario test (given a store with the sample profiles, when a client reads, then the records of the forms).

@@ -16,23 +16,25 @@
   },
   {
     "name": "rows",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "type": "Profile",
     "map": {
       "items": "Profile",
       "label": "label",
       "preview": "media",
       "state": "state",
+      "mark": "mark",
       "columns": ["organizations", "titles", "emails", "phones", "nicknames"]
     },
     "fields": {
       "label": "text",
       "media": "image",
       "state": "text",
+      "mark": "text",
       "organizations": "text",
       "titles": "text",
       "emails": "email",
-      "phones": "text",
+      "phones": "phone",
       "nicknames": "text"
     }
   },
@@ -54,18 +56,19 @@
       "organizations": "text",
       "titles": "text",
       "emails": "email",
-      "phones": "text"
+      "phones": "phone"
     }
   },
   {
     "name": "single-record",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "type": "Profile",
     "map": {
       "item": "Profile",
       "label": "label",
       "preview": "media",
       "state": "state",
+      "mark": "mark",
       "fields": [
         "kind", "language", "created", "updated", "members", "relatedTo", "name", "nicknames",
         "organizations", "titles", "grammaticalGender", "pronouns", "emails", "onlineServices",
@@ -78,6 +81,7 @@
       "label": "text",
       "media": "image",
       "state": "text",
+      "mark": "text",
       "kind": "choice",
       "language": "text",
       "created": "date-time",
@@ -92,7 +96,7 @@
       "pronouns": "text",
       "emails": "email",
       "onlineServices": "link",
-      "phones": "text",
+      "phones": "phone",
       "preferredLanguages": "text",
       "calendars": "link",
       "schedulingAddresses": "link",

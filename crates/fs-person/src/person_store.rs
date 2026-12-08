@@ -9,7 +9,7 @@ use fs_objects::{Result, Store};
 
 use crate::profile_ports::profile_ports;
 use crate::store::{create_in, me_in};
-use crate::{Anchor, Created, MeRepo, PersonRepo};
+use crate::{AccountFacts, Anchor, Created, MeRepo, PersonRepo};
 
 /// "Me" and the profiles in one store.
 pub struct PersonStore<S>(pub S);
@@ -26,5 +26,8 @@ impl<S: Store> MeRepo for PersonStore<S> {
 }
 
 profile_ports!(PersonStore);
+
+/// A store holds cards, not accounts: it has no answer, so nothing is marked (the actor kind of an account is not built yet).
+impl<S: Store> AccountFacts for PersonStore<S> {}
 
 impl<S: Store> PersonRepo for PersonStore<S> {}

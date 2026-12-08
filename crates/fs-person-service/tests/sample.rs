@@ -163,3 +163,35 @@ async fn me_create_on_the_sample_makes_nothing() {
         })
         .await;
 }
+
+/// Over the wire: exactly the AI account of the sample carries `mark`, in the list and in its single record.
+#[tokio::test(flavor = "current_thread")]
+async fn the_ai_account_is_marked_in_the_list_and_in_its_record() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    let repo = Arc::new(SampleRepo::new());
+    LocalSet::new()
+        .run_until(async {
+            let owner = Owner::read(&*repo).await.unwrap();
+            let ports = Ports::new(OsUserIsPerson, owner.clone());
+            let core = PersonCore::new(repo.clone(), owner);
+            let service = PersonService::guarding(core, ports, |_| {});
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let c = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let list = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();
+            let mut marked = 0;
+            for row in &list.rows {
+                let ai = field(row, "label") == "Assistent Sol";
+                let want: &[&str] = if ai { &["core.ai"] } else { &[] };
+                assert_eq!(all(row, "mark"), want, "{}", field(row, "label"));
+                let one = page_with(&c.client, FORM_RECORD, &row.0, "", 0)
+                    .await
+                    .unwrap();
+                assert_eq!(all(&one.rows[0], "mark"), want);
+                marked += usize::from(ai);
+            }
+            assert_eq!(marked, 1);
+        })
+        .await;
+}

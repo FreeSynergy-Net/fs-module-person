@@ -5,9 +5,10 @@
 //! state `me`/`account`/`contact`, the first picture, one value per column), the field table of the type for the single record
 //! (one `Value` per item, the same path repeated). Nothing is stored, and a row is a profile, never a second person.
 
+use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
 use fs_interfaces::module::{RecordView, Value};
 use fs_person::{Anchor, Profile, ProfileType, Row, State};
-use fs_types::DescribesType as _;
+use fs_types::{CheckedName as _, DescribesType as _};
 
 /// The picture of a profile (the `preview` channel of both forms).
 pub const MEDIA: &str = "media";
@@ -47,6 +48,14 @@ pub fn record_fields() -> Vec<String> {
         .map(|f| f.name)
         .filter(|n| !NOT_SENT.contains(&n.as_str()))
         .collect()
+}
+
+/// Writes the mark of a record (`mark` of `rows` and `single-record`); no mark, no value. WHETHER there is one is
+/// `fs_person::Profile::mark`.
+pub(crate) fn put_mark(view: &mut RecordView, mark: Option<&MarkKey>) {
+    if let Some(mark) = mark {
+        view.values.push(Value::new(MARK_CHANNEL, mark.as_str()));
+    }
 }
 
 fn head(row: &Row) -> RecordView {

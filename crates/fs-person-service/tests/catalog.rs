@@ -36,10 +36,11 @@ fn key_of(f: &Value) -> String {
     )
 }
 
-/// The word of `fields` a basic type of the module is written as (the vocabulary of the forms: `Phone`, `Name` ... are text).
+/// The word of `fields` a basic type of the module is written as (the vocabulary of the forms: `Name` ... are text).
 fn word(b: BasicType) -> &'static str {
     match b {
         BasicType::Email => "email",
+        BasicType::Phone => "phone",
         BasicType::Date => "date",
         BasicType::DateTime => "date-time",
         BasicType::Link => "link",
@@ -57,6 +58,7 @@ fn word(b: BasicType) -> &'static str {
 fn basic_name(word: &str) -> &'static str {
     match word {
         "email" => "Email",
+        "phone" => "Phone",
         "date" => "Date",
         "date-time" => "DateTime",
         "link" => "Link",
@@ -184,7 +186,16 @@ fn the_list_has_the_columns_and_the_record_has_the_fields_of_the_decision() {
     assert_eq!(mapped(&rows, "items"), ["Profile"]);
     assert_eq!(mapped(&rows, "state"), ["state"]);
     assert_eq!(mapped(&rows, "preview"), ["media"]);
+    assert_eq!(mapped(&rows, "mark"), ["mark"]);
     let record = entry("single-record");
+    assert_eq!(mapped(&record, "mark"), ["mark"]);
+    assert!(
+        entry("tiles")["map"].get("mark").is_none(),
+        "tiles has no mark"
+    );
+    for form in [&rows, &entry("tiles"), &record] {
+        assert_eq!(form["fields"]["phones"], "phone");
+    }
     // the table of the type without uid and prodId (and without the picture, which is the preview), plus describes
     assert_eq!(mapped(&record, "fields"), record_fields());
     let table: BTreeSet<String> = ProfileType::describe()

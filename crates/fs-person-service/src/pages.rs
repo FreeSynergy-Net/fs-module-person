@@ -10,16 +10,18 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_interfaces::forms::parse_key;
-use fs_interfaces::module::{Context, HiddenReason, Page, PageQuery, Refusal, RightsRules};
+use fs_interfaces::module::{
+    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules,
+};
 use fs_interfaces::object::{Keyed, Registry, Reply};
 use fs_objects::ObjectId;
-use fs_person::{Anchor, PersonRepo, list_page, list_total};
+use fs_person::{Anchor, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
     FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, PAGE_MAX, SCOPE_ALL, broken, refuse,
 };
-use crate::rows::{me_record, profile_record, profile_records};
+use crate::rows::{me_record, profile_record, profile_records, put_mark};
 
 /// Whether `rules` refuse this context every read (nothing is read for it).
 pub(crate) fn refused(rules: &dyn RightsRules, cx: &Context) -> Option<HiddenReason> {
@@ -44,9 +46,9 @@ fn key_of(form: &str) -> Option<String> {
 
 /// `me@1.0`: the one person.
 struct MeForm(String);
-/// The profiles as a set: `rows@1.0` and `tiles@1.1` are two objects, the same records, drawn differently.
+/// The profiles as a set: `rows@1.1` and `tiles@1.1` are two objects, the same records, drawn differently.
 struct ListForm(String);
-/// `single-record@1.2`: one profile as a whole, or the anchor for its own id.
+/// `single-record@1.3`: one profile as a whole, or the anchor for its own id.
 struct RecordForm(String);
 
 impl Keyed for MeForm {
@@ -160,10 +162,24 @@ async fn rows_page<R: PersonRepo + ?Sized>(repo: &R, q: &PageQuery) -> Result<Pa
     let total = list_total(repo).await.map_err(|e| broken(&e))?;
     let mut page = Page::default();
     page.records = profile_records(&listing.profiles, me.as_ref());
+    mark(repo, &listing.profiles, &mut page.records).await?;
     offer(repo, &mut page);
     page.total = u64::try_from(total).ok();
     page.next = listing.next.map(|n| n.to_string()).unwrap_or_default();
     Ok(page)
+}
+
+/// Marks `records`, which are the records of `profiles` in the same order.
+async fn mark<R: PersonRepo + ?Sized>(
+    repo: &R,
+    profiles: &[Profile],
+    records: &mut [RecordView],
+) -> Result<(), Refusal> {
+    for (profile, record) in profiles.iter().zip(records) {
+        let found = profile.mark(repo).await.map_err(|e| broken(&e))?;
+        put_mark(record, found.as_ref());
+    }
+    Ok(())
 }
 
 /// What this module offers on a page: a new profile on the set, change and delete on every record. The wrapper (`Guarded`) strikes
@@ -206,6 +222,7 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
         .iter()
         .map(|p| profile_record(p, me.as_ref()))
         .collect();
+    mark(repo, found.as_slice(), &mut page.records).await?;
     offer(repo, &mut page);
     page.total = Some(u64::from(!page.records.is_empty()));
     Ok(page)
