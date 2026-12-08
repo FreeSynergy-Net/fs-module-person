@@ -9,7 +9,7 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::forms::parse_key;
+use fs_interfaces::forms::{MARK_CHANNEL, parse_key};
 use fs_interfaces::module::{
     Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules,
 };
@@ -87,14 +87,42 @@ impl<R: PersonRepo> ServedForm<R> for RecordForm {
     }
 }
 
+/// Pattern: Decorator – an older minor of a form, served beside the new one: the same page without the channel `mark`, which
+/// that minor does not have. The catalog declares the newest minor only; a frontend that asks the older one is still answered.
+struct Unmarked<F>(String, F);
+
+impl<F: Send + Sync> Keyed for Unmarked<F> {
+    fn key(&self) -> &str {
+        &self.0
+    }
+}
+
+impl<R: PersonRepo, F: ServedForm<R> + Send + Sync> ServedForm<R> for Unmarked<F> {
+    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery) -> Reply<'a, Page> {
+        let newer = self.1.page(repo, q);
+        Box::pin(async move {
+            let mut page = newer.await?;
+            for record in &mut page.records {
+                record.values.retain(|v| v.path != MARK_CHANNEL);
+            }
+            Ok(page)
+        })
+    }
+}
+
 /// Every form of the module: the ONE place of registration.
 pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
     let key = |form| key_of(form).expect("the form constants are `name@x.y.z`");
-    let all: [Box<dyn ServedForm<R>>; 4] = [
+    let all: [Box<dyn ServedForm<R>>; 6] = [
         Box::new(MeForm(key(FORM_ME))),
         Box::new(ListForm(key(FORM_ROWS))),
         Box::new(ListForm(key(FORM_TILES))),
         Box::new(RecordForm(key(FORM_RECORD))),
+        Box::new(Unmarked(key("rows@1.0.0"), ListForm(key(FORM_ROWS)))),
+        Box::new(Unmarked(
+            key("single-record@1.2.0"),
+            RecordForm(key(FORM_RECORD)),
+        )),
     ];
     let mut forms = ServedForms::new();
     for one in all {
@@ -239,7 +267,7 @@ mod tests {
     use super::{key_of, served_forms};
 
     #[test]
-    fn every_form_of_the_file_is_served_and_nothing_else_is() {
+    fn every_form_of_the_file_is_served_and_beside_it_only_the_older_minors() {
         let file: Value =
             serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
         let declared: BTreeSet<String> = file
@@ -253,6 +281,8 @@ mod tests {
             .collect();
         let forms = served_forms::<PersonStore<TursoStore>>();
         let served: BTreeSet<String> = forms.keys().map(str::to_owned).collect();
-        assert_eq!(served, declared);
+        let mut want = declared;
+        want.extend(["rows@1.0", "single-record@1.2"].map(str::to_owned));
+        assert_eq!(served, want);
     }
 }

@@ -195,3 +195,36 @@ async fn the_ai_account_is_marked_in_the_list_and_in_its_record() {
         })
         .await;
 }
+
+/// The older minors still answer, with the same records and without the channel they do not have.
+#[tokio::test(flavor = "current_thread")]
+async fn the_older_minors_still_answer_without_the_mark() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    let repo = Arc::new(SampleRepo::new());
+    LocalSet::new()
+        .run_until(async {
+            let owner = Owner::read(&*repo).await.unwrap();
+            let ports = Ports::new(OsUserIsPerson, owner.clone());
+            let core = PersonCore::new(repo.clone(), owner);
+            let service = PersonService::guarding(core, ports, |_| {});
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let c = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let new = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();
+            let old = page_with(&c.client, "rows@1.0.0", "all", "", 0)
+                .await
+                .unwrap();
+            assert_eq!(old.rows.len(), new.rows.len());
+            for (before, row) in old.rows.iter().zip(&new.rows) {
+                assert_eq!(before.0, row.0);
+                assert!(all(before, "mark").is_empty());
+                let one = page_with(&c.client, "single-record@1.2.0", &row.0, "", 0)
+                    .await
+                    .unwrap();
+                assert_eq!(field(&one.rows[0], "label"), field(row, "label"));
+                assert!(all(&one.rows[0], "mark").is_empty());
+            }
+        })
+        .await;
+}
