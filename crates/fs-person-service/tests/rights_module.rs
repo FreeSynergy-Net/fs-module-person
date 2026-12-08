@@ -171,6 +171,7 @@ async fn serve_run(dir: &std::path::Path, repo: Repo) -> (std::path::PathBuf, on
 }
 
 /// Both locks in a row: the profile of the run lets the bot through the first, the module refuses it (`not-a-person`).
+/// What is declared `human_only` (the birth, the delete) is refused by the declaration before either is asked.
 #[tokio::test(flavor = "current_thread")]
 async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
@@ -185,15 +186,21 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
                 .await
                 .unwrap();
             let s = &c.client;
-            for answer in [
-                invoke(s, COMMAND_CREATE, "", &[]).await,
-                create(s, &[("name", "Intruder")]).await,
-                invoke(s, COMMAND_UPDATE, "", &[("id", &id), ("name", "Hacked")]).await,
-                invoke(s, COMMAND_DELETE, "", &[("id", &id)]).await,
+            for (answer, why) in [
+                (invoke(s, COMMAND_CREATE, "", &[]).await, "human-only"),
+                (create(s, &[("name", "Intruder")]).await, NOT_A_PERSON),
+                (
+                    invoke(s, COMMAND_UPDATE, "", &[("id", &id), ("name", "Hacked")]).await,
+                    NOT_A_PERSON,
+                ),
+                (
+                    invoke(s, COMMAND_DELETE, "", &[("id", &id)]).await,
+                    "human-only",
+                ),
             ] {
                 assert!(answer.failed, "{answer:?}");
                 assert_eq!(answer.kind, "form-source-forbidden");
-                assert_eq!(answer.detail, NOT_A_PERSON, "{answer:?}");
+                assert_eq!(answer.detail, why, "{answer:?}");
             }
             assert_eq!(repo.count().await.unwrap(), before);
             assert_eq!(repo.get(kept.id).await.unwrap().unwrap(), kept);
@@ -237,7 +244,8 @@ async fn the_same_bot_without_a_run_does_not_reach_the_module() {
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
+            // not a `human_only` command: that one would be refused before the profile is asked
+            let made = create(&c.client, &[("name", "Intruder")]).await;
             assert_eq!(made.detail, "outside profile: no profile", "{made:?}");
         })
         .await;

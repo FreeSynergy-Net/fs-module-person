@@ -1,5 +1,5 @@
 # Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-person-service/data/commands.json is the embedded copy.
-# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). No command is human-only here: PersonRules refuse every non-person.
+# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create` and `person.delete` (they cannot be taken back); for all commands PersonRules refuse every non-person.
 module = "person"
 contract = "person"
 contract_version = "0.0.3"
@@ -10,6 +10,7 @@ form_source_level = 2
 capability = "me.create"
 object = "Person"
 activity = "Create"
+human_only = true
 call = "FormSource.invoke"
 label = "person.cmd.me-create"
 access = "write"
@@ -149,6 +150,7 @@ order = 7
 capability = "person.delete"
 object = "Profile"
 activity = "Delete"
+human_only = true
 call = "FormSource.invoke"
 label = "person.cmd.delete"
 access = "delete"

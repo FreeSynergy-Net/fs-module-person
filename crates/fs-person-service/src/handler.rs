@@ -61,6 +61,21 @@ mod tests {
         assert_eq!(served, declared);
     }
 
+    /// What cannot be taken back (the one birth, a delete) is declared as a person's own act, and nothing else is.
+    #[test]
+    fn exactly_the_birth_and_the_delete_are_declared_human_only() {
+        let file: Value =
+            serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+        let human_only: BTreeSet<&str> = file["commands"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|c| c["human_only"] == true)
+            .map(|c| c["capability"].as_str().unwrap())
+            .collect();
+        assert_eq!(human_only, BTreeSet::from(["me.create", "person.delete"]));
+    }
+
     /// The crate embeds its own copy (a published crate has no `../../catalog`): it is the installed file, byte for byte.
     #[test]
     fn the_embedded_declaration_is_the_installed_file() {
