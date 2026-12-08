@@ -218,12 +218,12 @@ async fn the_older_minors_still_answer_without_the_mark() {
             assert_eq!(old.rows.len(), new.rows.len());
             for (before, row) in old.rows.iter().zip(&new.rows) {
                 assert_eq!(before.0, row.0);
-                assert!(all(before, "mark").is_empty());
+                assert_eq!(all(before, "mark"), [] as [&str; 0]);
                 let one = page_with(&c.client, "single-record@1.2.0", &row.0, "", 0)
                     .await
                     .unwrap();
                 assert_eq!(field(&one.rows[0], "label"), field(row, "label"));
-                assert!(all(&one.rows[0], "mark").is_empty());
+                assert_eq!(all(&one.rows[0], "mark"), [] as [&str; 0]);
             }
         })
         .await;

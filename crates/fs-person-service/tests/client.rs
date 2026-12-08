@@ -196,7 +196,8 @@ fn a_service_of_another_version_is_used_and_not_stopped() {
         std::thread::sleep(Duration::from_millis(20));
     }
     // No program to start a replacement from, as in the packages.
-    let owner = PersonServiceOwner::new(&socket, dir.path().join("none")).with_times(short());
+    // The default times: the socket exists before the module is built, which on a busy machine takes longer than `short()`.
+    let owner = PersonServiceOwner::new(&socket, dir.path().join("none"));
     let first = owner.owner();
     let second = owner.owner();
     let _ = local(fs_rpc::stop_server(&socket));
