@@ -12,11 +12,13 @@ use fs_interfaces::object::{Dispatch, Link, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
 use fs_person::{NewProfile, PersonRepo, PersonStore, ProfileWrite, SampleRepo, sample_profiles};
 use fs_rpc::handled::Handled;
-use fs_rpc::{AllBots, Caller, Linked, Made, Redeemer, Start};
+use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
 use fs_types::PersonRef;
 use tokio::task::LocalSet;
 
 use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
+
+mod anchor;
 
 const NEIGHBOUR: &str = "group";
 
@@ -30,15 +32,28 @@ fn started() -> Start {
     Start::new("unused", |_: &Caller| Actor::Person).with_self_caller(me())
 }
 
+type Stored = Arc<PersonStore<TursoStore>>;
+
 /// A built module with one written-down contact; the contact's record id and the owner.
 async fn built() -> (PersonService<PersonStore<TursoStore>>, String, PersonRef) {
+    let (service, ben, owner, _) = built_with_store().await;
+    (service, ben, owner)
+}
+
+/// As [`built`], with the store, so that another root can be built over the SAME records.
+async fn built_with_store() -> (
+    PersonService<PersonStore<TursoStore>>,
+    String,
+    PersonRef,
+    Stored,
+) {
     let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
     let service = build_over(repo.clone(), &started()).await.unwrap();
     let owner = service.me().expect("born");
     let by = By::new(owner_urn(&owner), owner.clone());
     let ben = repo.create_profile(&by, NewProfile::named("Ben")).await;
     let ben = format!("urn:uuid:{}", ben.unwrap().id);
-    (service, ben, owner)
+    (service, ben, owner, repo)
 }
 
 fn owner_urn(owner: &PersonRef) -> String {
@@ -128,8 +143,9 @@ async fn only_a_record_the_door_shows_is_proven() {
             let unknown = "urn:uuid:01900000-0000-7000-8000-000000000001";
             let bare = ben.trim_start_matches("urn:uuid:");
             let over = asker(&service);
-            // the anchor of "me" is no record of the form that is the read door
-            for record in [unknown, bare, "all", &owner_urn(&owner)] {
+            let urn = owner_urn(&owner);
+            let bare_anchor = urn.trim_start_matches("urn:uuid:");
+            for record in [unknown, bare, "all", bare_anchor] {
                 refused(prove(&over, "Person", record).await, "not-shown", 403);
             }
             refused(prove(&over, "Profile", &ben).await, "unsupported", 501);
@@ -138,14 +154,9 @@ async fn only_a_record_the_door_shows_is_proven() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn a_bot_root_and_the_sample_data_prove_nothing() {
+async fn the_sample_data_prove_nothing() {
     LocalSet::new()
         .run_until(async {
-            let (_, ben, _) = built().await;
-            let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
-            let bots = build_over(repo, &Start::new("unused", AllBots)).await;
-            let over = asker(&bots.unwrap());
-            refused(prove(&over, "Person", &ben).await, "not-shown", 403);
             let sample = build_over(Arc::new(SampleRepo::new()), &started()).await;
             let sample = sample.unwrap();
             let shown = format!("urn:uuid:{}", sample_profiles()[0].id);

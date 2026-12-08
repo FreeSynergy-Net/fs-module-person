@@ -1,5 +1,5 @@
 //! The person module behind `fs_rpc::Guarded`: the forms `me`, `rows` (the profiles as a list) and `tiles` (the same profiles as
-//! tiles), `single-record` (one profile as a whole), and the commands of `commands.toml`, and nothing else.
+//! tiles), `single-record` (one profile as a whole, or the anchor for its id), and the commands of `commands.toml`, and nothing else.
 //!
 //! Pattern: Strategy (the `Parts` of one module for `fs_rpc::handled::Handled`) – the reading half (`ModuleRead`) here, the commands
 //! as handler objects (`handler.rs`), the forms as form objects (`pages.rs`); `apply` is written once in `Handled`, the order

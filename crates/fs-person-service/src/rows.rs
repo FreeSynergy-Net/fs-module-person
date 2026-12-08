@@ -16,7 +16,7 @@ pub const MEDIA: &str = "media";
 /// bookkeeping, ENTSCHEID person-frontend section 1) and minus the picture (it is the `preview`), plus `describes`.
 const NOT_SENT: [&str; 3] = ["uid", "prodId", MEDIA];
 
-/// The form `me`: one record, the anchor (`id`, `type`). It has nothing to run: the set offers `me.create` while there is no "me".
+/// The anchor (`id`, `type`): the one record of the form `me`, and the single record of its own id. It has nothing to run: the set offers `me.create` while there is no "me".
 #[must_use]
 pub fn me_record(anchor: &Anchor) -> RecordView {
     let mut view = RecordView::default();

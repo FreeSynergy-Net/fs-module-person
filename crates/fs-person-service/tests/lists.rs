@@ -228,7 +228,7 @@ async fn the_single_record_repeats_the_values_of_a_field() {
     .await;
 }
 
-/// "One person": the anchor is never a row, no profile has its id, reading makes no person, and the stored persons stay one.
+/// "One person": the anchor is never a row, no profile has its id (the single record of that id is the anchor itself), reading makes no person, and the stored persons stay one.
 #[tokio::test(flavor = "current_thread")]
 async fn no_second_person_next_to_the_anchor() {
     let repo = seeded().await;
@@ -253,11 +253,15 @@ async fn no_second_person_next_to_the_anchor() {
                 .iter()
                 .all(|p| format!("urn:uuid:{}", p.id) != anchor)
         );
-        // the anchor's id is no profile either
-        let as_profile = page_with(&source, FORM_RECORD, &anchor, "", 0)
+        // the single record of the anchor's id is the anchor itself, no profile, with nothing to run
+        let own = page_with(&source, FORM_RECORD, &anchor, "", 0)
             .await
             .unwrap();
-        assert_eq!(as_profile.rows.len(), 0);
+        assert_eq!(own.rows.len(), 1);
+        assert_eq!(own.rows[0].0, anchor);
+        assert_eq!(field(&own.rows[0], "type"), "Person");
+        assert_eq!(all(&own.rows[0], "label"), [] as [&str; 0]);
+        assert!(own.may.is_empty() && own.rows[0].1.is_empty());
         // two profiles describe the anchor and are two rows with the same state, not two people
         let mine = list
             .rows

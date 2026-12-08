@@ -46,7 +46,7 @@ fn key_of(form: &str) -> Option<String> {
 struct MeForm(String);
 /// The profiles as a set: `rows@1.0` and `tiles@1.1` are two objects, the same records, drawn differently.
 struct ListForm(String);
-/// `single-record@1.2`: one profile as a whole.
+/// `single-record@1.2`: one profile as a whole, or the anchor for its own id.
 struct RecordForm(String);
 
 impl Keyed for MeForm {
@@ -178,7 +178,7 @@ fn offer<R: PersonRepo + ?Sized>(repo: &R, page: &mut Page) {
     }
 }
 
-/// The id of a profile a scope names: `urn:uuid:<uuid>` (as in the rows) or the bare UUID.
+/// The id a scope names: `urn:uuid:<uuid>` (as in the rows) or the bare UUID.
 pub(crate) fn profile_id(scope: &str) -> Option<ObjectId> {
     scope
         .strip_prefix("urn:uuid:")
@@ -193,6 +193,13 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
         return Err(refuse("unknown-scope", 404, why));
     };
     let me: Option<Anchor> = repo.me().await.map_err(|e| broken(&e))?;
+    // The anchor is a person too: the read door of kind `Person` covers its id. Only a STORED anchor, and nothing to run.
+    if let Some(anchor) = me.as_ref().filter(|a| a.id == id) {
+        let mut page = Page::default();
+        page.records = vec![me_record(anchor)];
+        page.total = Some(1);
+        return Ok(page);
+    }
     let found = repo.get(id).await.map_err(|e| broken(&e))?;
     let mut page = Page::default();
     page.records = found
