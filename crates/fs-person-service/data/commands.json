@@ -201,5 +201,5 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "person",
   "scope": "own-contract",
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

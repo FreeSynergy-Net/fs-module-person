@@ -11,7 +11,7 @@ use fs_interfaces::module::{Refusal, Value};
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
 /// The level of `FormSource` this module says: 1 = page and invoke (the wrapper answers the levels above; nothing here is logged
-/// for taking back, so `revert` is `not-revertible` and `changes` is empty).
+/// for taking back, so `command_of` names nothing and `changes` is empty).
 pub const LEVEL: u32 = 1;
 /// The form of the one person, as `name@x.y.z`; `catalog/forms.json` declares it as `1.0`.
 pub const FORM_ME: &str = "me@1.0.0";

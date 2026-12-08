@@ -4,8 +4,8 @@
 //! Pattern: Strategy (the `Parts` of one module for `fs_rpc::handled::Handled`) – the reading half (`ModuleRead`) here, the commands
 //! as handler objects (`handler.rs`), the forms as form objects (`pages.rs`); `apply` is written once in `Handled`, the order
 //! declared -> check -> stamp -> change once in `Guarded`. Adapter: the port [`PersonRepo`] (the anchor and the profiles) as the
-//! records of `catalog/forms.json` (`pages.rs`, `rows.rs`). Deviation: `revert` answers `not-revertible` (the one birth is not taken
-//! back, and no change of a profile command is logged for taking back), `changes` is empty and there is no feed.
+//! records of `catalog/forms.json` (`pages.rs`, `rows.rs`). Deviation: nothing can be taken back (the one birth is not, and no change of
+//! a profile command is logged for it): `command_of` names nothing, so the door answers `unknown-change`; `changes` is empty, no feed.
 //! Rights are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `pages::refused`; the actor is the
 //! connection, never an argument.
 
@@ -15,8 +15,8 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleRead, Page,
-    PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
 use fs_interfaces::object::Handlers;
 use fs_module::{CommandKind, declaration, read_commands};
@@ -157,11 +157,10 @@ impl<R: PersonRepo + 'static> Parts for PersonCore<R> {
         self.fresh_unit()
     }
 
-    /// No command of this module can be taken back, so there is no human-only step to ask here.
+    /// No command of this module can be taken back. The door gets no further than [`Parts::command_of`], which names nothing.
     async fn revert(
         &self,
-        _cx: &Context,
-        _change: &str,
+        _cleared: ClearedRevert<'_>,
         _step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {
@@ -170,5 +169,11 @@ impl<R: PersonRepo + 'static> Parts for PersonCore<R> {
             422,
             "the birth of the one person is not taken back",
         ))
+    }
+
+    /// No change of this module is recorded with its command (`changes` is empty), so there is nothing to name: `None` for
+    /// every text and every sender, which also tells nobody whether a record exists.
+    async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
     }
 }

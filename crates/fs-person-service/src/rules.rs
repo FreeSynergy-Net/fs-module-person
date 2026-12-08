@@ -5,7 +5,7 @@
 //! first: only a PERSON, on a living connection, acting for THE person of this installation, may do anything. `me.create` and
 //! reading `me` are the same right (the owner's); a command that is not a command of this module is NOT refused here, no right is
 //! asked for what does not exist: the core answers `unknown-command` 404 (as in planning). That also lets `change.revert` and
-//! `change.watch` through to the core, which answers them (`not-revertible`, an empty feed).
+//! `change.watch` through to the core, which answers them (`unknown-change`, an empty feed).
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 

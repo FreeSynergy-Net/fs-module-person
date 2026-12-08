@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, StepRef,
+    Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, admit_revert,
 };
 use fs_interfaces::object::{Command, Stamped};
 use fs_objects::{Envelope, StoredObject, TursoStore};
@@ -47,7 +47,7 @@ fn query(form: &str) -> PageQuery {
     q
 }
 
-/// `apply` knows `me.create` and nothing else; `revert` is `not-revertible` (422), `changes` is empty, `blob` is `unsupported`.
+/// `apply` knows `me.create` and nothing else; there is no change to take back (`unknown-change`, 404), `changes` is empty, `blob` is `unsupported`.
 #[tokio::test(flavor = "current_thread")]
 async fn the_core_is_narrower_than_the_contract_and_says_so() {
     LocalSet::new().run_until(narrower()).await;
@@ -74,11 +74,11 @@ async fn narrower() {
         .await
         .unwrap_err();
     assert_eq!(on_record.kind, "bad-arguments");
-    let taken = core
-        .revert(&cx, "any", StepRef::new("", ""), Utc::from_millis(0))
-        .await
-        .unwrap_err();
-    assert_eq!((taken.kind.as_str(), taken.status), ("not-revertible", 422));
+    assert_eq!(core.command_of(&cx, "any").await.unwrap(), None);
+    let Err(taken) = admit_revert(&core, &cx, "any").await else {
+        panic!("nothing of this module can be taken back");
+    };
+    assert_eq!((taken.kind.as_str(), taken.status), ("unknown-change", 404));
     let none = core.changes(&cx, ChangesQuery::default()).await.unwrap();
     assert_eq!(none.changes.len(), 0);
     let blob = core.blob(&cx, "r", "f").await.unwrap_err();
