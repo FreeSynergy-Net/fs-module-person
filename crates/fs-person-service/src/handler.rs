@@ -4,19 +4,50 @@
 //! `fs_interfaces::object::Handler` over [`Unit`]; `fs_rpc::handled::Handled` looks it up by the key of the stamp. A new command
 //! is a new object and one line of [`handlers`] (plus its line in `commands.toml`). Deviation: none.
 
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
+
+use std::future::Future;
 use std::sync::Arc;
 
+use fs_interfaces::module::{Applied, Refusal};
 use fs_interfaces::object::{Handler, Handlers};
 use fs_person::PersonRepo;
+use fs_rpc::Underway;
 
+use crate::forms::refuse;
 use crate::me_create::MeCreate;
 use crate::owner::Owner;
 use crate::profile_handlers::{Delete, ProfileCreate, Update};
 
-/// What a command works on: the repository, and the owner of this installation (for the birth).
+/// What a command works on: the repository, the owner of this installation (for the birth) and where a write runs to its end.
 pub struct Unit<R> {
     pub(crate) repo: Arc<R>,
     pub(crate) owner: Owner,
+    pub(crate) underway: Underway,
+}
+
+impl<R> Clone for Unit<R> {
+    fn clone(&self) -> Self {
+        Self {
+            repo: self.repo.clone(),
+            owner: self.owner.clone(),
+            underway: self.underway.clone(),
+        }
+    }
+}
+
+impl<R> Unit<R> {
+    /// Run `write` to its end also when the caller goes away, and let the end of the module wait for it. A module that is
+    /// stopping begins no write. Needs a `LocalSet`.
+    pub(crate) async fn to_end(
+        &self,
+        write: impl Future<Output = Result<Applied, Refusal>> + 'static,
+    ) -> Result<Applied, Refusal> {
+        self.underway
+            .run_to_end(write)
+            .await
+            .unwrap_or_else(|e| Err(refuse("internal", 500, format!("the write: {e}"))))
+    }
 }
 
 /// Every command of the module: the ONE place of registration.

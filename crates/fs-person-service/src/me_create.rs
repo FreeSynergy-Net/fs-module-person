@@ -35,7 +35,8 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeCreate {
             }
             no_expect(c)?;
             no_args(&c.args)?;
-            unit.birth().await
+            let one = unit.clone();
+            unit.to_end(async move { one.birth().await }).await
         })
     }
 }

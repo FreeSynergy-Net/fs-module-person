@@ -8,7 +8,7 @@ mod common;
 use common::{Repo, all, page_with, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_person::{preferred, sample_profiles};
-use fs_person_service::{FORM_ROWS, FORM_TILES, PersonService};
+use fs_person_service::{FORM_ROWS, FORM_TILES};
 use tokio::task::LocalSet;
 
 async fn owner_reads<F, Fut>(repo: Repo, body: F)
@@ -19,7 +19,7 @@ where
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(async {
-            let service = PersonService::open(repo, |_| {}).await.unwrap();
+            let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await

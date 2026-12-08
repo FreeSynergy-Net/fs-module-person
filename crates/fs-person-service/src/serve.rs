@@ -1,43 +1,27 @@
-//! `fs-person-service serve`: the options, the data folder, the store, the serving.
+//! `fs-person-service serve`: the options, the data folder, the start value, the serving.
 //!
-//! Pattern: Template method over fs-rpc `run_until_signal_callers` – registers the signals, binds the socket (a second server on
-//! the same socket does not start: it is served by somebody else, so one service per person), opens the store, serves until a
-//! signal or `Control.stop`. The data lives in `$XDG_DATA_HOME/freesynergy/modules/person/` (0700). Returns the exit code.
+//! Pattern: Composition Root (way `process`) over fs-rpc `run_until_signal_serving` – registers the signals, binds the socket (a
+//! second server on the same socket does not start: it is served by somebody else, so one service per person), makes the start
+//! value ("the OS user is the person", `OsUserIsPerson`, chosen HERE and nowhere in the library), builds the module with the one
+//! `build` and serves until a signal or `Control.stop`. The data lives in `$XDG_DATA_HOME/freesynergy/modules/person/` (0700).
+//! Returns the exit code. Deviation: none.
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use fs_objects::TursoStore;
-use fs_person::{PersonRepo, PersonStore, SampleRepo};
+use fs_person::{PersonRepo, SampleRepo};
+use fs_person_service::{PROGRAM, PersonService, build, build_over, socket_program};
 use fs_rpc::{
-    ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
+    CallerError, OsUserIsPerson, ServerIdentity, ServerOptions, Serving, Start, default_data_dir,
     run_until_signal_serving,
 };
 
-use crate::service::PersonService;
-
-/// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/person.sock`, `default_socket("person")`), for
-/// `Control.version` and for the data folder `modules/person`.
-pub const PROGRAM: &str = "person";
-
 const USAGE: &str = "fs-person-service [serve] [--socket PATH] [--data DIR] [--instance DOMAIN] [--sample]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/person.sock (person-sample.sock with --sample), $XDG_DATA_HOME/freesynergy/modules/person\nServes the form source of the module person (forms me, rows, tiles, single-record; command me.create); nobody names an actor, the connection (same user) only decides who may call.\n--sample serves fixed test data instead of the store (for frontends and tests; the same rights, hello says fake, its own socket person-sample.sock).";
 
-/// The name of the sample service for its socket (`$XDG_RUNTIME_DIR/freesynergy/person-sample.sock`): another file than the one of the
-/// real module, so the sample "me" is never found where the real "me" is looked for.
-pub const SAMPLE_PROGRAM: &str = "person-sample";
-
-/// The socket name of the service: the real one, or the sample one.
-#[must_use]
-pub const fn socket_program(sample: bool) -> &'static str {
-    if sample { SAMPLE_PROGRAM } else { PROGRAM }
-}
-
 /// There is no `--actor`: the words that name one are refused with the reason (fs-rpc would take it; this module does not).
-///
-/// # Errors
-/// A word is `--actor` or `--actor=…`.
-pub fn reject_actor<'a>(args: impl IntoIterator<Item = &'a OsStr>) -> Result<(), String> {
+fn reject_actor<'a>(args: impl IntoIterator<Item = &'a OsStr>) -> Result<(), String> {
     let named = args.into_iter().any(|a| {
         let a = a.to_string_lossy();
         a == "--actor" || a.starts_with("--actor=")
@@ -63,12 +47,6 @@ fn words(args: impl IntoIterator<Item = OsString>) -> Vec<OsString> {
     args
 }
 
-/// Run the server with `args`; the exit code: 0 after a signal or `--help`, 2 for a mistake in the words, 1 when serving failed.
-#[must_use]
-pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
-    serve_with(args, &mut io::stderr())
-}
-
 /// The words without `--sample`, and whether it was there (the one word of this module that fs-rpc does not know).
 fn take_sample(args: Vec<OsString>) -> (bool, Vec<OsString>) {
     let sample = args.iter().any(|a| a == "--sample");
@@ -76,9 +54,9 @@ fn take_sample(args: Vec<OsString>) -> (bool, Vec<OsString>) {
     (sample, rest)
 }
 
-/// [`serve_command`] with the words for the person written to `err` (a test reads them).
-#[must_use]
-pub fn serve_with(args: impl IntoIterator<Item = OsString>, err: &mut dyn Write) -> i32 {
+/// Run the server with `args`; the exit code: 0 after a signal or `--help`, 2 for a mistake in the words, 1 when serving failed.
+pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
+    let mut err = io::stderr();
     let (sample, args) = take_sample(words(args));
     let options = reject_actor(args.iter().map(OsString::as_os_str))
         .and_then(|()| ServerOptions::parse(socket_program(sample), args));
@@ -93,20 +71,7 @@ pub fn serve_with(args: impl IntoIterator<Item = OsString>, err: &mut dyn Write)
             return 2;
         }
     };
-    let (socket, data) = (options.socket, options.data);
-    let served = if sample {
-        // fixed test data: no folder, no store, the same rights (`hello` says `fake`)
-        run(&socket, || async { Ok(Arc::new(SampleRepo::new())) })
-    } else {
-        run(&socket, || async move {
-            let data = prepare_data_dir(&data)?;
-            let store = TursoStore::open(data.join("objects.db"))
-                .await
-                .map_err(io::Error::other)?;
-            Ok(Arc::new(PersonStore(store)))
-        })
-    };
-    match served {
+    match run(&options.socket, options.data, sample) {
         Ok(()) => 0,
         Err(e) if e.kind() == io::ErrorKind::Interrupted => {
             let _ = writeln!(err, "fs-person-service: {e}");
@@ -119,29 +84,43 @@ pub fn serve_with(args: impl IntoIterator<Item = OsString>, err: &mut dyn Write)
     }
 }
 
-/// Serve the repository `open` makes: "me" is read here, once, before the loop serves, and born if the folder has none ([`PersonService::open_anchored`]); a failing birth does not start.
-fn run<R, F, Fut>(socket: &std::path::Path, open: F) -> io::Result<()>
-where
-    R: PersonRepo + 'static,
-    F: FnOnce() -> Fut,
-    Fut: std::future::Future<Output = io::Result<Arc<R>>>,
-{
+/// Make the start value of this process and serve what `build` makes of it; a failing birth does not start.
+fn run(socket: &Path, data: PathBuf, sample: bool) -> io::Result<()> {
     let identity = ServerIdentity::new("fs-person-service", env!("CARGO_PKG_VERSION"));
-    // The heartbeat (ADR 0104, a duty of every module service) is the one of fs-rpc: started once the socket is bound, before `open`,
-    // ticked every second by the loop that serves, on every system.
-    run_until_signal_serving(
-        socket,
-        Serving::new(identity).with_heartbeat(),
-        || async move {
-            let repo = open().await?;
-            let service = PersonService::open_anchored(repo, |why| {
-            eprintln!(
-                "fs-person-service: connection dropped, the system did not say who it is: {why:?}"
-            );
+    // The heartbeat (ADR 0104, a duty of every module service) is the one of fs-rpc: started once the socket is bound, before the
+    // module is built, ticked every second by the loop that serves, on every system.
+    let serving = Serving::new(identity).with_heartbeat();
+    let start = Start::new(data, OsUserIsPerson).with_serving(&serving);
+    if sample {
+        // fixed test data: no folder, no store, the same rights (`hello` says `fake`)
+        run_until_signal_serving(socket, serving, || async move {
+            build_over(Arc::new(SampleRepo::new()), &start)
+                .await
+                .map(reporting)
         })
-        .await
-        .map_err(io::Error::other)?;
-            Ok(service)
-        },
-    )
+    } else {
+        run_until_signal_serving(socket, serving, || async move {
+            build(&start).await.map(reporting)
+        })
+    }
+}
+
+fn reporting<R: PersonRepo + 'static>(service: PersonService<R>) -> PersonService<R> {
+    service.reporting(|why: &CallerError| {
+        eprintln!(
+            "fs-person-service: connection dropped, the system did not say who it is: {why:?}"
+        );
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::reject_actor;
+
+    #[test]
+    fn nobody_names_an_actor_on_the_command_line() {
+        assert!(reject_actor(["serve".as_ref(), "--actor".as_ref(), "urn:evil".as_ref()]).is_err());
+        assert!(reject_actor(["--actor=urn:evil".as_ref()]).is_err());
+        assert!(reject_actor(["serve".as_ref(), "--data".as_ref(), "d".as_ref()]).is_ok());
+    }
 }

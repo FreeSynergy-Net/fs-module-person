@@ -3,7 +3,7 @@
 //! Pattern: Command (one function per command over the port [`PersonRepo`]) + Adapter (the text values of the wire as a checked map,
 //! a failure of the store as a `Refusal`). Every value is text; an argument that is not named in `catalog/commands.json` or that comes
 //! twice is refused with its reason, before anything is written. The wire name of a command is its capability key. The actor is the
-//! connection (`Context::person`), never an argument; whether the caller may is asked by `Guarded` (`PersonRules`) before `apply`.
+//! connection (`Context::person()`), never an argument; whether the caller may is asked by `Guarded` (`PersonRules`) before `apply`.
 //! Deviation: none. A profile is never a person: `person.delete` refuses the anchor ("me") with its reason, and `person.update`
 //! without an `id` means the one profile that describes "me" (none or several is told, never guessed). `person.update` and
 //! `person.delete` take the profile as `Invocation.record` or as the argument `id` (as `task.edit` takes the uid); both with
@@ -148,7 +148,7 @@ fn store_failed(e: &fs_objects::Error) -> Refusal {
 }
 
 fn by_of(cx: &Context) -> By {
-    By::new(cx.person.id.canonical(), cx.person.clone())
+    By::new(cx.person().id.canonical(), cx.person().clone())
 }
 
 fn id_of(text: &str) -> Result<ObjectId, Refusal> {

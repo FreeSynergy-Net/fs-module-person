@@ -11,8 +11,7 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{Query, Store};
 use fs_person::{MeRepo, sample_anchor, sample_profiles};
 use fs_person_service::{
-    COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, PersonService,
-    record_fields,
+    COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, record_fields,
 };
 use tokio::task::LocalSet;
 
@@ -26,7 +25,7 @@ where
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(async {
-            let service = PersonService::open(repo, |_| {}).await.unwrap();
+            let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await

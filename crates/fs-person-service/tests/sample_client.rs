@@ -10,7 +10,7 @@ use std::sync::Arc;
 use common::{seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_person::{SampleRepo, sample_anchor};
-use fs_person_service::{PROGRAM, PersonService, SAMPLE_PROGRAM, me_ids, socket_program};
+use fs_person_service::{PROGRAM, SAMPLE_PROGRAM, me_ids, socket_program};
 use tokio::task::LocalSet;
 
 /// `--sample` binds `person-sample.sock`, never `person.sock` (the one a host and planning look at for the real "me").
@@ -35,16 +35,14 @@ async fn the_client_refuses_the_sample_as_the_real_me() {
     std::fs::create_dir(&b).unwrap();
     LocalSet::new()
         .run_until(async {
-            let sample = PersonService::open(Arc::new(SampleRepo::new()), |_| {})
-                .await
-                .unwrap();
+            let sample = common::open(Arc::new(SampleRepo::new())).await;
             let (socket, _s) = serve_service(&a, sample).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
             let refused = me_ids(&c.client).await.unwrap_err();
             assert!(refused.contains("sample data"), "{refused}");
-            let real = PersonService::open(seeded().await, |_| {}).await.unwrap();
+            let real = common::open(seeded().await).await;
             let (socket, _r) = serve_service(&b, real).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await

@@ -1,80 +1,32 @@
 //! The factory of the capability of one connection.
 //!
-//! Pattern: Factory – `PersonService` hands every connection fs-rpc accepts the `FormSource` of the one `Guarded<Handled<PersonCore>>` (rights
-//! asked by `PersonRules` before every change and every read, never by this file). The caller is read by the system (`SO_PEERCRED`
-//! on Unix, the token of the pipe client on Windows); a connection whose caller the system does not tell is dropped by fs-rpc and
-//! reported to `refused`. The caller is admitted and typed (a person or a bot, `ActorOfConnection`), never recorded: nothing a client
-//! sends names an actor, and the log has the anchor as the actor of its birth.
+//! Pattern: Factory – `PersonService` hands every connection the `FormSource` of the one `Guarded<Handled<PersonCore>>` (rights
+//! asked by `PersonRules` before every change and every read, never by this file). Who the caller is comes from whoever makes the
+//! connection (the system on a socket, the composition root in a linked program); a connection whose caller the system does not
+//! tell is dropped by fs-rpc and reported to `refused`. The caller is admitted and typed (a person or a bot, by the ports the
+//! composition root gave), never recorded: nothing a client sends names an actor, and the log has the anchor as the actor of its
+//! birth. Deviation: none. This file chooses no source of "person or bot"; the service is built by `build.rs`.
 
 use std::rc::Rc;
-use std::sync::Arc;
 
 use fs_person::PersonRepo;
 use fs_rpc::handled::Handled;
-use fs_rpc::{
-    ActorOfConnection, Caller, CallerError, Guarded, OsUserIsPerson, PerConnection, Ports,
-};
+use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports};
+use fs_types::PersonRef;
 
 use crate::core::PersonCore;
-use crate::owner::Owner;
 
 /// The service: one repository behind one guarded core, one `FormSource` per connection.
 pub struct PersonService<R: PersonRepo + 'static> {
     guarded: Guarded<Handled<PersonCore<R>>>,
     refused: Rc<dyn Fn(&CallerError)>,
-    /// What lives as long as the service ([`PersonService::keeping`]); dropped with it. The heartbeat is not in it: fs-rpc keeps it (`Serving::with_heartbeat`).
-    keep: Vec<Box<dyn std::any::Any>>,
+    /// The anchor the store holds, set by `build.rs` after the birth and by nobody else.
+    anchored: Option<PersonRef>,
 }
 
 impl<R: PersonRepo + 'static> PersonService<R> {
-    /// Serve `repo`: "me" is read ONCE here (before the loop serves, never in it), and every admitted connection is a person (the
-    /// OS user of the service, `OsUserIsPerson`). `refused` is told when the system did not say who is on a connection.
-    ///
-    /// # Errors
-    /// The store fails or holds something that is no anchor: the service does not start.
-    pub async fn open(
-        repo: Arc<R>,
-        refused: impl Fn(&CallerError) + 'static,
-    ) -> fs_objects::Result<Self> {
-        Self::open_as(repo, OsUserIsPerson, refused).await
-    }
-
-    /// [`open`](Self::open) and, if the folder has no "me" yet, the birth of the anchor (the first start; see `bootstrap.rs`): the
-    /// same birth and the same rules as `me.create`; a second start finds "me" and writes nothing.
-    ///
-    /// # Errors
-    /// As [`open`](Self::open), and: the rules refuse the service, or the birth fails (the service does not start).
-    pub async fn open_anchored(
-        repo: Arc<R>,
-        refused: impl Fn(&CallerError) + 'static,
-    ) -> fs_objects::Result<Self> {
-        let owner = Owner::read(&*repo).await?;
-        let core = PersonCore::new(repo, owner.clone());
-        core.ensure_me()
-            .await
-            .map_err(|r| fs_objects::Error::Invalid(format!("{}: {}", r.kind, r.detail)))?;
-        Ok(Self::guarding(
-            core,
-            Ports::new(OsUserIsPerson, owner),
-            refused,
-        ))
-    }
-
-    /// [`open`](Self::open) with another source of "person or bot" (a test that shows a bot is refused).
-    ///
-    /// # Errors
-    /// As [`open`](Self::open).
-    pub async fn open_as(
-        repo: Arc<R>,
-        actor: impl ActorOfConnection + 'static,
-        refused: impl Fn(&CallerError) + 'static,
-    ) -> fs_objects::Result<Self> {
-        let owner = Owner::read(&*repo).await?;
-        let core = PersonCore::new(repo, owner.clone());
-        Ok(Self::guarding(core, Ports::new(actor, owner), refused))
-    }
-
-    /// Serve `core` behind the wrapper with `ports` (the one way `FormSource` leaves this module).
+    /// Serve `core` behind the wrapper with `ports` (the one way `FormSource` leaves this module). It tells no composition root a
+    /// "me" ([`build_over`](crate::build_over) does).
     ///
     /// # Panics
     /// Never in practice: the declared commands and the handlers are constants of this crate and are equal.
@@ -89,15 +41,25 @@ impl<R: PersonRepo + 'static> PersonService<R> {
                 ports,
             ),
             refused: Rc::new(refused),
-            keep: Vec::new(),
+            anchored: None,
         }
     }
 
-    /// Keep `thing` alive as long as the service serves.
+    /// Tell `refused` when the system did not say who is on a connection.
     #[must_use]
-    pub fn keeping(mut self, thing: impl std::any::Any) -> Self {
-        self.keep.push(Box::new(thing));
+    pub fn reporting(mut self, refused: impl Fn(&CallerError) + 'static) -> Self {
+        self.refused = Rc::new(refused);
         self
+    }
+
+    /// The stored anchor, after the birth.
+    pub(crate) fn born(mut self, me: PersonRef) -> Self {
+        self.anchored = Some(me);
+        self
+    }
+
+    pub(crate) fn anchored(&self) -> Option<&PersonRef> {
+        self.anchored.as_ref()
     }
 }
 

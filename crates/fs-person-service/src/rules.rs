@@ -35,13 +35,13 @@ impl PersonRules {
 
     /// Why `who` may not, or `None` if `who` is the owner. `!=`, never `== Bot`: an actor added later is refused too.
     fn refusal(&self, who: &Context) -> Option<&'static str> {
-        if who.actor != Actor::Person {
+        if who.actor() != Actor::Person {
             return Some(NOT_A_PERSON);
         }
-        if !matches!(who.caller, Caller::Connection { .. }) {
+        if !matches!(who.caller(), Caller::Connection { .. }) {
             return Some(NO_CONNECTION);
         }
-        (who.person != self.owner.person()).then_some(NOT_THE_OWNER)
+        (*who.person() != self.owner.person()).then_some(NOT_THE_OWNER)
     }
 }
 

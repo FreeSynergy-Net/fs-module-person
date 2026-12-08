@@ -12,9 +12,11 @@ use fs_interfaces::object::{Command, Stamped};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};
+use fs_rpc::Underway;
 use fs_rpc::handled::Handled;
 use fs_types::Utc;
 use serde_json::json;
+use tokio::task::LocalSet;
 
 async fn core() -> (
     Handled<PersonCore<PersonStore<TursoStore>>>,
@@ -48,6 +50,10 @@ fn query(form: &str) -> PageQuery {
 /// `apply` knows `me.create` and nothing else; `revert` is `not-revertible` (422), `changes` is empty, `blob` is `unsupported`.
 #[tokio::test(flavor = "current_thread")]
 async fn the_core_is_narrower_than_the_contract_and_says_so() {
+    LocalSet::new().run_until(narrower()).await;
+}
+
+async fn narrower() {
     let (core, cx, repo) = core().await;
     let made: Applied = core.apply(&call(&cx, "me.create", None)).await.unwrap();
     assert_eq!(made.text, "me-created");
@@ -133,4 +139,30 @@ fn profiles_become_rows_by_their_state() {
             .all(|r| r.values.iter().any(|v| v.path == "state" && v.text != "me"))
     );
     assert_eq!(state_word(fs_person::State::Me), "me");
+}
+
+/// A write is in the work under way the module was given: a caller that goes away after the first poll does not stop it, and
+/// whoever ends the module waits for it there.
+#[tokio::test(flavor = "current_thread")]
+async fn a_write_runs_to_its_end_in_the_given_work_under_way() {
+    LocalSet::new()
+        .run_until(async {
+            let (_, cx, repo) = core().await;
+            let owner = Owner::read(&*repo).await.unwrap();
+            let underway = Underway::new();
+            let core = PersonCore::new(repo.clone(), owner).finishing(underway.clone());
+            let core = Handled::new(core).expect("declared = handled");
+            let sent = call(&cx, "me.create", None);
+            {
+                let mut answer = Box::pin(core.apply(&sent));
+                tokio::select! {
+                    biased;
+                    _ = &mut answer => panic!("the write answered before it ran"),
+                    () = std::future::ready(()) => {}
+                }
+            }
+            underway.finish(fs_rpc::FINISH_TIMEOUT).await.unwrap();
+            assert!(repo.me().await.unwrap().is_some());
+        })
+        .await;
 }

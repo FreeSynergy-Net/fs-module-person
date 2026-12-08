@@ -21,6 +21,7 @@ use fs_interfaces::module::{
 use fs_interfaces::object::Handlers;
 use fs_module::{CommandKind, declaration, read_commands};
 use fs_person::PersonRepo;
+use fs_rpc::Underway;
 use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
@@ -38,6 +39,7 @@ pub struct PersonCore<R> {
     declared: Declaration,
     commands: Handlers<Unit<R>>,
     forms: ServedForms<R>,
+    underway: Underway,
 }
 
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
@@ -66,7 +68,16 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             declared: declared(),
             commands: handlers(),
             forms: served_forms(),
+            underway: Underway::new(),
         }
+    }
+
+    /// Hand every write to `underway` (the one of the start value): whoever ends the module waits there for it. Without this the
+    /// module keeps one of its own that nobody waits for.
+    #[must_use]
+    pub fn finishing(mut self, underway: Underway) -> Self {
+        self.underway = underway;
+        self
     }
 
     /// The one birth of `me.create`, for the start of the service ([`PersonCore::ensure_me`]).
@@ -78,6 +89,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
         Unit {
             repo: self.repo.clone(),
             owner: self.owner.clone(),
+            underway: self.underway.clone(),
         }
     }
 

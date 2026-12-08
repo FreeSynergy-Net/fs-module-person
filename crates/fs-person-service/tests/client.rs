@@ -188,9 +188,7 @@ fn a_service_of_another_version_is_used_and_not_stopped() {
         let identity = fs_rpc::ServerIdentity::new("fs-person-service", "999.0.0");
         fs_rpc::run_until_signal_serving(&bound, fs_rpc::Serving::new(identity), || async {
             let repo = common::seeded().await;
-            fs_person_service::PersonService::open(repo, |_| {})
-                .await
-                .map_err(std::io::Error::other)
+            Ok(common::open(repo).await)
         })
     });
     let until = std::time::Instant::now() + Duration::from_secs(5);

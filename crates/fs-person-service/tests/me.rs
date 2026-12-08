@@ -8,7 +8,7 @@ use common::{field, invoke, invoke_expect, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Error, Query, Store};
 use fs_person::{Anchor, MeRepo};
-use fs_person_service::{COMMAND_CREATE, FORM_ME, PROVIDER, reject_actor};
+use fs_person_service::{COMMAND_CREATE, FORM_ME, PROVIDER};
 use fs_types::PersonArt;
 use tokio::task::LocalSet;
 
@@ -130,9 +130,6 @@ async fn p9_a_given_actor_is_not_heeded() {
         assert_eq!(with_record.kind, "form-source-bad-arguments");
         assert_eq!(repo.me().await.unwrap(), None, "nothing was written");
     });
-    assert!(reject_actor(["serve".as_ref(), "--actor".as_ref(), "urn:evil".as_ref()]).is_err());
-    assert!(reject_actor(["--actor=urn:evil".as_ref()]).is_err());
-    assert!(reject_actor(["serve".as_ref(), "--data".as_ref(), "d".as_ref()]).is_ok());
 }
 
 /// OM5-1: `me.create` knows no compare-and-set either: an `expect` is refused (`unsupported`), never silently dropped, and nothing

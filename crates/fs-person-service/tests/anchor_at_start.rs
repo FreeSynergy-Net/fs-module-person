@@ -1,4 +1,4 @@
-//! The anchor is born at the first start (`PersonService::open_anchored`, `PersonCore::ensure_me`): once, by the rules, as the
+//! The anchor is born at the first start (`build_over`, `PersonCore::ensure_me`): once, by the rules, as the
 //! anchor itself. Real stores (a file for the double start, memory elsewhere), fixed steps.
 //!
 //! Pattern: Scenario test (given a folder, when the service starts, then "me" is there once); counter-proofs: a refusing rule
@@ -14,11 +14,21 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
-use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService};
-use fs_rpc::{AllBots, Ports};
+use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService, build_over};
+use fs_rpc::{AllBots, OsUserIsPerson, Ports, Start};
+use fs_types::Utc;
 use tokio::task::LocalSet;
 
 type Repo = Arc<PersonStore<TursoStore>>;
+
+/// A start value of a test: the folder is not used by `build_over`.
+fn start() -> Start {
+    Start::new("unused", OsUserIsPerson)
+}
+
+fn at() -> Utc {
+    Utc::from_millis(0)
+}
 
 async fn memory() -> Repo {
     Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()))
@@ -49,9 +59,7 @@ impl RightsRules for DenyAll {
 async fn an_empty_folder_gets_its_anchor_at_start() {
     let repo = memory().await;
     assert!(repo.me().await.unwrap().is_none());
-    PersonService::open_anchored(repo.clone(), |_| {})
-        .await
-        .unwrap();
+    build_over(repo.clone(), &start()).await.unwrap();
     let me = repo.me().await.unwrap().expect("me after the start");
     assert_eq!(me.person_ref().art, fs_types::PersonArt::Person);
     assert_eq!(writes(&repo).await, 1);
@@ -64,16 +72,12 @@ async fn the_second_start_finds_the_same_person_and_writes_nothing() {
     let file = dir.path().join("objects.db");
     let first = {
         let repo: Repo = Arc::new(PersonStore(TursoStore::open(&file).await.unwrap()));
-        PersonService::open_anchored(repo.clone(), |_| {})
-            .await
-            .unwrap();
+        build_over(repo.clone(), &start()).await.unwrap();
         assert_eq!(writes(&repo).await, 1);
         repo.me().await.unwrap().unwrap().urn()
     };
     let repo: Repo = Arc::new(PersonStore(TursoStore::open(&file).await.unwrap()));
-    PersonService::open_anchored(repo.clone(), |_| {})
-        .await
-        .unwrap();
+    build_over(repo.clone(), &start()).await.unwrap();
     assert_eq!(repo.me().await.unwrap().unwrap().urn(), first);
     assert_eq!(writes(&repo).await, 1, "no second birth, no second entry");
 }
@@ -86,7 +90,7 @@ async fn an_existing_anchor_is_left_alone() {
     assert!(born.new);
     let owner = Owner::read(&*repo).await.unwrap();
     let said = PersonCore::new(repo.clone(), owner)
-        .ensure_me()
+        .ensure_me(at())
         .await
         .unwrap();
     assert_eq!(
@@ -104,9 +108,7 @@ async fn me_create_after_the_start_is_me_exists() {
     LocalSet::new()
         .run_until(async {
             let repo = memory().await;
-            let service = PersonService::open_anchored(repo.clone(), |_| {})
-                .await
-                .unwrap();
+            let service = build_over(repo.clone(), &start()).await.unwrap();
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let connection = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
@@ -126,7 +128,7 @@ async fn a_refusing_rule_stops_the_birth() {
     let repo = memory().await;
     let owner = Owner::read(&*repo).await.unwrap();
     let core = PersonCore::with_rules(repo.clone(), owner, Box::new(DenyAll));
-    let refused = core.ensure_me().await.unwrap_err();
+    let refused = core.ensure_me(at()).await.unwrap_err();
     assert_eq!(
         (refused.kind.as_str(), refused.status),
         ("form-source-forbidden", 403)
@@ -145,7 +147,7 @@ async fn a_stranger_stays_refused_after_the_start() {
             let repo = memory().await;
             let owner = Owner::read(&*repo).await.unwrap();
             let core = PersonCore::new(repo.clone(), owner.clone());
-            core.ensure_me().await.unwrap();
+            core.ensure_me(at()).await.unwrap();
             let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let connection = fs_rpc::connect::<form_source::Client>(&socket)

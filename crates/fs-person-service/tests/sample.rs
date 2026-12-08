@@ -114,7 +114,7 @@ async fn the_sample_list_is_the_list_of_a_store_with_the_sample() {
     let repo = seeded().await;
     let from_store = LocalSet::new()
         .run_until(async {
-            let service = PersonService::open(repo, |_| {}).await.unwrap();
+            let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
@@ -149,7 +149,7 @@ async fn me_create_on_the_sample_makes_nothing() {
     LocalSet::new()
         .run_until(async {
             let repo = Arc::new(SampleRepo::new());
-            let service = PersonService::open(repo, |_| {}).await.unwrap();
+            let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await

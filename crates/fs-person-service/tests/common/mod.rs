@@ -7,14 +7,15 @@ use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
-use fs_person_service::PersonService;
+use fs_person_service::{Owner, PersonCore, PersonService};
+use fs_rpc::{OsUserIsPerson, Ports};
 use tokio::sync::oneshot;
 
 pub type Repo = Arc<PersonStore<TursoStore>>;
 /// A service over an in-memory store; the repo is returned so a test can look into the store (the log, the rows).
 pub async fn serve(dir: &std::path::Path) -> (std::path::PathBuf, Repo, oneshot::Sender<()>) {
     let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
-    let service = PersonService::open(repo.clone(), |_| {}).await.unwrap();
+    let service = open(repo.clone()).await;
     let (socket, stop) = serve_service(dir, service).await;
     (socket, repo, stop)
 }
@@ -233,4 +234,12 @@ pub fn refused_at_the_door<T>(answer: Result<T, capnp::Error>) {
     let why = answer.err().expect("the door let a bot read").to_string();
     assert!(why.contains("403\u{1f}form-source-forbidden"), "{why}");
     assert!(why.contains("outside profile: no profile"), "{why}");
+}
+
+/// The service of a test over `repo` BEFORE any birth, the OS user being the person: the pieces put together by hand, because
+/// `build_over` always births "me" first.
+pub async fn open<R: fs_person::PersonRepo + 'static>(repo: Arc<R>) -> PersonService<R> {
+    let owner = Owner::read(&*repo).await.unwrap();
+    let ports = Ports::new(OsUserIsPerson, owner.clone());
+    PersonService::guarding(PersonCore::new(repo, owner), ports, |_| {})
 }

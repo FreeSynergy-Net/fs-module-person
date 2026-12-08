@@ -19,20 +19,13 @@ use crate::forms::{COMMAND_CREATE, refuse};
 /// The "system id" the service gives itself on its own context (there is no peer: the process is the connection).
 pub(crate) const SELF_ID: &str = "fs-person-service";
 
-/// "Now" for `Ask.at` (the clock of the system, never a value from a caller; the person rules do not read it).
-fn now() -> Utc {
-    let ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
-    Utc::from_millis(ms)
-}
-
 impl<R: PersonRepo + 'static> PersonCore<R> {
     /// Make sure the one anchor exists: births it if the folder has none, else changes nothing (`me-exists`, no second write).
+    /// `at` is "now" of the clock the composition root gave.
     ///
     /// # Errors
     /// The rules refuse the service (`form-source-forbidden` 403, with the reason) or the store fails (`internal` 500).
-    pub async fn ensure_me(&self) -> Result<Applied, Refusal> {
+    pub async fn ensure_me(&self, at: Utc) -> Result<Applied, Refusal> {
         let cx = Context::from_connection(
             Caller::Connection {
                 system_id: SELF_ID.into(),
@@ -41,10 +34,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             Actor::Person,
             self.owner().person(),
         );
-        match self
-            .rules()
-            .may(&Ask::new(&cx, COMMAND_CREATE, None, now()))
-        {
+        match self.rules().may(&Ask::new(&cx, COMMAND_CREATE, None, at)) {
             Verdict::Allow => self.birth().await,
             Verdict::Deny { reason } => Err(refuse(
                 "form-source-forbidden",

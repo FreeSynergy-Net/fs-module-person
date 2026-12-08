@@ -22,7 +22,9 @@ impl Keyed for ProfileCreate {
 
 impl<R: PersonRepo + 'static> Handler<Unit<R>> for ProfileCreate {
     fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
-        Box::pin(create(&*unit.repo, sent.who(), &sent.command().what))
+        let (repo, who) = (unit.repo.clone(), sent.who().clone());
+        let what = sent.command().what.clone();
+        Box::pin(unit.to_end(async move { create(&*repo, &who, &what).await }))
     }
 }
 
@@ -37,7 +39,9 @@ impl Keyed for Update {
 
 impl<R: PersonRepo + 'static> Handler<Unit<R>> for Update {
     fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
-        Box::pin(update(&*unit.repo, sent.who(), &sent.command().what))
+        let (repo, who) = (unit.repo.clone(), sent.who().clone());
+        let what = sent.command().what.clone();
+        Box::pin(unit.to_end(async move { update(&*repo, &who, &what).await }))
     }
 }
 
@@ -52,6 +56,8 @@ impl Keyed for Delete {
 
 impl<R: PersonRepo + 'static> Handler<Unit<R>> for Delete {
     fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
-        Box::pin(delete(&*unit.repo, sent.who(), &sent.command().what))
+        let (repo, who) = (unit.repo.clone(), sent.who().clone());
+        let what = sent.command().what.clone();
+        Box::pin(unit.to_end(async move { delete(&*repo, &who, &what).await }))
     }
 }

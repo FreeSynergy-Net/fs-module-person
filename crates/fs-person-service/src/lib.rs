@@ -4,7 +4,11 @@
 //!
 //! Nobody names the actor: there is no `--actor` and no `actor` argument. The connection only decides who may call (fs-rpc admits
 //! the same user, read from the system); the log names the anchor as the actor of its own birth, not the caller (the tie of a user
-//! to the anchor comes with fs-identity). The data lives in `$XDG_DATA_HOME/freesynergy/modules/person/`.
+//! to the anchor comes with fs-identity).
+//!
+//! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
+//! in through [`PersonMaker`]) hands it one start value, and [`build`] makes the module of it. The feature `client` is not part of
+//! the module: it is the way of OTHER composition roots to a running service.
 //!
 //! Pattern: Facade – this file only declares modules and re-exports.
 
@@ -14,22 +18,25 @@
 #![allow(clippy::unused_async_trait_impl)]
 
 mod bootstrap;
+mod build;
 #[cfg(feature = "client")]
 mod client;
 mod commands;
 mod core;
 mod forms;
 mod handler;
+mod maker;
 mod me_create;
 mod mine;
+mod names;
 mod owner;
 mod pages;
 mod profile_handlers;
 mod rows;
 mod rules;
-mod serve;
 mod service;
 
+pub use build::{build, build_over};
 #[cfg(feature = "client")]
 pub use client::{PersonServiceOwner, me_ids, service_program};
 pub use commands::{
@@ -42,8 +49,9 @@ pub use forms::{
     SCOPE_ALL,
 };
 pub use handler::Unit;
+pub use maker::PersonMaker;
+pub use names::{PROGRAM, SAMPLE_PROGRAM, socket_program};
 pub use owner::Owner;
 pub use rows::{MEDIA, me_record, profile_record, profile_records, record_fields, state_word};
 pub use rules::{NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER, PersonRules};
-pub use serve::{PROGRAM, SAMPLE_PROGRAM, reject_actor, serve_command, serve_with, socket_program};
 pub use service::PersonService;
