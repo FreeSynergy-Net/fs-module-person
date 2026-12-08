@@ -142,9 +142,7 @@ impl Permits for AllKeys {
 async fn serve_run(dir: &std::path::Path, repo: Repo) -> (std::path::PathBuf, oneshot::Sender<()>) {
     let owner = Owner::read(&*repo).await.unwrap();
     let starter = Ports::new(OsUserIsPerson, FixedPerson(owner.person()));
-    let by = starter
-        .seat(&fs_rpc::Caller::new("owner", None), None)
-        .expect("a person");
+    let by = starter.seat(&common::me(), None).expect("a person");
     let run = starter
         .start_run(
             &by,

@@ -243,3 +243,13 @@ pub async fn open<R: fs_person::PersonRepo + 'static>(repo: Arc<R>) -> PersonSer
     let ports = Ports::new(OsUserIsPerson, owner.clone());
     PersonService::guarding(PersonCore::new(repo, owner), ports, |_| {})
 }
+
+/// The caller of the user who runs the test, as a composition root hands it to a module (`Start::self_caller`).
+pub fn me() -> fs_rpc::Caller {
+    fs_rpc::Caller::new(fs_rpc::own_user_id().expect("own user id"), None)
+}
+
+/// The start value of a program of this user over `data`: "the OS user is the person".
+pub fn started(data: impl Into<std::path::PathBuf>) -> fs_rpc::Start {
+    fs_rpc::Start::new(data, OsUserIsPerson).with_self_caller(me())
+}

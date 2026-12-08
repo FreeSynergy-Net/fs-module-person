@@ -15,7 +15,7 @@ use fs_interfaces::module::{Actor, Ask, Context, HiddenReason, RightsRules, Verd
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService, build_over};
-use fs_rpc::{AllBots, OsUserIsPerson, Ports, Start};
+use fs_rpc::{AllBots, Ports, Start};
 use fs_types::Utc;
 use tokio::task::LocalSet;
 
@@ -23,7 +23,7 @@ type Repo = Arc<PersonStore<TursoStore>>;
 
 /// A start value of a test: the folder is not used by `build_over`.
 fn start() -> Start {
-    Start::new("unused", OsUserIsPerson)
+    common::started("unused")
 }
 
 fn at() -> Utc {
@@ -90,7 +90,7 @@ async fn an_existing_anchor_is_left_alone() {
     assert!(born.new);
     let owner = Owner::read(&*repo).await.unwrap();
     let said = PersonCore::new(repo.clone(), owner)
-        .ensure_me(Actor::Person, at())
+        .ensure_me(&common::me(), Actor::Person, at())
         .await
         .unwrap();
     assert_eq!(
@@ -128,7 +128,10 @@ async fn a_refusing_rule_stops_the_birth() {
     let repo = memory().await;
     let owner = Owner::read(&*repo).await.unwrap();
     let core = PersonCore::with_rules(repo.clone(), owner, Box::new(DenyAll));
-    let refused = core.ensure_me(Actor::Person, at()).await.unwrap_err();
+    let refused = core
+        .ensure_me(&common::me(), Actor::Person, at())
+        .await
+        .unwrap_err();
     assert_eq!(
         (refused.kind.as_str(), refused.status),
         ("form-source-forbidden", 403)
@@ -143,7 +146,10 @@ async fn the_birth_as_a_bot_is_refused() {
     let repo = memory().await;
     let owner = Owner::read(&*repo).await.unwrap();
     let core = PersonCore::new(repo.clone(), owner);
-    let refused = core.ensure_me(Actor::Bot, at()).await.unwrap_err();
+    let refused = core
+        .ensure_me(&common::me(), Actor::Bot, at())
+        .await
+        .unwrap_err();
     assert_eq!(refused.status, 403);
     assert_eq!(writes(&repo).await, 0);
 }
@@ -158,7 +164,9 @@ async fn a_stranger_stays_refused_after_the_start() {
             let repo = memory().await;
             let owner = Owner::read(&*repo).await.unwrap();
             let core = PersonCore::new(repo.clone(), owner.clone());
-            core.ensure_me(Actor::Person, at()).await.unwrap();
+            core.ensure_me(&common::me(), Actor::Person, at())
+                .await
+                .unwrap();
             let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let connection = fs_rpc::connect::<form_source::Client>(&socket)

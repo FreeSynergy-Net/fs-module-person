@@ -16,7 +16,7 @@ use fs_interfaces::object::Keyed;
 use fs_objects::Store as _;
 use fs_person::{MeRepo, SampleRepo, sample_anchor};
 use fs_person_service::{PROVIDER, PersonMaker, build_over};
-use fs_rpc::{AllBots, Made, Maker, OsUserIsPerson, Start};
+use fs_rpc::{AllBots, Made, Maker, Start};
 use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use tokio::task::LocalSet;
 
@@ -40,13 +40,13 @@ async fn the_maker_tells_the_person_of_its_own_store() {
     LocalSet::new()
         .run_until(async {
             let first = PersonMaker
-                .make(Start::new(&data, OsUserIsPerson))
+                .make(common::started(&data))
                 .await
                 .unwrap()
                 .me()
                 .expect("born at the first start");
             let again = PersonMaker
-                .make(Start::new(&data, OsUserIsPerson).with_owner(stranger()))
+                .make(common::started(&data).with_owner(stranger()))
                 .await
                 .unwrap()
                 .me()
@@ -64,7 +64,7 @@ async fn no_data_folder_no_module() {
     let file = dir.path().join("file");
     std::fs::write(&file, b"x").unwrap();
     for data in [file.clone(), file.join("below")] {
-        let made = PersonMaker.make(Start::new(data, OsUserIsPerson)).await;
+        let made = PersonMaker.make(common::started(data)).await;
         assert!(made.is_err());
     }
 }
@@ -79,7 +79,7 @@ async fn a_root_without_a_person_source_gets_bots_only() {
             let repo = Arc::new(fs_person::PersonStore(
                 fs_objects::TursoStore::open_in_memory().await.unwrap(),
             ));
-            let start = Start::new("unused", AllBots);
+            let start = Start::new("unused", AllBots).with_self_caller(common::me());
             let service = build_over(repo.clone(), &start).await.unwrap();
             assert_eq!(service.me(), None);
             assert!(repo.me().await.unwrap().is_none(), "no birth");
@@ -106,7 +106,7 @@ async fn a_failed_birth_makes_no_module() {
     store.birth(&by, note).await.unwrap();
     let repo = Arc::new(fs_person::PersonStore(store));
     assert!(repo.me().await.unwrap().is_none());
-    let built = build_over(repo, &Start::new("unused", OsUserIsPerson)).await;
+    let built = build_over(repo, &common::started("unused")).await;
     let error = built.err().expect("no module without its birth");
     assert!(error.to_string().contains("already owned"), "{error}");
 }
@@ -120,7 +120,7 @@ async fn a_linked_data_folder_makes_no_module() {
     std::os::unix::fs::symlink(&real, &link).unwrap();
     LocalSet::new()
         .run_until(async {
-            let made = PersonMaker.make(Start::new(&link, OsUserIsPerson)).await;
+            let made = PersonMaker.make(common::started(&link)).await;
             assert!(made.is_err());
         })
         .await;
@@ -130,7 +130,7 @@ async fn a_linked_data_folder_makes_no_module() {
 /// The sample data and a service put together by hand tell no composition root a "me".
 #[tokio::test(flavor = "current_thread")]
 async fn sample_data_and_an_unbuilt_service_tell_no_me() {
-    let start = Start::new("unused", OsUserIsPerson);
+    let start = common::started("unused");
     let sample = build_over(Arc::new(SampleRepo::new()), &start)
         .await
         .unwrap();

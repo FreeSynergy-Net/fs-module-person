@@ -3,8 +3,9 @@
 //!
 //! Pattern: Factory Method – everything comes from the start value [`Start`] of the composition root: the data folder, who on a
 //! connection is a person, the clock and the work under way. Nothing is read from the process here (no environment variable, no
-//! user id, no static) and nothing has a default: a start value that says no person is a person gets no birth and a door that
-//! treats every caller as a bot; a data folder that is not private, a store that fails or a birth that is refused make no module.
+//! user id, no static) and nothing has a default: a start value that names no self caller gets no
+//! birth; one that says no person is a person gets none either and a door that treats every caller as a bot; a data folder that is
+//! not private, a store that fails or a birth that is refused make no module.
 //! Deviation: the owner of the start value ([`Start::owner`]) is never read, because this module IS the source of persons.
 
 use std::io;
@@ -13,9 +14,8 @@ use std::sync::Arc;
 use fs_interfaces::module::Actor;
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore};
-use fs_rpc::{Caller, Start, prepare_data_dir};
+use fs_rpc::{Start, prepare_data_dir};
 
-use crate::bootstrap::SELF_ID;
 use crate::core::PersonCore;
 use crate::owner::Owner;
 use crate::service::PersonService;
@@ -34,8 +34,9 @@ pub async fn build(start: &Start) -> io::Result<PersonService<PersonStore<TursoS
 
 /// The module over `repo` (the store, or the sample data): "me" is read, born if there is none (the first start, by the same
 /// birth and the same rules as `me.create`, see `bootstrap.rs`), and only then is there a door. Every connection of the door acts
-/// for that person. The birth happens only if the actor source of the start value says the module's own caller is a person; else
-/// nothing is written and no "me" is told. Call it inside the `LocalSet` of the program.
+/// for that person. The birth happens only if the start value names a self caller ([`Start::self_caller`]) and its actor source
+/// says that caller is a person; else nothing is written and no "me" is born (a stored one is still told). Call it inside the
+/// `LocalSet` of the program.
 ///
 /// # Errors
 /// The store fails or holds something that is no anchor, the rules refuse the module its own birth, or the birth fails.
@@ -47,11 +48,13 @@ pub async fn build_over<R: PersonRepo + 'static>(
     let owner = Owner::read(&*repo).await.map_err(io::Error::other)?;
     let core = PersonCore::new(repo.clone(), owner.clone()).finishing(start.underway());
     let ports = start.ports_with(owner);
-    let actor = ports.actor.actor(&Caller::new(SELF_ID, None));
-    if actor == Actor::Person {
-        core.ensure_me(actor, (start.clock())())
-            .await
-            .map_err(|r| io::Error::other(format!("{}: {}", r.kind, r.detail)))?;
+    if let Some(me) = start.self_caller() {
+        let actor = ports.actor.actor(me);
+        if actor == Actor::Person {
+            core.ensure_me(me, actor, (start.clock())())
+                .await
+                .map_err(|r| io::Error::other(format!("{}: {}", r.kind, r.detail)))?;
+        }
     }
     // Only a stored anchor is told, never the one that is merely reserved for a birth.
     let stored = repo.me().await.map_err(io::Error::other)?;

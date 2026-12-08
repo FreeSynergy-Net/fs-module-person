@@ -108,15 +108,15 @@ async fn the_list_shows_people_with_state_and_one_value_per_column() {
 async fn pages_with_a_cursor_join_to_the_list_and_never_show_a_group() {
     owner_reads(seeded().await, |source| async move {
         let whole = page_with(&source, FORM_ROWS, "", "", 0).await.unwrap();
+        assert_eq!(whole.total, Some(7), "the total counts the listed people");
         let (mut joined, mut cursor, mut pages) = (Vec::new(), String::new(), 0);
         loop {
             let p = page_with(&source, FORM_ROWS, "all", &cursor, 2)
                 .await
                 .unwrap();
             assert_eq!(
-                p.total,
-                Some(7),
-                "the total counts the listed people, not the page"
+                p.total, None,
+                "the door counts only a set read whole in one call"
             );
             joined.extend(p.rows.iter().map(|r| r.0.clone()));
             pages += 1;
