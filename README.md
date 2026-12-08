@@ -5,7 +5,7 @@ module service with its form source. Profile data (names, addresses, links to ac
 
 **Release: version 0.0.1 is the first shipped module `person` (RPM `fs-module-person`, built by CI from the tag with `fs-blueprint package module`).** Working version, not yet for end users.
 
-Current version: 0.3.1 (depends on `fs-interfaces`, `fs-module`, `fs-person-directory` 0.5 and `fs-rpc` 0.4 from the registry `freesynergy`). The heartbeat comes from fs-rpc and also runs on Windows (test green on the Windows runner); a Windows package (MSI) is not built yet, it follows once the MSI build is proven for this module.
+Current version: 0.4.0 (depends on `fs-interfaces`, `fs-module`, `fs-person-directory` 0.5 and `fs-rpc` 0.5 from the registry `freesynergy`). The heartbeat comes from fs-rpc and also runs on Windows (test green on the Windows runner); a Windows package (MSI) is not built yet, it follows once the MSI build is proven for this module.
 
 **Status: `fs-person` and `fs-person-service` exist.** The anchor (`Anchor`), the port `MeRepo`, its adapter `StoreMe` over fs-objects and `StoreOwner`
 (a `LocalOwner` of fs-interfaces) are in. The service serves the form source as `Guarded<PersonCore>` (rights: `PersonRules`, only the owner as a person): the command `me.create` and the forms `me`, `rows` (the people as a list), `tiles` (the same people as tiles), `single-record` (one profile as a whole), all read only except `me.create`; `fs-person-service --sample` serves fixed test data (hello says `fake`); nobody names an actor (no `--actor`, no argument); the connection only admits the same user, and the log names the anchor as the actor of its own birth. The feature `client` of `fs-person-service` gives other modules `PersonServiceOwner` (a `LocalOwner`: gets or starts the service, reads the form `me`, never creates it).
@@ -31,7 +31,7 @@ Modul-Dienst mit seiner Formquelle. Profildaten (Namen, Adressen, Verweise auf K
 
 **Release: Version 0.0.1 ist das erste ausgelieferte Modul `person` (RPM `fs-module-person`, von der CI aus dem Tag mit `fs-blueprint package module` gebaut).** Arbeitsversion, noch nicht für Endnutzer.
 
-Aktuelle Version: 0.3.1 (hängt von `fs-interfaces`, `fs-module`, `fs-person-directory` 0.5 und `fs-rpc` 0.4 aus dem Registry `freesynergy` ab). Der Herzschlag kommt aus fs-rpc und läuft auch unter Windows (Test grün auf dem Windows-runner); ein Windows-Paket (MSI) wird noch nicht gebaut, es folgt, sobald der MSI-Bau an diesem Modul nachgewiesen ist.
+Aktuelle Version: 0.4.0 (hängt von `fs-interfaces`, `fs-module`, `fs-person-directory` 0.5 und `fs-rpc` 0.5 aus dem Registry `freesynergy` ab). Der Herzschlag kommt aus fs-rpc und läuft auch unter Windows (Test grün auf dem Windows-runner); ein Windows-Paket (MSI) wird noch nicht gebaut, es folgt, sobald der MSI-Bau an diesem Modul nachgewiesen ist.
 
 **Stand: `fs-person` und `fs-person-service` stehen.** Anker (`Anchor`), Port `MeRepo`, Adapter `StoreMe` über fs-objects und `StoreOwner`
 

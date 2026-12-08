@@ -35,6 +35,8 @@ impl Places {
 /// `/usr/bin`, else the file next to `running` (a build tree; not checked by the system, so it comes last and is never a link).
 /// If there is none anywhere, the place next to `running`, so that the start fails visibly (`Unreachable`). `None` if `running`
 /// is not an absolute path with a folder, or if the place that has the file is refused.
+///
+/// Trust: place 3 has the trust of the caller's folder, no more.
 #[must_use]
 pub fn service_program(running: &Path) -> Option<PathBuf> {
     find(running, &Places::standard())

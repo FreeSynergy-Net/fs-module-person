@@ -21,12 +21,11 @@ path = "src/main.rs"
 client = ["dep:uuid", "dep:fs-trusted-path"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.3.1", registry = "freesynergy" }
+fs-person = { path = "../fs-person", version = "0.4.0", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
-# Exception until fs-rpc 0.5 is in the registry: pinned by git rev (repo fs-kernel-rpc); back to the registry before a version of this crate is published.
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "a584db2016fb4ac647b3120f72db2e092a663c10", version = "0.5" }
-# The one check "where is the program of a module, and did the system put it there" (same repo and rev as fs-rpc, which carries it already).
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "a584db2016fb4ac647b3120f72db2e092a663c10", version = "0.5", optional = true }
+fs-rpc = { version = "0.5", registry = "freesynergy" }
+# The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
+fs-trusted-path = { version = "0.5", registry = "freesynergy", optional = true }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy" }
 # The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
@@ -47,8 +46,8 @@ required-features = ["client"]
 
 [dev-dependencies]
 # `test-support`: a test folder stands in for the system places (tests only, no program switches it on).
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "a584db2016fb4ac647b3120f72db2e092a663c10", version = "0.5", features = ["test-support"] }
-# The reader of `catalog/commands.json` the host uses (contract test), same rev as every other crate of fs-interfaces.
+fs-trusted-path = { version = "0.5", registry = "freesynergy", features = ["test-support"] }
+# The reader of `catalog/commands.json` the host uses (contract test), a crate of fs-interfaces.
 fs-module = { version = "0.5.4", registry = "freesynergy" }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"

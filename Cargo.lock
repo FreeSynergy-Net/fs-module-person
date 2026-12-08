@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -873,7 +873,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -894,7 +894,8 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.5.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "f78ff9e032ccf8106a869fdb6887ec639059af0b2706130486745dc3cccfc1aa"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -914,8 +915,11 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.5.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "457dfa6223576a823c44be9f9eb10f814323eac9be96083c0288c5a756fd4809"
 dependencies = [
+ "rustix 1.1.6",
+ "same-file",
  "windows-sys 0.61.2",
 ]
 
@@ -2585,6 +2589,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
+name = "same-file"
+version = "1.0.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
+dependencies = [
+ "winapi-util",
+]
+
+[[package]]
 name = "scoped-tls"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3451,6 +3464,15 @@ dependencies = [
  "home",
  "once_cell",
  "rustix 0.38.44",
+]
+
+[[package]]
+name = "winapi-util"
+version = "0.1.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+dependencies = [
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
