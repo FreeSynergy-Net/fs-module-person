@@ -52,9 +52,8 @@ async fn update_sets_the_given_fields_and_keeps_the_rest() {
         let done = invoke(
             source,
             COMMAND_UPDATE,
-            "",
+            &made.record,
             &[
-                ("id", &made.record),
                 ("name", "New Name"),
                 ("email", "new@example.org"),
                 ("phone", ""),
@@ -77,13 +76,7 @@ async fn update_sets_the_given_fields_and_keeps_the_rest() {
         assert_eq!(after.card.uid, before.card.uid);
         assert_eq!(repo.count().await.unwrap(), count);
         // only the name given: the e-mails stay as they were
-        let only_name = invoke(
-            source,
-            COMMAND_UPDATE,
-            "",
-            &[("id", &made.record), ("name", "Third")],
-        )
-        .await;
+        let only_name = invoke(source, COMMAND_UPDATE, &made.record, &[("name", "Third")]).await;
         assert!(!only_name.failed, "{only_name:?}");
         let again = repo.get(id).await.unwrap().unwrap();
         assert_eq!(again.card.display_name(), "Third");
@@ -109,32 +102,26 @@ async fn update_refuses_an_empty_patch_and_bad_input() {
         let id = id_of(&made.record);
         let before = repo.get(id).await.unwrap().unwrap();
         let nobody = "urn:uuid:01900000-0000-7000-8000-0000000000ff";
-        for (pairs, kind) in [
+        for (record, pairs, kind) in [
+            (made.record.as_str(), vec![], "form-source-bad-arguments"),
+            ("", vec![], "form-source-bad-arguments"),
+            ("", vec![("name", "x")], "form-source-bad-arguments"),
             (
-                vec![("id", made.record.as_str())],
-                "form-source-bad-arguments",
-            ),
-            (vec![], "form-source-bad-arguments"),
-            (
-                vec![("id", made.record.as_str()), ("name", " ")],
-                "form-source-bad-arguments",
-            ),
-            (
-                vec![("id", made.record.as_str()), ("nickname", "x")],
+                made.record.as_str(),
+                vec![("name", " ")],
                 "form-source-bad-arguments",
             ),
             (
-                vec![("id", "no-uuid"), ("name", "x")],
+                made.record.as_str(),
+                vec![("nickname", "x")],
                 "form-source-bad-arguments",
             ),
-            (
-                vec![("id", nobody), ("name", "x")],
-                "form-source-unknown-record",
-            ),
+            ("no-uuid", vec![("name", "x")], "form-source-bad-arguments"),
+            (nobody, vec![("name", "x")], "form-source-unknown-record"),
         ] {
-            refused(&invoke(source, COMMAND_UPDATE, "", &pairs).await, kind);
+            refused(&invoke(source, COMMAND_UPDATE, record, &pairs).await, kind);
         }
-        // the record and the argument `id` name different profiles: refused, whichever is right
+        // an `id` is no argument: the profile is the record alone
         let other = create(source, &[("name", "Other")]).await;
         let clash = invoke(
             source,
@@ -144,8 +131,6 @@ async fn update_refuses_an_empty_patch_and_bad_input() {
         )
         .await;
         refused(&clash, "form-source-bad-arguments");
-        let unreadable = invoke(source, COMMAND_UPDATE, "no-uuid", &[("name", "x")]).await;
-        refused(&unreadable, "form-source-bad-arguments");
         assert_eq!(
             repo.get(id).await.unwrap().unwrap(),
             before,
@@ -154,8 +139,7 @@ async fn update_refuses_an_empty_patch_and_bad_input() {
     });
 }
 
-/// `Invocation.record` is the profile (as the uid is for `task.edit`); the same profile as `id` too is fine, a profile that is not there is
-/// `unknown-record`.
+/// `Invocation.record` is the profile (as for `task.edit`); a profile that is not there is `unknown-record`.
 #[tokio::test(flavor = "current_thread")]
 async fn update_takes_the_profile_as_the_record() {
     connected!(source, repo, {
@@ -171,14 +155,8 @@ async fn update_takes_the_profile_as_the_record() {
             repo.get(id).await.unwrap().unwrap().card.display_name(),
             "Renamed"
         );
-        // the record as the bare id, and the same profile twice (record and `id`)
-        let bare = invoke(
-            source,
-            COMMAND_UPDATE,
-            &id.to_string(),
-            &[("id", &made.record), ("phone", "1")],
-        )
-        .await;
+        // the record as the bare id
+        let bare = invoke(source, COMMAND_UPDATE, &id.to_string(), &[("phone", "1")]).await;
         assert!(!bare.failed, "{bare:?}");
         assert_eq!(
             repo.get(id)

@@ -66,14 +66,8 @@ async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool) {
     let before = repo.count().await.unwrap();
     let kept_id = format!("urn:uuid:{}", kept.id);
     let made = create(s, &[("name", "Intruder")]).await;
-    let changed = invoke(
-        s,
-        COMMAND_UPDATE,
-        "",
-        &[("id", &kept_id), ("name", "Hacked")],
-    )
-    .await;
-    let deleted = invoke(s, COMMAND_DELETE, "", &[("id", &kept_id)]).await;
+    let changed = invoke(s, COMMAND_UPDATE, &kept_id, &[("name", "Hacked")]).await;
+    let deleted = invoke(s, COMMAND_DELETE, &kept_id, &[]).await;
     let forbidden = |a: &Answer| a.failed && a.kind == "form-source-forbidden";
     let untouched = repo.count().await.unwrap() == before
         && repo
@@ -139,11 +133,11 @@ async fn the_sample_data_is_read_only() {
                 "form-source-forbidden",
             );
             refused(
-                &invoke(s, COMMAND_UPDATE, "", &[("id", &id), ("name", "X")]).await,
+                &invoke(s, COMMAND_UPDATE, &id, &[("name", "X")]).await,
                 "form-source-forbidden",
             );
             refused(
-                &invoke(s, COMMAND_DELETE, "", &[("id", &id)]).await,
+                &invoke(s, COMMAND_DELETE, &id, &[]).await,
                 "form-source-forbidden",
             );
             assert_eq!(repo.count().await.unwrap(), before);

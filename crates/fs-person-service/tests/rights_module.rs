@@ -188,13 +188,10 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
                 (invoke(s, COMMAND_CREATE, "", &[]).await, "human-only"),
                 (create(s, &[("name", "Intruder")]).await, NOT_A_PERSON),
                 (
-                    invoke(s, COMMAND_UPDATE, "", &[("id", &id), ("name", "Hacked")]).await,
+                    invoke(s, COMMAND_UPDATE, &id, &[("name", "Hacked")]).await,
                     NOT_A_PERSON,
                 ),
-                (
-                    invoke(s, COMMAND_DELETE, "", &[("id", &id)]).await,
-                    "human-only",
-                ),
+                (invoke(s, COMMAND_DELETE, &id, &[]).await, "human-only"),
             ] {
                 assert!(answer.failed, "{answer:?}");
                 assert_eq!(answer.kind, "form-source-forbidden");

@@ -11,7 +11,7 @@ use common::{invoke, serve};
 use crud_common::{create, id_of, refused};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::TursoStore;
-use fs_person::{MeRepo, NewProfile, ProfileRepo, ProfileWrite};
+use fs_person::{MeRepo, ProfileRepo};
 use fs_person_service::COMMAND_CREATE;
 use fs_person_service::{COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use tokio::task::LocalSet;
@@ -88,42 +88,23 @@ async fn create_refuses_what_is_not_a_clean_call_and_writes_nothing() {
     });
 }
 
-/// `describes=me` makes the profile of the one person; the profile then is what `person.update` without an id changes.
+/// A write never picks its own target: another person is chosen, the call arrives without a record, and the profile of "me" must
+/// stay as it was (the service once fell back to it and overwrote it).
 #[tokio::test(flavor = "current_thread")]
-async fn describes_me_and_update_without_id_change_that_profile() {
+async fn update_without_a_record_is_refused_and_my_profile_stays() {
     connected!(source, repo, {
-        let none = invoke(source, COMMAND_UPDATE, "", &[("name", "Nobody")]).await;
-        refused(&none, "form-source-unknown-record");
         let mine = create(source, &[("name", "Me Myself"), ("describes", "me")]).await;
         assert!(!mine.failed, "{mine:?}");
+        let other = create(source, &[("name", "Somebody Else")]).await;
+        assert!(!other.failed, "{other:?}");
         let anchor = repo.me().await.unwrap().unwrap();
         let p = repo.get(id_of(&mine.record)).await.unwrap().unwrap();
         assert_eq!(p.describes.as_deref(), Some(anchor.urn().as_str()));
-        let changed = invoke(source, COMMAND_UPDATE, "", &[("name", "Me Renamed")]).await;
-        assert!(!changed.failed, "{changed:?}");
-        assert_eq!(changed.record, mine.record);
-        let p = repo.get(id_of(&mine.record)).await.unwrap().unwrap();
-        assert_eq!(p.card.display_name(), "Me Renamed");
-        // a second profile of me: the call without an id is no longer clear, and it changes neither
-        // (the service refuses to make it, see `a_second_profile_of_me_is_refused`; here it is made behind the service)
-        let by = fs_objects::By::new(anchor.urn(), anchor.person_ref());
-        let second = repo
-            .create_profile(
-                &by,
-                NewProfile {
-                    name: "Me Again".into(),
-                    describes: Some(anchor.urn()),
-                    ..NewProfile::default()
-                },
-            )
-            .await
-            .unwrap();
-        let second_record = format!("urn:uuid:{}", second.id);
-        let unclear = invoke(source, COMMAND_UPDATE, "", &[("name", "X")]).await;
-        refused(&unclear, "form-source-conflict");
-        for r in [&mine.record, &second_record] {
-            let p = repo.get(id_of(r)).await.unwrap().unwrap();
-            assert_ne!(p.card.display_name(), "X");
+        let lost = invoke(source, COMMAND_UPDATE, "", &[("name", "Meant For Else")]).await;
+        refused(&lost, "form-source-bad-arguments");
+        for (made, name) in [(&mine, "Me Myself"), (&other, "Somebody Else")] {
+            let p = repo.get(id_of(&made.record)).await.unwrap().unwrap();
+            assert_eq!(p.card.display_name(), name);
         }
     });
 }

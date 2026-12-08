@@ -53,9 +53,8 @@ async fn update_sets_replaces_and_removes_the_new_fields() {
         let set = invoke(
             source,
             COMMAND_UPDATE,
-            "",
+            &made.record,
             &[
-                ("id", &made.record),
                 ("organization", "One"),
                 ("title", "Boss"),
                 ("address", "Road 1"),
@@ -66,8 +65,8 @@ async fn update_sets_replaces_and_removes_the_new_fields() {
         let again = invoke(
             source,
             COMMAND_UPDATE,
-            "",
-            &[("id", &made.record), ("organization", "Two"), ("title", "")],
+            &made.record,
+            &[("organization", "Two"), ("title", "")],
         )
         .await;
         assert!(!again.failed, "{again:?}");

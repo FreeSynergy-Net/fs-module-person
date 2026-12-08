@@ -4,10 +4,9 @@
 //! a failure of the store as a `Refusal`). Every value is text; an argument that is not named in `catalog/commands.json` or that comes
 //! twice is refused with its reason, before anything is written. The wire name of a command is its capability key. The actor is the
 //! connection (`Context::person()`), never an argument; whether the caller may is asked by `Guarded` (`PersonRules`) before `apply`.
-//! Deviation: none. A profile is never a person: `person.delete` refuses the anchor ("me") with its reason, and `person.update`
-//! without an `id` means the one profile that describes "me" (none or several is told, never guessed). `person.update` and
-//! `person.delete` take the profile as `Invocation.record` or as the argument `id` (as `task.edit` takes the uid); both with
-//! different values is `bad-arguments`. `person.profile.create` is about the set: no record.
+//! Deviation: none. A profile is never a person: `person.delete` refuses the anchor ("me") with its reason. `person.update` and
+//! `person.delete` work on the chosen record only (`Invocation.record`, as `task.edit`): no argument names it and nothing stands in
+//! for a missing one, the call is `bad-arguments`. `person.profile.create` is about the set: no record.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
@@ -19,14 +18,14 @@ use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch};
 use fs_types::BasicValue as _;
 
 use crate::forms::{broken, refuse};
-use crate::mine::{describing_me, mine};
+use crate::mine::describing_me;
 use crate::pages::profile_id;
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
 pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
-/// `person.update`: change the name, e-mail, phone, organization, title or address of a profile (or of "me" without an `id`).
+/// `person.update`: change the name, e-mail, phone, organization, title or address of the chosen profile.
 pub const COMMAND_UPDATE: &str = "person.update";
-/// `person.delete`: delete a profile, never "me".
+/// `person.delete`: delete the chosen profile, never "me".
 pub const COMMAND_DELETE: &str = "person.delete";
 
 /// The arguments `person.profile.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
@@ -40,17 +39,9 @@ pub const CREATE_ARGS: [&str; 7] = [
     "describes",
 ];
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
-pub const UPDATE_ARGS: [&str; 7] = [
-    "id",
-    "name",
-    "email",
-    "phone",
-    "organization",
-    "title",
-    "address",
-];
-/// The arguments `person.delete` takes.
-pub const DELETE_ARGS: [&str; 1] = ["id"];
+pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
+/// The arguments `person.delete` takes: none, the profile is the record.
+pub const DELETE_ARGS: [&str; 0] = [];
 
 /// The only value of `describes` that is taken: the profile then describes the one person of this installation.
 pub const DESCRIBES_ME: &str = "me";
@@ -103,17 +94,13 @@ fn set_level(c: &Invocation) -> Result<(), Refusal> {
     no_expect(c)
 }
 
-/// The profile `update` and `delete` mean: the `record` or the argument `id` (the same profile, urn or bare id); both with different
-/// values, or an unreadable one, is `bad-arguments`; none is `None`.
-fn target(c: &Invocation, got: &mut BTreeMap<String, String>) -> Result<Option<ObjectId>, Refusal> {
+/// The profile `update` and `delete` work on: the record of the context (`Invocation.record`, as `task.edit` takes its card), urn or
+/// bare id. Without one the call is refused: a write never picks its own target, least of all "me".
+fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
     no_expect(c)?;
-    let given = |t: Option<String>| t.filter(|t| !t.is_empty());
-    let record = given(c.record.clone()).map(|t| id_of(&t)).transpose()?;
-    let arg = given(got.remove("id")).map(|t| id_of(&t)).transpose()?;
-    match (record, arg) {
-        (Some(r), Some(a)) if r != a => Err(bad("`record` and `id` name different profiles")),
-        (r, a) => Ok(r.or(a)),
-    }
+    let record = c.record.as_deref().filter(|r| !r.is_empty());
+    let record = record.ok_or_else(|| bad("no record: choose the profile first"))?;
+    profile_id(record).ok_or_else(|| bad("the record is the id of a profile (urn:uuid:...)"))
 }
 
 /// A write needs the store to have its owner: the anchor is born first (`me.create`, or the start of the service).
@@ -149,10 +136,6 @@ fn store_failed(e: &fs_objects::Error) -> Refusal {
 
 fn by_of(cx: &Context) -> By {
     By::new(cx.person().id.canonical(), cx.person().clone())
-}
-
-fn id_of(text: &str) -> Result<ObjectId, Refusal> {
-    profile_id(text).ok_or_else(|| bad("`id` is the id of a profile (urn:uuid:...)"))
 }
 
 fn no_profile(id: ObjectId) -> Refusal {
@@ -220,14 +203,14 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
     Ok(made(&profile, "profile-created"))
 }
 
-/// `person.update`: `id` (none = the profile of "me") and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`; an empty one but `name` removes it.
+/// `person.update`: the chosen record and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`; an empty one but `name` removes it.
 pub(crate) async fn update<R: PersonRepo + ?Sized>(
     repo: &R,
     cx: &Context,
     c: &Invocation,
 ) -> Result<Applied, Refusal> {
     let mut got = text_args(&c.args, &UPDATE_ARGS)?;
-    let target = target(c, &mut got)?;
+    let id = chosen(c)?;
     let patch = ProfilePatch {
         name: got.remove("name"),
         email: got.remove("email"),
@@ -245,10 +228,6 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         return Err(bad("`name` is empty: a profile needs a name"));
     }
     writable(repo)?;
-    let id = match target {
-        Some(id) => id,
-        None => mine(repo).await?,
-    };
     let profile = repo
         .update_profile(&by_of(cx), id, patch)
         .await
@@ -257,14 +236,14 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
     Ok(made(&profile, "profile-updated"))
 }
 
-/// `person.delete`: `id` (required). "Me" is never deleted.
+/// `person.delete`: the chosen record. "Me" is never deleted.
 pub(crate) async fn delete<R: PersonRepo + ?Sized>(
     repo: &R,
     cx: &Context,
     c: &Invocation,
 ) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &DELETE_ARGS)?;
-    let id = target(c, &mut got)?.ok_or_else(|| bad("`id` (or the record) is missing"))?;
+    text_args(&c.args, &DELETE_ARGS)?;
+    let id = chosen(c)?;
     if let Some(me) = repo.me().await.map_err(|e| broken(&e))?
         && me.id == id
     {

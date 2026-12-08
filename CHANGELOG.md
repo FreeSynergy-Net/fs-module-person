@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+SECURITY, breaking: `person.update` without an `id` changed the profile that describes "me" - a call for a chosen person whose id did not arrive overwrote the user's own profile. `person.update` and `person.delete` now work on the chosen record only (`Invocation.record`, as `task.edit`); without one they are refused and nothing is written. The argument `id` is gone (the dialog no longer asks for it), `person.delete` has no `one_of`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: SICHERHEIT, Bruch: `person.update` ohne `id` änderte das Profil, das mich beschreibt - ein Aufruf für eine gewählte Person, dessen Id nicht ankam, überschrieb das eigene Profil. `person.update` und `person.delete` arbeiten jetzt nur am gewählten Eintrag; ohne ihn werden sie abgelehnt und nichts wird geschrieben. Das Argument `id` entfällt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 The feature `client` has the one owner source for other modules (SM-OWNER = MK-4): `installation_owner(running)` and the decorator `Waiting` (with `RetryWindow`, `no_me_message`); copies in other modules go. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Das feature `client` hat die eine Eigentümer-Quelle für andere module (SM-OWNER = MK-4): `installation_owner(running)` und den Decorator `Waiting`; die Kopien in anderen modules entfallen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

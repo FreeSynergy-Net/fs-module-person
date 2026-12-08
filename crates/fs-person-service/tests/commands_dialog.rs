@@ -71,18 +71,15 @@ fn the_parameters_are_exactly_the_arguments_the_service_takes() {
 #[test]
 fn only_what_the_service_does_is_declared() {
     for c in commands() {
-        // no undo (nothing restores a deleted profile) and no alternatives (`person.update` without `id` is the profile of me)
+        // no undo (nothing restores a deleted profile) and no alternatives (the profile of a write is the chosen record)
         assert!(
             c.get("revert").is_none(),
             "{}: a revert the module does not have",
             c["capability"]
         );
-        // the only alternative: `person.delete` takes the profile as `record` or as `id`
-        let want =
-            (c["capability"] == "person.delete").then(|| serde_json::json!([["id", "record"]]));
         assert_eq!(
-            c.get("one_of").cloned(),
-            want,
+            c.get("one_of"),
+            None,
             "{}: a one_of the service does not know",
             c["capability"]
         );
@@ -101,13 +98,10 @@ fn only_what_the_service_does_is_declared() {
         .map(|p| p["path"].as_str().unwrap())
         .collect();
     assert_eq!(required, ["name"]);
-    // delete: `id` is not required alone, it is one of `record` / `id` (`one_of`)
-    assert!(
-        command("person.delete")["params"][0]
-            .get("required")
-            .is_none()
-    );
-    // update: nothing is required (no id = the profile of me; the field check is the service's)
+    // update and delete: no parameter names the profile (the chosen record does); update's field check is the service's
+    for key in ["person.update", "person.delete"] {
+        assert!(!names(&command(key)).iter().any(|n| n == "id"), "{key}");
+    }
     assert!(
         command("person.update")["params"]
             .as_array()
@@ -166,7 +160,7 @@ fn a_group_is_one_run_of_the_order() {
 }
 
 /// On what a command works, as the service treats it: `me.create` and `person.profile.create` are about the set, `person.update`
-/// and `person.delete` about one profile (`core.rs`: a record, or `id`, or me).
+/// and `person.delete` about one profile (`commands.rs`: the chosen record, nothing else).
 fn kind_of(key: &str) -> CommandKind {
     if key.ends_with(".create") {
         CommandKind::Set
@@ -222,8 +216,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         }
     }
     let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
-    assert_eq!(delete.one_of, [["id", "record"]]);
-    assert!(delete.params.iter().all(|p| !p.required));
+    assert!(delete.params.is_empty());
     let create = read
         .iter()
         .find(|c| c.key == "person.profile.create")
@@ -235,11 +228,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         .map(|p| p.name.as_str())
         .collect();
     assert_eq!(required, ["name"]);
-    assert!(
-        read.iter()
-            .filter(|c| c.key != "person.delete")
-            .all(|c| c.one_of.is_empty())
-    );
+    assert!(read.iter().all(|c| c.one_of.is_empty()));
 }
 
 /// The text of a word id in a `.mf2` file.

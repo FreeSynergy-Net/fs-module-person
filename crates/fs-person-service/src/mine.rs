@@ -1,4 +1,5 @@
-//! Which profiles describe "me": the lookup behind `person.update` without an `id` and behind the check of `person.profile.create`.
+//! Which profiles describe "me": the lookup behind the check of `person.profile.create` (never a second profile of "me"). No write
+//! picks its target with it.
 //!
 //! Pattern: Query (one read over the port [`PersonRepo`], no state). Deviation: none.
 
@@ -8,7 +9,7 @@ use fs_interfaces::module::Refusal;
 use fs_objects::ObjectId;
 use fs_person::PersonRepo;
 
-use crate::forms::{PAGE_MAX, broken, refuse};
+use crate::forms::{PAGE_MAX, broken};
 
 /// The ids of all profiles that describe "me" (empty when "me" does not exist yet).
 pub(crate) async fn describing_me<R: PersonRepo + ?Sized>(
@@ -37,24 +38,4 @@ pub(crate) async fn describing_me<R: PersonRepo + ?Sized>(
         from += n;
     }
     Ok(found)
-}
-
-/// The one profile that describes "me": none or several is refused, the caller names the `id`.
-pub(crate) async fn mine<R: PersonRepo + ?Sized>(repo: &R) -> Result<ObjectId, Refusal> {
-    if repo.me().await.map_err(|e| broken(&e))?.is_none() {
-        return Err(refuse("unknown-record", 404, "\"me\" is not created yet"));
-    }
-    match describing_me(repo).await?.as_slice() {
-        [one] => Ok(*one),
-        [] => Err(refuse(
-            "unknown-record",
-            404,
-            "no profile describes \"me\" yet: create one with describes=me",
-        )),
-        _ => Err(refuse(
-            "conflict",
-            409,
-            "several profiles describe \"me\": name the `id`",
-        )),
-    }
 }

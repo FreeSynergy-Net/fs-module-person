@@ -97,8 +97,8 @@
       "capability": "person.update",
       "help": {
         "text": {
-          "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Ohne id ist das Profil gemeint, das mich beschreibt (keines oder mehrere wird abgelehnt). Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar.",
-          "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. Without id the profile that describes me is meant (none or several is refused). At least one field is needed, so send only the fields that changed. The sample data is read only."
+          "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar.",
+          "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. At least one field is needed, so send only the fields that changed. The sample data is read only."
         },
         "topic": "person-update"
       },
@@ -106,17 +106,10 @@
       "object": "Profile",
       "params": [
         {
-          "hint": "person.hint.id",
-          "label": "person.uid",
-          "order": 1,
-          "path": "id",
-          "type": "text"
-        },
-        {
           "group": "person.group.contact",
           "hint": "person.hint.update-name",
           "label": "person.name",
-          "order": 2,
+          "order": 1,
           "path": "name",
           "type": "text"
         },
@@ -124,7 +117,7 @@
           "group": "person.group.contact",
           "hint": "person.hint.update-email",
           "label": "person.param.email",
-          "order": 3,
+          "order": 2,
           "path": "email",
           "type": "text"
         },
@@ -132,7 +125,7 @@
           "group": "person.group.contact",
           "hint": "person.hint.update-phone",
           "label": "person.param.phone",
-          "order": 4,
+          "order": 3,
           "path": "phone",
           "type": "text"
         },
@@ -140,7 +133,7 @@
           "group": "person.group.work",
           "hint": "person.hint.update-organization",
           "label": "person.param.organization",
-          "order": 5,
+          "order": 4,
           "path": "organization",
           "type": "text"
         },
@@ -148,7 +141,7 @@
           "group": "person.group.work",
           "hint": "person.hint.update-title",
           "label": "person.param.title",
-          "order": 6,
+          "order": 5,
           "path": "title",
           "type": "text"
         },
@@ -156,7 +149,7 @@
           "group": "person.group.address",
           "hint": "person.hint.update-address",
           "label": "person.param.address",
-          "order": 7,
+          "order": 6,
           "path": "address",
           "type": "text"
         }
@@ -169,29 +162,15 @@
       "capability": "person.delete",
       "help": {
         "text": {
-          "de": "Loescht ein Profil anhand seiner Id. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar.",
-          "en": "Delete a profile by its id. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only."
+          "de": "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar.",
+          "en": "Delete the chosen profile; without a chosen record the call is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only."
         },
         "topic": "person-delete"
       },
       "human_only": true,
       "label": "person.cmd.delete",
       "object": "Profile",
-      "one_of": [
-        [
-          "id",
-          "record"
-        ]
-      ],
-      "params": [
-        {
-          "hint": "person.hint.delete-id",
-          "label": "person.uid",
-          "order": 1,
-          "path": "id",
-          "type": "text"
-        }
-      ],
+      "params": [],
       "question": "person.ask.delete"
     }
   ],
