@@ -11,7 +11,7 @@
     <value key="fs:provides">person@0.0.5</value>
   </custom>
   <releases>
-    <release version="0.5.0"/>
+    <release version="0.6.0"/>
     <release version="0.4.0"/>
     <release version="0.0.3"/>
     <release version="0.0.2"/>

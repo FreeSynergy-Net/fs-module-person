@@ -24,7 +24,7 @@ maker = []
 client = ["dep:uuid", "dep:fs-trusted-path"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.5.0", registry = "freesynergy" }
+fs-person = { path = "../fs-person", version = "0.6.0", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
 fs-rpc = { version = "0.6.1", registry = "freesynergy" }
 # The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
