@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::object::Keyed;
+use fs_objects::Store as _;
 use fs_person::{MeRepo, SampleRepo, sample_anchor};
 use fs_person_service::{PROVIDER, PersonMaker, build_over};
 use fs_rpc::{AllBots, Made, Maker, OsUserIsPerson, Start};
@@ -68,7 +69,8 @@ async fn no_data_folder_no_module() {
     }
 }
 
-/// With `AllBots` (the closed default of a composition) the door refuses a read: nobody became a person by being in-process.
+/// With `AllBots` (the closed default of a composition) nothing is born and no "me" is told, and the door refuses a read. A
+/// stored anchor is still told.
 #[tokio::test(flavor = "current_thread")]
 async fn a_root_without_a_person_source_gets_bots_only() {
     let dir = dir();
@@ -79,7 +81,11 @@ async fn a_root_without_a_person_source_gets_bots_only() {
             ));
             let start = Start::new("unused", AllBots);
             let service = build_over(repo.clone(), &start).await.unwrap();
-            assert!(repo.me().await.unwrap().is_some());
+            assert_eq!(service.me(), None);
+            assert!(repo.me().await.unwrap().is_none(), "no birth");
+            let stored = common::seeded().await;
+            let told = build_over(stored, &start).await.unwrap().me();
+            assert_eq!(told, Some(sample_anchor().person_ref()));
             let (socket, _stop) = common::serve_service(dir.path(), service).await;
             let connection = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
@@ -87,6 +93,38 @@ async fn a_root_without_a_person_source_gets_bots_only() {
             common::refused_at_the_door(common::page(&connection.client, "me").await);
         })
         .await;
+}
+
+/// A birth that fails (the store already has an owner that is no person) makes no module, so no "me" is told.
+#[tokio::test(flavor = "current_thread")]
+async fn a_failed_birth_makes_no_module() {
+    let store = fs_objects::TursoStore::open_in_memory().await.unwrap();
+    let other = fs_person::Anchor::new();
+    let mut note = other.to_object();
+    note.envelope.object_type = "Note".into();
+    let by = fs_objects::By::new(other.urn(), other.person_ref());
+    store.birth(&by, note).await.unwrap();
+    let repo = Arc::new(fs_person::PersonStore(store));
+    assert!(repo.me().await.unwrap().is_none());
+    let built = build_over(repo, &Start::new("unused", OsUserIsPerson)).await;
+    let error = built.err().expect("no module without its birth");
+    assert!(error.to_string().contains("already owned"), "{error}");
+}
+
+/// The data folder is checked, not only made: behind a symbolic link there is no module and nothing is written.
+#[tokio::test(flavor = "current_thread")]
+async fn a_linked_data_folder_makes_no_module() {
+    let dir = dir();
+    let (real, link) = (dir.path().join("real"), dir.path().join("link"));
+    std::fs::create_dir(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let made = PersonMaker.make(Start::new(&link, OsUserIsPerson)).await;
+            assert!(made.is_err());
+        })
+        .await;
+    assert_eq!(std::fs::read_dir(&real).unwrap().count(), 0);
 }
 
 /// The sample data and a service put together by hand tell no composition root a "me".
