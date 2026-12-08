@@ -18,15 +18,15 @@ serde_json = "1"
 tokio = { version = "1", features = ["rt"] }
 capnp = "0.27"
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
 # The one JSContact card (RFC 9553) of FreeSynergy: typed model, no store, no clock (own `Error`, uid and time as parameters).
 fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
-fs-person-directory = { version = "0.5", registry = "freesynergy" }
+fs-person-directory = { version = "0.6.0", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-interfaces = { version = "0.5", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
