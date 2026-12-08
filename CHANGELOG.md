@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+The feature `client` has the one owner source for other modules (SM-OWNER = MK-4): `installation_owner(running)` and the decorator `Waiting` (with `RetryWindow`, `no_me_message`); copies in other modules go. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Das feature `client` hat die eine Eigentümer-Quelle für andere module (SM-OWNER = MK-4): `installation_owner(running)` und den Decorator `Waiting`; die Kopien in anderen modules entfallen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 SECURITY (P-1, linked neighbour): the module built over its store now proves to a neighbour module that the owner may see a person record (kind `Person`, read door of `single-record@1.2.0`), and `PersonMaker`'s module is redeemable: a linked neighbour that needs `person` gets a redeem-only link. A bot, a run, an unknown id and the sample data are proven to nobody. Limit: the record form holds profiles, so the anchor of "me" itself cannot be proven, and a card of the kind group, org, location or device is proven like any other profile. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: SICHERHEIT (P-1): Das module beweist jetzt einem Nachbar-module, dass die Eigentümerin einen Personen-Eintrag sehen darf; ein eingebundener Nachbar bekommt einen Link, der nur einlösen kann. Bots, Läufe, unbekannte Ids und Beispieldaten bekommen keinen Beweis. Grenze: Der Anker von „me“ selbst kann so nicht bewiesen werden, und Karten der Art group, org, location oder device werden wie jedes Profil bewiesen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

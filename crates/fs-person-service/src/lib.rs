@@ -41,7 +41,10 @@ mod service;
 
 pub use build::{build, build_over};
 #[cfg(feature = "client")]
-pub use client::{PersonServiceOwner, me_ids, service_program};
+pub use client::{
+    InstalledOwner, PersonServiceOwner, RetryWindow, Waiting, installation_owner, me_ids,
+    no_me_message, service_program,
+};
 pub use commands::{
     COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME,
     UPDATE_ARGS,
