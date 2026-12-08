@@ -5,7 +5,8 @@
 //! as handler objects (`handler.rs`), the forms as form objects (`pages.rs`); `apply` is written once in `Handled`, the order
 //! declared -> check -> stamp -> change once in `Guarded`. Adapter: the port [`PersonRepo`] (the anchor and the profiles) as the
 //! records of `catalog/forms.json` (`pages.rs`, `rows.rs`). Deviation: nothing can be taken back (the one birth is not, and no change of
-//! a profile command is logged for it): `command_of` names nothing, so the door answers `unknown-change`; `changes` is empty, no feed.
+//! a profile command is logged for it): `command_of` names nothing, so the door answers `unknown-change`; `changes` is empty. The
+//! feed tells every written object (`feed.rs`), so a host that shows a name hears that it changed.
 //! Rights are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `pages::refused`; the actor is the
 //! connection, never an argument.
 
@@ -15,16 +16,18 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration, FeedBreak,
     ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
 use fs_interfaces::object::Handlers;
+use fs_kernel_service_kit::feed::Feeds;
 use fs_module::{CommandKind, declaration, read_commands};
 use fs_person::PersonRepo;
 use fs_rpc::Underway;
 use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
+use crate::feed::Written;
 use crate::forms::{LEVEL, PROVIDER, refuse};
 use crate::handler::{Unit, handlers};
 use crate::owner::Owner;
@@ -40,6 +43,7 @@ pub struct PersonCore<R> {
     commands: Handlers<Unit<R>>,
     forms: ServedForms<R>,
     underway: Underway,
+    feeds: Feeds,
 }
 
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
@@ -69,6 +73,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             commands: handlers(),
             forms: served_forms(),
             underway: Underway::new(),
+            feeds: Feeds::default(),
         }
     }
 
@@ -141,8 +146,15 @@ impl<R: PersonRepo + 'static> ModuleRead for PersonCore<R> {
         Ok(ChangePage::default())
     }
 
-    fn feed(&self, _sink: ChangeFeed) {
-        // No change feed: the one birth is told by the answer of `me.create`.
+    fn feed(&self, sink: ChangeFeed) {
+        if let Some(written) = self.repo.written() {
+            self.feeds
+                .follow(Ok::<_, std::convert::Infallible>(written), Written, sink);
+        }
+    }
+
+    fn on_feed_break(&self, sink: FeedBreak) {
+        self.feeds.on_break(sink);
     }
 }
 
@@ -171,7 +183,7 @@ impl<R: PersonRepo + 'static> Parts for PersonCore<R> {
         ))
     }
 
-    /// No change of this module is recorded with its command (`changes` is empty), so there is nothing to name: `None` for
+    /// No change of this module is listed with its command (`changes` is empty), so there is nothing to name: `None` for
     /// every text and every sender, which also tells nobody whether a record exists.
     async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
         Ok(None)

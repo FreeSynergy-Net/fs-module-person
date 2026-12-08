@@ -34,7 +34,7 @@ fn the_file_is_what_the_code_writes() {
 #[test]
 fn it_reads_back_to_the_description_of_the_module() {
     let registry = read_type_catalog(&std::fs::read(file()).unwrap()).unwrap();
-    assert_eq!(registry.len(), 1);
+    assert_eq!(registry.len(), 2, "the profile and the person");
     let read = registry.get(PROFILE).expect("the profile type");
     let described = ProfileType::describe();
     assert_eq!(read.name, described.name);

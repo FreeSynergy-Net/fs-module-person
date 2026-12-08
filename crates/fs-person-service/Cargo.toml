@@ -31,6 +31,8 @@ fs-rpc = { version = "0.6.0", registry = "freesynergy" }
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", optional = true }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
+# The change feed every module service shares.
+fs-kernel-service-kit = { version = "0.6.0", registry = "freesynergy" }
 
 capnp = "0.27"
 capnp-rpc = "0.27"

@@ -30,4 +30,8 @@ profile_ports!(PersonStore);
 /// A store holds cards, not accounts: it has no answer, so nothing is marked (the actor kind of an account is not built yet).
 impl<S: Store> AccountFacts for PersonStore<S> {}
 
-impl<S: Store> PersonRepo for PersonStore<S> {}
+impl<S: Store> PersonRepo for PersonStore<S> {
+    fn written(&self) -> Option<tokio::sync::broadcast::Receiver<fs_objects::Activity>> {
+        Some(self.0.subscribe())
+    }
+}

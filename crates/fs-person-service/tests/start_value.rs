@@ -33,7 +33,7 @@ fn stranger() -> PersonRef {
 }
 
 /// The maker tells the stored "me": born at the first make, the same at the second, whatever owner the root put in.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn the_maker_tells_the_person_of_its_own_store() {
     let dir = dir();
     let data = dir.path().join("person");
@@ -58,7 +58,7 @@ async fn the_maker_tells_the_person_of_its_own_store() {
 }
 
 /// A data folder that cannot be made (a file is in the way) makes no module, so there is no "me" to hand out.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn no_data_folder_no_module() {
     let dir = dir();
     let file = dir.path().join("file");
@@ -71,7 +71,7 @@ async fn no_data_folder_no_module() {
 
 /// With `AllBots` (the closed default of a composition) nothing is born and no "me" is told, and the door refuses a read. A
 /// stored anchor is still told.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_root_without_a_person_source_gets_bots_only() {
     let dir = dir();
     LocalSet::new()
@@ -96,7 +96,7 @@ async fn a_root_without_a_person_source_gets_bots_only() {
 }
 
 /// A birth that fails (the store already has an owner that is no person) makes no module, so no "me" is told.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_failed_birth_makes_no_module() {
     let store = fs_objects::TursoStore::open_in_memory().await.unwrap();
     let other = fs_person::Anchor::new();
@@ -112,7 +112,7 @@ async fn a_failed_birth_makes_no_module() {
 }
 
 /// The data folder is checked, not only made: behind a symbolic link there is no module and nothing is written.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_linked_data_folder_makes_no_module() {
     let dir = dir();
     let (real, link) = (dir.path().join("real"), dir.path().join("link"));
@@ -128,7 +128,7 @@ async fn a_linked_data_folder_makes_no_module() {
 }
 
 /// The sample data and a service put together by hand tell no composition root a "me".
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn sample_data_and_an_unbuilt_service_tell_no_me() {
     let start = common::started("unused");
     let sample = build_over(Arc::new(SampleRepo::new()), &start)

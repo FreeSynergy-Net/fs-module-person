@@ -85,6 +85,8 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
+            // a read word is answered by the door, never by a handler
+            .filter(|c| c.get("reads").is_none())
             .map(|c| c["capability"].as_str().unwrap())
             .collect();
         let commands = handlers::<PersonStore<TursoStore>>();

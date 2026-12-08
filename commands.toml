@@ -151,3 +151,25 @@ question = "person.ask.delete"
 help = { topic = "person-delete", text = { en = "Delete the chosen profile; without a chosen record the call is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", de = "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
 params = []
 
+
+# The read of a person by id; the door answers it, no handler of the module (function set `records.read`).
+[[commands]]
+capability = "me.get"
+object = "Person"
+activity = "View"
+reads = "get"
+access = "read"
+label = "person.cmd.me-get"
+help = { topic = "person-me-get", text = { en = "Read a person by id: its name is the name of the profile that describes it. A person without such a profile has no name. The door of the module answers it, with the same rights as the record.", de = "Liest eine Person nach Id: ihr Name ist der Name des Profils, das sie beschreibt. Eine Person ohne ein solches Profil hat keinen Namen. Die Tür des Moduls beantwortet es, mit denselben Rechten wie den Eintrag." } }
+params = []
+
+# A reference with the target `Person` is shown by the field `name` of this kind's records (RN-6).
+[[kinds]]
+kind = "me"
+object = "Person"
+names = "name"
+sets = [{ set = "records.read", version = 1 }]
+absent = [
+    { function = "list", reason = "person.absent.list" },
+    { function = "search", reason = "person.absent.search" },
+]

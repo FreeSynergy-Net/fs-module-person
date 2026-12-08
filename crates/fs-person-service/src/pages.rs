@@ -11,11 +11,11 @@
 
 use fs_interfaces::forms::{MARK_CHANNEL, parse_key};
 use fs_interfaces::module::{
-    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules,
+    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules, Value,
 };
 use fs_interfaces::object::{Keyed, Registry, Reply};
 use fs_objects::ObjectId;
-use fs_person::{Anchor, PersonRepo, Profile, list_page, list_total};
+use fs_person::{Anchor, NAME, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
@@ -240,7 +240,12 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
     // The anchor is a person too: the read door of kind `Person` covers its id. Only a STORED anchor, and nothing to run.
     if let Some(anchor) = me.as_ref().filter(|a| a.id == id) {
         let mut page = Page::default();
-        page.records = vec![me_record(anchor)];
+        // the name is a field of the record: whoever may not read the record gets neither (asked above, `PersonCore::page`)
+        let mut record = me_record(anchor);
+        if let Some(name) = anchor.name(repo).await.map_err(|e| broken(&e))? {
+            record.values.push(Value::new(NAME, &name));
+        }
+        page.records = vec![record];
         page.total = Some(1);
         return Ok(page);
     }

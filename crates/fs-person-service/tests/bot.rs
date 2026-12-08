@@ -48,7 +48,10 @@ async fn a_bot_sees_nothing_not_even_with_lax_rules() {
                 let c = fs_rpc::connect::<form_source::Client>(&socket)
                     .await
                     .unwrap();
+                // the record of the person carries its name (RN-6): refused like every record
+                let anchor = fs_person::sample_anchor().urn();
                 for (form, scope) in [
+                    (FORM_RECORD, anchor.as_str()),
                     (FORM_ROWS, "all"),
                     (FORM_TILES, "all"),
                     (FORM_RECORD, FIRST),

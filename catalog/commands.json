@@ -172,12 +172,51 @@
       "object": "Profile",
       "params": [],
       "question": "person.ask.delete"
+    },
+    {
+      "access": "read",
+      "activity": "View",
+      "capability": "me.get",
+      "help": {
+        "text": {
+          "de": "Liest eine Person nach Id: ihr Name ist der Name des Profils, das sie beschreibt. Eine Person ohne ein solches Profil hat keinen Namen. Die Tür des Moduls beantwortet es, mit denselben Rechten wie den Eintrag.",
+          "en": "Read a person by id: its name is the name of the profile that describes it. A person without such a profile has no name. The door of the module answers it, with the same rights as the record."
+        },
+        "topic": "person-me-get"
+      },
+      "label": "person.cmd.me-get",
+      "object": "Person",
+      "params": [],
+      "reads": "get"
     }
   ],
   "contract": "person",
   "contract_version": "0.0.4",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "kinds": [
+    {
+      "absent": [
+        {
+          "function": "list",
+          "reason": "person.absent.list"
+        },
+        {
+          "function": "search",
+          "reason": "person.absent.search"
+        }
+      ],
+      "kind": "me",
+      "names": "name",
+      "object": "Person",
+      "sets": [
+        {
+          "set": "records.read",
+          "version": 1
+        }
+      ]
+    }
+  ],
   "module": "person",
   "scope": "own-contract",
   "version": "0.5.0"

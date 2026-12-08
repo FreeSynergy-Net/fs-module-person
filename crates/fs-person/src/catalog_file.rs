@@ -10,21 +10,24 @@ use capnp::serialize;
 use fs_types::TypeRegistry;
 use fs_types::types_capnp::type_catalog::describe_results;
 
-use crate::ProfileType;
+use crate::{PersonType, ProfileType};
 
 /// The most words a catalog file may traverse when it is read (a file of the module is small; this bounds a damaged one).
 const TRAVERSAL_LIMIT_WORDS: usize = 1 << 20;
 
-/// The catalog this module describes: the profile type.
+/// The catalog this module describes: the profile type and the person type.
 ///
 /// # Panics
-/// Never in practice: the one description of the module validates (a test holds it).
+/// Never in practice: the descriptions of the module validate (a test holds it).
 #[must_use]
 pub fn type_registry() -> TypeRegistry {
     let mut registry = TypeRegistry::new();
     registry
         .register::<ProfileType>()
         .expect("the description of the profile validates");
+    registry
+        .register::<PersonType>()
+        .expect("the description of the person validates");
     registry
 }
 

@@ -69,21 +69,21 @@ fn the_service_binary_births_me_on_an_empty_folder() {
 }
 
 /// The user's own caller under "the OS user is the person": born.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn the_own_user_gets_me() {
     let own = Caller::new(fs_rpc::own_user_id().unwrap(), None);
     assert!(born_by(Start::new("unused", OsUserIsPerson).with_self_caller(own)).await);
 }
 
 /// A root that hands in no caller gets no birth, even where the actor source calls everybody a person.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn no_self_caller_no_me() {
     assert!(!born_by(Start::new("unused", FixedActor(Actor::Person))).await);
     assert!(!born_by(Start::new("unused", OsUserIsPerson)).await);
 }
 
 /// A caller that is not the user of this process is no person: nothing is born.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_stranger_caller_gets_no_me() {
     let own = fs_rpc::own_user_id().unwrap();
     for id in [format!("{own}1"), "fs-person-service".to_owned()] {

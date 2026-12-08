@@ -55,7 +55,7 @@ impl RightsRules for DenyAll {
 }
 
 /// An empty folder: the start makes "me", with exactly one write.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn an_empty_folder_gets_its_anchor_at_start() {
     let repo = memory().await;
     assert!(repo.me().await.unwrap().is_none());
@@ -66,7 +66,7 @@ async fn an_empty_folder_gets_its_anchor_at_start() {
 }
 
 /// The second start (same folder, new process in effect): the same person, no second write.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn the_second_start_finds_the_same_person_and_writes_nothing() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let file = dir.path().join("objects.db");
@@ -83,7 +83,7 @@ async fn the_second_start_finds_the_same_person_and_writes_nothing() {
 }
 
 /// A folder that has "me": the start changes nothing, and `ensure_me` says `me-exists`.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn an_existing_anchor_is_left_alone() {
     let repo = memory().await;
     let born = repo.create_me().await.unwrap();
@@ -102,7 +102,7 @@ async fn an_existing_anchor_is_left_alone() {
 }
 
 /// `me.create` stays and says `me-exists` after the autostart (over a real socket).
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn me_create_after_the_start_is_me_exists() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
@@ -123,7 +123,7 @@ async fn me_create_after_the_start_is_me_exists() {
 }
 
 /// Counter-proof 1: the birth asks the rules; where they refuse, nothing is written (no way round the rights).
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_refusing_rule_stops_the_birth() {
     let repo = memory().await;
     let owner = Owner::read(&*repo).await.unwrap();
@@ -141,7 +141,7 @@ async fn a_refusing_rule_stops_the_birth() {
 }
 
 /// The birth carries the actor it is given to the rules: the rules of the module refuse the service as a bot.
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn the_birth_as_a_bot_is_refused() {
     let repo = memory().await;
     let owner = Owner::read(&*repo).await.unwrap();
@@ -156,7 +156,7 @@ async fn the_birth_as_a_bot_is_refused() {
 
 /// Counter-proof 2: after the autostart a stranger (a bot) is still refused `me.create`; the anchor stays as it was. The lock
 /// that refuses here is the first one, the door of fs-rpc (a bot without a run).
-#[tokio::test(flavor = "current_thread")]
+#[tokio::test(flavor = "local")]
 async fn a_stranger_stays_refused_after_the_start() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()

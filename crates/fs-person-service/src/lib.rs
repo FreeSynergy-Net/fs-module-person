@@ -23,6 +23,7 @@ mod build;
 mod client;
 mod commands;
 mod core;
+mod feed;
 mod forms;
 mod handler;
 #[cfg(feature = "maker")]

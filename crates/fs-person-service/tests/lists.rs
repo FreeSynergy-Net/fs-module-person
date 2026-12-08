@@ -261,6 +261,8 @@ async fn no_second_person_next_to_the_anchor() {
         assert_eq!(own.rows[0].0, anchor);
         assert_eq!(field(&own.rows[0], "type"), "Person");
         assert_eq!(all(&own.rows[0], "label"), [] as [&str; 0]);
+        // its name is the one of a profile that describes it (RN-6); a bot sees no record and so no name (below, bot.rs)
+        assert_eq!(all(&own.rows[0], "name"), ["Amara Z."]);
         assert!(own.may.is_empty() && own.rows[0].1.is_empty());
         // two profiles describe the anchor and are two rows with the same state, not two people
         let mine = list

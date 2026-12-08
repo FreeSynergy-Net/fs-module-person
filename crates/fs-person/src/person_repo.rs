@@ -3,6 +3,9 @@
 //! Pattern: Repository – the service sees only this port (`MeRepo` + `ProfileRepo` + `ProfileWrite` + `AccountFacts`); a real store (`PersonStore`) or the sample
 //! data (`SampleRepo`) stands behind it.
 
+use fs_objects::Activity;
+use tokio::sync::broadcast::Receiver;
+
 use crate::{AccountFacts, MeRepo, ProfileRepo, ProfileWrite};
 
 /// Pattern: Repository – both ports of the module on one object, so the service holds ONE repository (an fs-objects store cannot
@@ -11,5 +14,10 @@ pub trait PersonRepo: MeRepo + ProfileRepo + ProfileWrite + AccountFacts {
     /// Whether the records are sample data and not a real person's (the service then says so in `hello`, ADR `ProviderKind`).
     fn is_sample(&self) -> bool {
         false
+    }
+
+    /// Pattern: Observer – every change written from now on; `None` = nothing is ever written here (the sample data).
+    fn written(&self) -> Option<Receiver<Activity>> {
+        None
     }
 }
