@@ -46,12 +46,12 @@ person.describes = Describes
 
 # Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
 person.cmd.me-create = Create me
-person.cmd.me-get = Read person
+person.cmd.people-get = Read person
+person.cmd.people-list = List people
+person.cmd.people-search = Search people
 person.cmd.profile-create = New contact
 person.cmd.update = Edit contact
 person.cmd.delete = Delete contact
-person.absent.list = There is one person here, yourself
-person.absent.search = Searching persons is not built yet
 person.group.contact = Contact
 person.group.work = Work
 person.group.address = Address

@@ -33,12 +33,18 @@ mod mine;
 mod names;
 mod owner;
 mod pages;
+mod people;
+#[cfg(test)]
+mod people_search_tests;
 mod profile_handlers;
 #[cfg(all(test, feature = "maker"))]
 mod proofs_tests;
 mod rows;
 mod rules;
+mod search;
 mod service;
+mod unmarked;
+mod viewer;
 
 pub use build::{build, build_over};
 #[cfg(feature = "client")]
@@ -52,8 +58,8 @@ pub use commands::{
 };
 pub use core::PersonCore;
 pub use forms::{
-    COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL, PAGE_MAX, PROVIDER,
-    SCOPE_ALL,
+    COMMAND_CREATE, FORM_ME, FORM_PEOPLE, FORM_PERSON, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL,
+    PAGE_MAX, PROVIDER, SCOPE_ALL,
 };
 pub use handler::Unit;
 #[cfg(feature = "maker")]

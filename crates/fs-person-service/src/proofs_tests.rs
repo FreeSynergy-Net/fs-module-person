@@ -10,17 +10,22 @@ use std::sync::Arc;
 use fs_interfaces::module::{Actor, PageQuery, Refusal};
 use fs_interfaces::object::{Dispatch, Link, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
-use fs_person::{NewProfile, PersonRepo, PersonStore, ProfileWrite, SampleRepo, sample_profiles};
+use fs_person::{
+    NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,
+    sample_profiles,
+};
 use fs_rpc::handled::Handled;
 use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
 use fs_types::PersonRef;
 use tokio::task::LocalSet;
 
-use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
+use crate::{FORM_PERSON, PersonCore, PersonService, build_over};
 
 mod anchor;
 
 const NEIGHBOUR: &str = "group";
+/// The account the card of Ben describes: the id of the person.
+const BEN: &str = "urn:uuid:01900000-0000-7000-8000-0000000000bb";
 
 type Asker<R> = Linked<Handled<PersonCore<R>>>;
 
@@ -34,7 +39,7 @@ fn started() -> Start {
 
 type Stored = Arc<PersonStore<TursoStore>>;
 
-/// A built module with one written-down contact; the contact's record id and the owner.
+/// A built module with one other person (a card that describes an account); that person's id and the owner.
 async fn built() -> (PersonService<PersonStore<TursoStore>>, String, PersonRef) {
     let (service, ben, owner, _) = built_with_store().await;
     (service, ben, owner)
@@ -51,8 +56,10 @@ async fn built_with_store() -> (
     let service = build_over(repo.clone(), &started()).await.unwrap();
     let owner = service.me().expect("born");
     let by = By::new(owner_urn(&owner), owner.clone());
-    let ben = repo.create_profile(&by, NewProfile::named("Ben")).await;
-    let ben = format!("urn:uuid:{}", ben.unwrap().id);
+    let mut card = NewProfile::named("Ben");
+    card.describes = Some(BEN.to_owned());
+    repo.create_profile(&by, card).await.unwrap();
+    let ben = BEN.to_owned();
     (service, ben, owner, repo)
 }
 
@@ -139,13 +146,20 @@ async fn a_proof_is_good_for_nobody_else() {
 async fn only_a_record_the_door_shows_is_proven() {
     LocalSet::new()
         .run_until(async {
-            let (service, ben, owner) = built().await;
+            let (service, ben, owner, repo) = built_with_store().await;
             let unknown = "urn:uuid:01900000-0000-7000-8000-000000000001";
             let bare = ben.trim_start_matches("urn:uuid:");
             let over = asker(&service);
             let urn = owner_urn(&owner);
             let bare_anchor = urn.trim_start_matches("urn:uuid:");
-            for record in [unknown, bare, "all", bare_anchor] {
+            // a profile is never a person: neither the card of Ben nor a written-down contact is proven
+            let card = repo.page(0, 10).await.unwrap()[0].id;
+            let card = format!("urn:uuid:{card}");
+            let by = By::new(urn.clone(), owner.clone());
+            let contact = repo.create_profile(&by, NewProfile::named("Cleo")).await;
+            let contact = format!("urn:uuid:{}", contact.unwrap().id);
+            let mail = "mailto:ben@example.org";
+            for record in [unknown, bare, "all", bare_anchor, &card, &contact, mail] {
                 refused(prove(&over, "Person", record).await, "not-shown", 403);
             }
             refused(prove(&over, "Profile", &ben).await, "unsupported", 501);
@@ -174,7 +188,7 @@ async fn the_link_of_a_neighbour_only_redeems() {
             let (service, ben, _) = built().await;
             let link = redeemer(&service, NEIGHBOUR);
             let mut query = PageQuery::default();
-            FORM_RECORD.clone_into(&mut query.form);
+            FORM_PERSON.clone_into(&mut query.form);
             query.scope = ben;
             refused(link.page("Person", query).await, "forbidden", 403);
         })

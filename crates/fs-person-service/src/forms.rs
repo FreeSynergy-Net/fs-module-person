@@ -11,7 +11,7 @@ use fs_interfaces::module::{Refusal, Value};
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
 /// The kind of record this module proves to a neighbour that an asker may see ([`PersonService`](crate::PersonService)); its
-/// record form is [`FORM_RECORD`].
+/// record form is [`FORM_PERSON`].
 pub(crate) const KIND_PERSON: &str = "Person";
 /// The level of `FormSource` this module says: 1 = page and invoke (the wrapper answers the levels above; nothing here is logged
 /// for taking back, so `command_of` names nothing and `changes` is empty).
@@ -25,6 +25,11 @@ pub const FORM_RECORD: &str = "single-record@1.3.0";
 /// The same profiles as tiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`. The records are those of `rows`; the
 /// catalog maps the preferred value of four columns as facts (`nicknames` is not mapped, so the host never sees it here).
 pub const FORM_TILES: &str = "tiles@1.1.0";
+/// The persons (type `Person`, scope `all`), the list of the kind `people`. `FormSource.page` names no type, so the persons have form
+/// keys of their own that never hold a profile; `catalog/forms.json` declares it as `1.0.0`.
+pub const FORM_PEOPLE: &str = "tiles@1.0.0";
+/// One person (type `Person`, scope = the account id): the record of the kind `people`; `catalog/forms.json` declares it as `1.1.0`.
+pub const FORM_PERSON: &str = "single-record@1.1.0";
 /// The scope of the list: every profile that is a person.
 pub const SCOPE_ALL: &str = "all";
 /// The one command, the capability key of `catalog/commands.json`.

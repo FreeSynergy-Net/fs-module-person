@@ -16,10 +16,10 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration, FeedBreak,
-    ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    FeedBreak, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
-use fs_interfaces::object::Handlers;
+use fs_interfaces::object::{ConditionMaker, Handlers, Registry};
 use fs_kernel_service_kit::feed::Feeds;
 use fs_module::{CommandKind, declaration, read_commands};
 use fs_person::PersonRepo;
@@ -28,11 +28,13 @@ use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
 use crate::feed::Written;
-use crate::forms::{LEVEL, PROVIDER, refuse};
+use crate::forms::{FORM_PEOPLE, LEVEL, PROVIDER, refuse};
 use crate::handler::{Unit, handlers};
 use crate::owner::Owner;
-use crate::pages::{ServedForms, refused, served, served_forms};
+use crate::pages::{ServedForms, refused, same_form, served, served_forms};
 use crate::rules::PersonRules;
+use crate::search::name_search;
+use crate::viewer::Viewer;
 
 /// The person module over one repository of the anchor and the profiles.
 pub struct PersonCore<R> {
@@ -44,6 +46,7 @@ pub struct PersonCore<R> {
     forms: ServedForms<R>,
     underway: Underway,
     feeds: Feeds,
+    search: Registry<dyn ConditionMaker>,
 }
 
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
@@ -74,6 +77,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             forms: served_forms(),
             underway: Underway::new(),
             feeds: Feeds::default(),
+            search: name_search(),
         }
     }
 
@@ -126,12 +130,17 @@ impl<R: PersonRepo + 'static> ModuleRead for PersonCore<R> {
         &self.declared
     }
 
+    fn filters(&self, form: &str) -> Option<&Registry<dyn ConditionMaker>> {
+        same_form(form, FORM_PEOPLE).then_some(&self.search)
+    }
+
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let form = served(&self.forms, &q.form)?;
         if refused(self.rules(), cx).is_some() {
             return Ok(Page::default());
         }
-        form.page(&*self.repo, &q).await
+        let viewer = Viewer::new(self.rules(), cx);
+        form.page(&*self.repo, &q, &viewer).await
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, _field: &str) -> Result<Blob, Refusal> {

@@ -9,19 +9,23 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::forms::{MARK_CHANNEL, parse_key};
+use fs_interfaces::forms::parse_key;
 use fs_interfaces::module::{
-    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules, Value,
+    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules,
 };
 use fs_interfaces::object::{Keyed, Registry, Reply};
 use fs_objects::ObjectId;
-use fs_person::{Anchor, NAME, PersonRepo, Profile, list_page, list_total};
+use fs_person::{Anchor, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
-    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, PAGE_MAX, SCOPE_ALL, broken, refuse,
+    FORM_ME, FORM_PEOPLE, FORM_PERSON, FORM_RECORD, FORM_ROWS, FORM_TILES, PAGE_MAX, SCOPE_ALL,
+    broken, refuse,
 };
+use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
+use crate::unmarked::Unmarked;
+use crate::viewer::Viewer;
 
 /// Whether `rules` refuse this context every read (nothing is read for it).
 pub(crate) fn refused(rules: &dyn RightsRules, cx: &Context) -> Option<HiddenReason> {
@@ -32,7 +36,8 @@ pub(crate) fn refused(rules: &dyn RightsRules, cx: &Context) -> Option<HiddenRea
 /// checks rights (`PersonCore::page` asked the rules before).
 pub(crate) trait ServedForm<R>: Keyed {
     /// The page `q` asks for, from `repo`.
-    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery) -> Reply<'a, Page>;
+    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery, viewer: &'a Viewer<'a>)
+    -> Reply<'a, Page>;
 }
 
 /// The forms of the module, by `name@major.minor`.
@@ -70,50 +75,27 @@ impl Keyed for RecordForm {
 }
 
 impl<R: PersonRepo> ServedForm<R> for MeForm {
-    fn page<'a>(&'a self, repo: &'a R, _: &'a PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, repo: &'a R, _: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
         Box::pin(me_page(repo))
     }
 }
 
 impl<R: PersonRepo> ServedForm<R> for ListForm {
-    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
         Box::pin(rows_page(repo, q))
     }
 }
 
 impl<R: PersonRepo> ServedForm<R> for RecordForm {
-    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
         Box::pin(record_page(repo, &q.scope))
-    }
-}
-
-/// Pattern: Decorator – an older minor of a form, served beside the new one: the same page without the channel `mark`, which
-/// that minor does not have. The catalog declares the newest minor only; a frontend that asks the older one is still answered.
-struct Unmarked<F>(String, F);
-
-impl<F: Send + Sync> Keyed for Unmarked<F> {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
-
-impl<R: PersonRepo, F: ServedForm<R> + Send + Sync> ServedForm<R> for Unmarked<F> {
-    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery) -> Reply<'a, Page> {
-        let newer = self.1.page(repo, q);
-        Box::pin(async move {
-            let mut page = newer.await?;
-            for record in &mut page.records {
-                record.values.retain(|v| v.path != MARK_CHANNEL);
-            }
-            Ok(page)
-        })
     }
 }
 
 /// Every form of the module: the ONE place of registration.
 pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
     let key = |form| key_of(form).expect("the form constants are `name@x.y.z`");
-    let all: [Box<dyn ServedForm<R>>; 6] = [
+    let all: [Box<dyn ServedForm<R>>; 8] = [
         Box::new(MeForm(key(FORM_ME))),
         Box::new(ListForm(key(FORM_ROWS))),
         Box::new(ListForm(key(FORM_TILES))),
@@ -123,6 +105,8 @@ pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
             key("single-record@1.2.0"),
             RecordForm(key(FORM_RECORD)),
         )),
+        Box::new(PeopleForm(key(FORM_PEOPLE))),
+        Box::new(PersonForm(key(FORM_PERSON))),
     ];
     let mut forms = ServedForms::new();
     for one in all {
@@ -131,6 +115,11 @@ pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
             .expect("the form keys are different, non-empty constants");
     }
     forms
+}
+
+/// Whether two texts name the same form (the patch does not count).
+pub(crate) fn same_form(a: &str, b: &str) -> bool {
+    key_of(a).is_some() && key_of(a) == key_of(b)
 }
 
 /// The object that draws `form`, or `unknown-form` with the forms there are.
@@ -157,7 +146,7 @@ async fn me_page<R: PersonRepo + ?Sized>(repo: &R) -> Result<Page, Refusal> {
     Ok(page)
 }
 
-fn limit_of(limit: u32) -> usize {
+pub(crate) fn limit_of(limit: u32) -> usize {
     (match limit {
         0 => PAGE_MAX,
         n => n.min(PAGE_MAX),
@@ -165,7 +154,7 @@ fn limit_of(limit: u32) -> usize {
 }
 
 /// The place a cursor of this module says (empty = the start); anything else is `bad-arguments`.
-fn place_of(cursor: &str) -> Result<usize, Refusal> {
+pub(crate) fn place_of(cursor: &str) -> Result<usize, Refusal> {
     if cursor.is_empty() {
         return Ok(0);
     }
@@ -240,12 +229,7 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
     // The anchor is a person too: the read door of kind `Person` covers its id. Only a STORED anchor, and nothing to run.
     if let Some(anchor) = me.as_ref().filter(|a| a.id == id) {
         let mut page = Page::default();
-        // the name is a field of the record: whoever may not read the record gets neither (asked above, `PersonCore::page`)
-        let mut record = me_record(anchor);
-        if let Some(name) = anchor.name(repo).await.map_err(|e| broken(&e))? {
-            record.values.push(Value::new(NAME, &name));
-        }
-        page.records = vec![record];
+        page.records = vec![me_record(anchor)];
         page.total = Some(1);
         return Ok(page);
     }

@@ -10,7 +10,7 @@
 
 mod account;
 mod anchor;
-mod anchor_name;
+mod anchor_profiles;
 mod catalog_file;
 mod describe;
 mod fields;
@@ -20,6 +20,7 @@ mod owner;
 mod person_repo;
 mod person_store;
 mod person_type;
+mod persons;
 mod preferred;
 mod profile;
 mod profile_patch;
@@ -42,8 +43,9 @@ pub use list::{Listing, list_page, list_total};
 pub use owner::StoreOwner;
 pub use person_repo::PersonRepo;
 pub use person_store::PersonStore;
-pub use person_type::{NAME, PersonType};
 pub use person_store::PersonStore as StoreMe;
+pub use person_type::{NAME, PersonType};
+pub use persons::{DisplayName, Naming, Person};
 pub use preferred::{COLUMNS, preferred};
 pub use profile::{CONTENT_TYPE, Profile, TYPE as PROFILE_TYPE, UNLISTED_KINDS};
 pub use profile_store::StoreProfiles;

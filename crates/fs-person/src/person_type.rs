@@ -1,7 +1,7 @@
 //! The description of a person: what a reference with the target `Person` is told about its records.
 //!
 //! Pattern: Registry entry (`DescribesType`), like [`crate::ProfileType`]. Deviation: its one field is not stored on the
-//! person (the anchor is only an id): the name is read from the profile that describes it ([`crate::Anchor::name`]), so there is
+//! person (the account is only an id): the name is read from a profile that describes it ([`crate::Person::naming`]), so there is
 //! never a second copy.
 
 use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};

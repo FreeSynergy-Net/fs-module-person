@@ -1,0 +1,55 @@
+//! The search of the persons through the module's own door: the wrapper cuts first and asks the leaf about what is left.
+//!
+//! Pattern: Scenario test over the in-process link.
+
+use std::rc::Rc;
+use std::sync::Arc;
+
+use fs_interfaces::module::{Actor, ModuleRead as _, PageQuery, Value};
+use fs_interfaces::object::{ConditionSpec, Dispatch};
+use fs_person::SampleRepo;
+use fs_rpc::{Caller, Start};
+use tokio::task::LocalSet;
+
+use crate::{FORM_PEOPLE, FORM_ROWS, Owner, PersonCore, build_over};
+
+fn search(text: &str) -> PageQuery {
+    let mut spec = ConditionSpec::default();
+    "people.name".clone_into(&mut spec.kind);
+    spec.args = vec![Value::new("text", text)];
+    let mut query = PageQuery::default();
+    FORM_PEOPLE.clone_into(&mut query.form);
+    query.only(spec)
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_persons_are_found_by_the_shown_name_and_no_contact_is() {
+    LocalSet::new()
+        .run_until(async {
+            let me = Caller::new("1000", None);
+            let start =
+                Start::new("unused", |_: &Caller| Actor::Person).with_self_caller(me.clone());
+            let service = build_over(Arc::new(SampleRepo::new()), &start)
+                .await
+                .unwrap();
+            let seat = service.guarded.ports().seat(&me, None).map(Rc::new);
+            let over = service.guarded.linked(seat);
+            let found = over.page("Person", search("amara")).await.unwrap();
+            assert_eq!(
+                found.records.len(),
+                1,
+                "the one person, not her contact cards"
+            );
+            // "John Q. Public" is a written-down contact: no person, never found
+            let none = over.page("Person", search("john")).await.unwrap();
+            assert_eq!(none.records.len(), 0);
+            let repo = Arc::new(SampleRepo::new());
+            let core = PersonCore::new(repo.clone(), Owner::read(&*repo).await.unwrap());
+            assert!(core.filters(FORM_PEOPLE).is_some());
+            assert!(
+                core.filters(FORM_ROWS).is_none(),
+                "only the persons are searched here"
+            );
+        })
+        .await;
+}

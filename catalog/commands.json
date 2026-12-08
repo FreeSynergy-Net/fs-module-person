@@ -176,18 +176,50 @@
     {
       "access": "read",
       "activity": "View",
-      "capability": "me.get",
+      "capability": "people.get",
       "help": {
         "text": {
-          "de": "Liest eine Person nach Id: ihr Name ist der Name des Profils, das sie beschreibt. Eine Person ohne ein solches Profil hat keinen Namen. Die Tür des Moduls beantwortet es, mit denselben Rechten wie den Eintrag.",
-          "en": "Read a person by id: its name is the name of the profile that describes it. A person without such a profile has no name. The door of the module answers it, with the same rights as the record."
+          "de": "Liest eine Person nach Id (das Konto): der Name ist der eines Profils, das sie beschreibt. Eine Person ohne ein solches Profil hat keinen Namen. Ein Kontakt ohne Konto ist keine Person.",
+          "en": "Read a person by id (the account): the name is the one of a profile that describes it. A person without such a profile has no name. A contact without an account is not a person."
         },
-        "topic": "person-me-get"
+        "topic": "person-people-get"
       },
-      "label": "person.cmd.me-get",
+      "label": "person.cmd.people-get",
       "object": "Person",
       "params": [],
       "reads": "get"
+    },
+    {
+      "access": "read",
+      "activity": "View",
+      "capability": "people.list",
+      "help": {
+        "text": {
+          "de": "Listet die Personen: dich selbst und jedes Konto, das ein Profil beschreibt.",
+          "en": "List the persons: yourself and every account a profile describes."
+        },
+        "topic": "person-people-list"
+      },
+      "label": "person.cmd.people-list",
+      "object": "Person",
+      "params": [],
+      "reads": "list"
+    },
+    {
+      "access": "read",
+      "activity": "View",
+      "capability": "people.search",
+      "help": {
+        "text": {
+          "de": "Findet Personen nach dem Namen, der für sie angezeigt wird.",
+          "en": "Find persons by the name that is shown for them."
+        },
+        "topic": "person-people-search"
+      },
+      "label": "person.cmd.people-search",
+      "object": "Person",
+      "params": [],
+      "reads": "search"
     }
   ],
   "contract": "person",
@@ -196,17 +228,7 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {
-      "absent": [
-        {
-          "function": "list",
-          "reason": "person.absent.list"
-        },
-        {
-          "function": "search",
-          "reason": "person.absent.search"
-        }
-      ],
-      "kind": "me",
+      "kind": "people",
       "names": "name",
       "object": "Person",
       "sets": [

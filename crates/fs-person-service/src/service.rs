@@ -15,7 +15,8 @@ use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports};
 use fs_types::PersonRef;
 
 use crate::core::PersonCore;
-use crate::forms::{FORM_RECORD, FORM_ROWS, KIND_PERSON};
+use crate::forms::{FORM_PEOPLE, FORM_PERSON, KIND_PERSON};
+use crate::search::NAME_LEAF;
 
 /// The service: one repository behind one guarded core, one `FormSource` per connection.
 pub struct PersonService<R: PersonRepo + 'static> {
@@ -47,11 +48,12 @@ impl<R: PersonRepo + 'static> PersonService<R> {
     }
 
     /// Let the door prove that its asker may see a person, for a neighbour module that redeems it. The proof passes the same
-    /// read door as the single record (the rules of the owner); a person it does not show is proven to nobody. Without this
+    /// read door as the record of a person (the rules of the owner); a person it does not show is proven to nobody. Without this
     /// call the module proves nothing.
     #[must_use]
     pub(crate) fn proving(self) -> Self {
-        let forms = ReadForms::new(FORM_ROWS, FORM_RECORD);
+        let mut forms = ReadForms::new(FORM_PEOPLE, FORM_PERSON);
+        forms.search = Some(NAME_LEAF.to_owned());
         Self {
             guarded: self.guarded.provable(KIND_PERSON, &forms),
             ..self

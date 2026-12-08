@@ -46,12 +46,12 @@ person.describes = Beschreibt Person
 
 # Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
 person.cmd.me-create = Mich anlegen
-person.cmd.me-get = Person lesen
+person.cmd.people-get = Person lesen
+person.cmd.people-list = Personen auflisten
+person.cmd.people-search = Personen suchen
 person.cmd.profile-create = Neuer Kontakt
 person.cmd.update = Kontakt bearbeiten
 person.cmd.delete = Kontakt löschen
-person.absent.list = Hier gibt es eine Person, dich selbst
-person.absent.search = Personen suchen ist noch nicht gebaut
 person.group.contact = Kontakt
 person.group.work = Arbeit
 person.group.address = Adresse

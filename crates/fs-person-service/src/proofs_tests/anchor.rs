@@ -17,7 +17,7 @@ use super::{
     NEIGHBOUR, asker, built, built_with_store, me, owner_urn, prove, redeemer, refused, sight,
     started,
 };
-use crate::{FORM_RECORD, Owner, PersonCore, PersonService, build_over};
+use crate::{FORM_PERSON, Owner, PersonCore, PersonService, build_over};
 
 fn context(service: &PersonService<PersonStore<TursoStore>>) -> Context {
     let seat = service.guarded.ports().seat(&me(), None);
@@ -27,7 +27,7 @@ fn context(service: &PersonService<PersonStore<TursoStore>>) -> Context {
 /// How many records the module itself (no door) draws for `who` as the single record of `id`.
 async fn shown(core: &PersonCore<PersonStore<TursoStore>>, who: &Context, id: &str) -> usize {
     let mut query = PageQuery::default();
-    FORM_RECORD.clone_into(&mut query.form);
+    FORM_PERSON.clone_into(&mut query.form);
     id.clone_into(&mut query.scope);
     core.page(who, query).await.unwrap().records.len()
 }

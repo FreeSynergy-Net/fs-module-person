@@ -34,7 +34,7 @@ fn command_words() -> BTreeSet<String> {
         }
     }
     for k in v["kinds"].as_array().unwrap() {
-        for a in k["absent"].as_array().unwrap() {
+        for a in k["absent"].as_array().into_iter().flatten() {
             out.extend(a["reason"].as_str().map(str::to_owned));
         }
     }

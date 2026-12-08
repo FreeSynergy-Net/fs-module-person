@@ -83,7 +83,7 @@ async fn narrower() {
     assert_eq!(none.changes.len(), 0);
     let blob = core.blob(&cx, "r", "f").await.unwrap_err();
     assert_eq!(blob.kind, "unsupported");
-    let form = core.page(&cx, query("tiles@1.0.0")).await.unwrap_err();
+    let form = core.page(&cx, query("tiles@1.2.0")).await.unwrap_err();
     assert_eq!(form.kind, "unknown-form", "tiles is no form of this module");
 }
 

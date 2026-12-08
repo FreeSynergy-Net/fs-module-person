@@ -48,7 +48,9 @@ fn every_command_has_a_title_and_an_access() {
         ("person.profile.create", "write"),
         ("person.update", "write"),
         ("person.delete", "delete"),
-        ("me.get", "read"),
+        ("people.get", "read"),
+        ("people.list", "read"),
+        ("people.search", "read"),
     ];
     assert_eq!(commands().len(), want.len());
     for (key, access) in want {
@@ -182,14 +184,16 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "person.profile.create",
             "person.update",
             "person.delete",
-            "me.get"
+            "people.get",
+            "people.list",
+            "people.search"
         ]
     );
     for c in &read {
         assert!(c.label.as_deref().unwrap().starts_with("person.cmd."));
         assert_eq!(c.revert, None, "{}", c.key);
         assert_eq!(c.kind, kind_of(&c.key), "{}", c.key);
-        let want = if c.key == "me.get" {
+        let want = if c.key.starts_with("people.") {
             Access::Read
         } else if c.key == "person.delete" {
             Access::Delete

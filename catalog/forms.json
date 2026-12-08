@@ -110,5 +110,20 @@
       "personalInfo": "text",
       "describes": "reference"
     }
+  },
+  {
+    "name": "tiles",
+    "version": "1.0.0",
+    "type": "Person",
+    "map": { "items": "Person", "label": "name", "facts": ["mark"] },
+    "fields": { "id": "reference", "type": "text", "name": "text", "mark": "text" },
+    "filters": ["people.name"]
+  },
+  {
+    "name": "single-record",
+    "version": "1.1.0",
+    "type": "Person",
+    "map": { "item": "Person", "label": "name", "fields": ["mark"] },
+    "fields": { "id": "reference", "type": "text", "name": "text", "mark": "text" }
   }
 ]
