@@ -17,6 +17,9 @@ name = "fs-person-service"
 path = "src/main.rs"
 
 [features]
+default = ["maker"]
+# `maker()` and `PersonMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
+maker = []
 # `PersonServiceOwner`: the `LocalOwner` for other modules, over the service (reads the form `me`, never creates).
 client = ["dep:uuid", "dep:fs-trusted-path"]
 
@@ -36,6 +39,14 @@ fs-types = { version = "0.1", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
 fs-module = { version = "0.5.4", registry = "freesynergy" }
 uuid = { version = "1", optional = true }
+
+[[test]]
+name = "start_value"
+required-features = ["maker"]
+
+[[test]]
+name = "packed_texts"
+required-features = ["maker"]
 
 [[test]]
 name = "client"

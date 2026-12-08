@@ -23,6 +23,12 @@ const CATALOG: &[CatalogFile] = &include!("../data/catalog.rs");
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PersonMaker;
 
+/// The entry point every linked module has at its lib root: what a generated program lists.
+#[must_use]
+pub fn maker() -> Box<dyn Maker> {
+    Box::new(PersonMaker)
+}
+
 impl Keyed for PersonMaker {
     fn key(&self) -> &str {
         PROVIDER

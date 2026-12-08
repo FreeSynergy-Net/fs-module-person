@@ -7,7 +7,7 @@
 //! to the anchor comes with fs-identity).
 //!
 //! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
-//! in through [`PersonMaker`]) hands it one start value, and [`build`] makes the module of it. The feature `client` is not part of
+//! in through [`maker()`], feature `maker`) hands it one start value, and [`build`] makes the module of it. The feature `client` is not part of
 //! the module: it is the way of OTHER composition roots to a running service.
 //!
 //! Pattern: Facade – this file only declares modules and re-exports.
@@ -25,6 +25,7 @@ mod commands;
 mod core;
 mod forms;
 mod handler;
+#[cfg(feature = "maker")]
 mod maker;
 mod me_create;
 mod mine;
@@ -49,7 +50,8 @@ pub use forms::{
     SCOPE_ALL,
 };
 pub use handler::Unit;
-pub use maker::PersonMaker;
+#[cfg(feature = "maker")]
+pub use maker::{PersonMaker, maker};
 pub use names::{PROGRAM, SAMPLE_PROGRAM, socket_program};
 pub use owner::Owner;
 pub use rows::{MEDIA, me_record, profile_record, profile_records, record_fields, state_word};

@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+Breaking for a program that links the module in (bundle road, MK-x): the lib root exports `maker()`; it and `PersonMaker` are behind the new cargo feature `maker` (on by default), so such a program takes `default-features = false, features = ["maker"]`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Bruch für Programme, die das module einbinden: Am Anfang der Bibliothek steht jetzt `maker()`; zusammen mit `PersonMaker` hängt es am neuen cargo feature `maker` (standardmäßig an), solche Programme nehmen `default-features = false, features = ["maker"]`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Breaking (final contract 0.6.0): `PersonCore` answers `command_of` with `None` for every change (no change of this module is recorded for taking back), so a revert is refused as `unknown-change` (404) instead of `not-revertible` (422); `revert` takes the go-ahead of `admit_revert`. Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Bruch (endgültiger Vertrag 0.6.0): `command_of` antwortet immer `None` (keine Änderung dieses module ist zum Zurücknehmen festgehalten), ein Zurücknehmen wird also als `unknown-change` (404) abgelehnt statt `not-revertible` (422); `revert` bekommt die Freigabe von `admit_revert`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

@@ -58,6 +58,8 @@ impl<R: PersonRepo + 'static> PersonService<R> {
         self
     }
 
+    // Read by the maker only.
+    #[cfg_attr(not(feature = "maker"), allow(dead_code))]
     pub(crate) fn anchored(&self) -> Option<&PersonRef> {
         self.anchored.as_ref()
     }
