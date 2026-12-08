@@ -18,6 +18,13 @@ use crate::core::PersonCore;
 use crate::forms::{FORM_PEOPLE, FORM_PERSON, KIND_PERSON};
 use crate::search::NAME_LEAF;
 
+/// The forms and the search leaf of the persons: what the read words answer from and what a proof is asked over.
+fn people_forms() -> ReadForms {
+    let mut forms = ReadForms::new(FORM_PEOPLE, FORM_PERSON);
+    forms.search = Some(NAME_LEAF.to_owned());
+    forms
+}
+
 /// The service: one repository behind one guarded core, one `FormSource` per connection.
 pub struct PersonService<R: PersonRepo + 'static> {
     pub(crate) guarded: Guarded<Handled<PersonCore<R>>>,
@@ -37,11 +44,12 @@ impl<R: PersonRepo + 'static> PersonService<R> {
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
+        let guarded = Guarded::new(
+            Handled::new(core).expect("declared = handled, a test of handler.rs holds it"),
+            ports,
+        );
         Self {
-            guarded: Guarded::new(
-                Handled::new(core).expect("declared = handled, a test of handler.rs holds it"),
-                ports,
-            ),
+            guarded: guarded.readable(KIND_PERSON, &people_forms()),
             refused: Rc::new(refused),
             anchored: None,
         }
@@ -52,10 +60,8 @@ impl<R: PersonRepo + 'static> PersonService<R> {
     /// call the module proves nothing.
     #[must_use]
     pub(crate) fn proving(self) -> Self {
-        let mut forms = ReadForms::new(FORM_PEOPLE, FORM_PERSON);
-        forms.search = Some(NAME_LEAF.to_owned());
         Self {
-            guarded: self.guarded.provable(KIND_PERSON, &forms),
+            guarded: self.guarded.provable(KIND_PERSON, &people_forms()),
             ..self
         }
     }

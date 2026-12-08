@@ -6,10 +6,6 @@
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use serde_json::Value;
 
-/// The reads of the persons have no line of their own in `capabilities.txt` yet (`event.get` has one): they need them in
-/// fs-interfaces before a release. Named here by key, so nothing else slips through.
-const WITHOUT_LINE: [&str; 3] = ["people.get", "people.list", "people.search"];
-
 fn keys() -> Vec<String> {
     let file: Value = serde_json::from_str(include_str!("../../../catalog/commands.json"))
         .expect("catalog/commands.json is not valid JSON");
@@ -17,7 +13,6 @@ fn keys() -> Vec<String> {
         .as_array()
         .expect("catalog/commands.json: `commands` is not an array")
         .iter()
-        .filter(|c| !WITHOUT_LINE.iter().any(|k| c["capability"] == *k))
         .map(|c| {
             c["capability"]
                 .as_str()

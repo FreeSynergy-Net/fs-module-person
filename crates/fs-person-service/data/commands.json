@@ -202,7 +202,16 @@
       },
       "label": "person.cmd.people-list",
       "object": "Person",
-      "params": [],
+      "params": [
+        {
+          "hint": "person.hint.limit",
+          "label": "person.param.limit",
+          "min": 1,
+          "order": 1,
+          "path": "limit",
+          "type": "number"
+        }
+      ],
       "reads": "list"
     },
     {
@@ -218,12 +227,29 @@
       },
       "label": "person.cmd.people-search",
       "object": "Person",
-      "params": [],
+      "params": [
+        {
+          "hint": "person.hint.search-text",
+          "label": "person.param.search-text",
+          "order": 1,
+          "path": "text",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "hint": "person.hint.limit",
+          "label": "person.param.limit",
+          "min": 1,
+          "order": 2,
+          "path": "limit",
+          "type": "number"
+        }
+      ],
       "reads": "search"
     }
   ],
   "contract": "person",
-  "contract_version": "0.0.4",
+  "contract_version": "0.0.5",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [

@@ -8,7 +8,7 @@
 
 use fs_interfaces::forms::MARK_CHANNEL;
 use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
-use fs_interfaces::object::{Keyed, Reply};
+use fs_interfaces::object::{ConditionMaker, Registry, Reply};
 use fs_person::{NAME, Naming, Person, PersonRepo};
 use fs_types::{BasicValue as _, CheckedName as _};
 
@@ -17,21 +17,9 @@ use crate::pages::{ServedForm, limit_of, place_of};
 use crate::viewer::Viewer;
 
 /// The persons (`tiles@1.0`).
-pub(crate) struct PeopleForm(pub(crate) String);
+pub(crate) struct PeopleForm;
 /// One person, the scope is its account id (`single-record@1.1`).
-pub(crate) struct PersonForm(pub(crate) String);
-
-impl Keyed for PeopleForm {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
-
-impl Keyed for PersonForm {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
+pub(crate) struct PersonForm;
 
 impl<R: PersonRepo> ServedForm<R> for PeopleForm {
     fn page<'a>(
@@ -41,6 +29,13 @@ impl<R: PersonRepo> ServedForm<R> for PeopleForm {
         viewer: &'a Viewer<'a>,
     ) -> Reply<'a, Page> {
         Box::pin(people_page(repo, q, viewer))
+    }
+
+    fn leaves<'a>(
+        &self,
+        search: &'a Registry<dyn ConditionMaker>,
+    ) -> Option<&'a Registry<dyn ConditionMaker>> {
+        Some(search)
     }
 }
 

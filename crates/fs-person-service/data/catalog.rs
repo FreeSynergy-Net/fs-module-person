@@ -4,7 +4,7 @@
     CatalogFile::new("forms.json", include_bytes!("forms.json")),
     CatalogFile::new("settings.toml", include_bytes!("settings.toml")),
     CatalogFile::new("types.bin", include_bytes!("types.bin")),
-    CatalogFile::new("de.30696afd1e96c538.mf2b", include_bytes!("texts/de.30696afd1e96c538.mf2b")),
-    CatalogFile::new("en.0458c6f6c1b4bdf3.mf2b", include_bytes!("texts/en.0458c6f6c1b4bdf3.mf2b")),
+    CatalogFile::new("de.0ec01ebacbf9d3a7.mf2b", include_bytes!("texts/de.0ec01ebacbf9d3a7.mf2b")),
+    CatalogFile::new("en.0d904d4919c78db5.mf2b", include_bytes!("texts/en.0d904d4919c78db5.mf2b")),
     CatalogFile::new("manifest.mf2m", include_bytes!("texts/manifest.mf2m")),
 ]

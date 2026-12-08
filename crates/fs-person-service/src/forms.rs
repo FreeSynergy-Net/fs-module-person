@@ -25,8 +25,8 @@ pub const FORM_RECORD: &str = "single-record@1.3.0";
 /// The same profiles as tiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`. The records are those of `rows`; the
 /// catalog maps the preferred value of four columns as facts (`nicknames` is not mapped, so the host never sees it here).
 pub const FORM_TILES: &str = "tiles@1.1.0";
-/// The persons (type `Person`, scope `all`), the list of the kind `people`. `FormSource.page` names no type, so the persons have form
-/// keys of their own that never hold a profile; `catalog/forms.json` declares it as `1.0.0`.
+/// The persons (type `Person`, scope `all`), the list of the kind `people`. The door passes the type of `FormSource.page` on to nobody yet, so the persons
+/// have form keys of their own that never hold a profile; `catalog/forms.json` declares it as `1.0.0`.
 pub const FORM_PEOPLE: &str = "tiles@1.0.0";
 /// One person (type `Person`, scope = the account id): the record of the kind `people`; `catalog/forms.json` declares it as `1.1.0`.
 pub const FORM_PERSON: &str = "single-record@1.1.0";

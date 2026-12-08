@@ -1,7 +1,9 @@
 //! The pages of the module: the form `me`, the lists `rows` and `tiles` and the single record.
 //!
-//! Pattern: Strategy in a Registry ("Replace Conditional with Polymorphism") – one [`ServedForm`] object per form the module draws;
-//! `page` is a lookup by `name@major.minor`, a new form is a new object and one line of [`served_forms`]. Each reads through the
+//! Pattern: Strategy in a Registry ("Replace Conditional with Polymorphism") – one [`ServedForm`] object per form the module draws,
+//! registered under the type of its source and `name@major.minor` ([`ServedKey`]); which one answers is the one rule of the contract
+//! ([`PageQuery::pick`]), a new form is a new object and one line of [`served_forms`]. Deviation of the registry: it is a list in
+//! the order of declaration, because `pick` gives an asker without a type the first one. Each reads through the
 //! ports and projects (`rows.rs`); the check of rights stays in `Guarded`. Deviation: before any read each page asks the rules once whether
 //! this context may read at all (`RightsRules::hidden` of the whole context), so a caller who may not (a bot, another person) makes
 //! no read of the store and sees no total: an unknown id and a known one look the same to them. Under `AllowAll` rules (a test) it
@@ -9,18 +11,17 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::forms::parse_key;
 use fs_interfaces::module::{
-    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules,
+    Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules, ServedKey, TargetType,
 };
-use fs_interfaces::object::{Keyed, Registry, Reply};
+use fs_interfaces::object::{ConditionMaker, Registry, Reply};
 use fs_objects::ObjectId;
-use fs_person::{Anchor, PersonRepo, Profile, list_page, list_total};
+use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
-    FORM_ME, FORM_PEOPLE, FORM_PERSON, FORM_RECORD, FORM_ROWS, FORM_TILES, PAGE_MAX, SCOPE_ALL,
-    broken, refuse,
+    FORM_ME, FORM_PEOPLE, FORM_PERSON, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX,
+    SCOPE_ALL, broken, refuse,
 };
 use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
@@ -32,47 +33,36 @@ pub(crate) fn refused(rules: &dyn RightsRules, cx: &Context) -> Option<HiddenRea
     rules.hidden(cx, "", "")
 }
 
-/// Pattern: Strategy – draws ONE form of the module ([`Keyed::key`] = `name@major.minor`, the patch does not count). It never
-/// checks rights (`PersonCore::page` asked the rules before).
-pub(crate) trait ServedForm<R>: Keyed {
+/// Pattern: Strategy – draws ONE form of the module. It never checks rights (`PersonCore::page` asked the rules before).
+pub(crate) trait ServedForm<R> {
     /// The page `q` asks for, from `repo`.
     fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery, viewer: &'a Viewer<'a>)
     -> Reply<'a, Page>;
+
+    /// The filter leaves of this form, of those the module has (`search`); the default takes no `where`.
+    fn leaves<'a>(
+        &self,
+        _search: &'a Registry<dyn ConditionMaker>,
+    ) -> Option<&'a Registry<dyn ConditionMaker>> {
+        None
+    }
 }
 
-/// The forms of the module, by `name@major.minor`.
-pub(crate) type ServedForms<R> = Registry<dyn ServedForm<R>>;
-
-/// The key of the registry for a form `name@x.y` or `name@x.y.z`; `None` if the text is no form.
-fn key_of(form: &str) -> Option<String> {
-    let (name, v) = parse_key(form)?;
-    Some(format!("{name}@{}.{}", v.major, v.minor))
+/// One registered form: under what it is served, and who draws it.
+pub(crate) struct Served<R> {
+    pub(crate) key: ServedKey,
+    pub(crate) form: Box<dyn ServedForm<R>>,
 }
+
+/// The forms of the module, in the order of declaration (`catalog/forms.json`, then the older minors).
+pub(crate) type ServedForms<R> = Vec<Served<R>>;
 
 /// `me@1.0`: the one person.
-struct MeForm(String);
-/// The profiles as a set: `rows@1.1` and `tiles@1.1` are two objects, the same records, drawn differently.
-struct ListForm(String);
+struct MeForm;
+/// The profiles as a set: `rows@1.1` and `tiles@1.1`, the same records, drawn differently.
+struct ListForm;
 /// `single-record@1.3`: one profile as a whole, or the anchor for its own id.
-struct RecordForm(String);
-
-impl Keyed for MeForm {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
-
-impl Keyed for ListForm {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
-
-impl Keyed for RecordForm {
-    fn key(&self) -> &str {
-        &self.0
-    }
-}
+struct RecordForm;
 
 impl<R: PersonRepo> ServedForm<R> for MeForm {
     fn page<'a>(&'a self, repo: &'a R, _: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
@@ -94,42 +84,32 @@ impl<R: PersonRepo> ServedForm<R> for RecordForm {
 
 /// Every form of the module: the ONE place of registration.
 pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
-    let key = |form| key_of(form).expect("the form constants are `name@x.y.z`");
-    let all: [Box<dyn ServedForm<R>>; 8] = [
-        Box::new(MeForm(key(FORM_ME))),
-        Box::new(ListForm(key(FORM_ROWS))),
-        Box::new(ListForm(key(FORM_TILES))),
-        Box::new(RecordForm(key(FORM_RECORD))),
-        Box::new(Unmarked(key("rows@1.0.0"), ListForm(key(FORM_ROWS)))),
-        Box::new(Unmarked(
-            key("single-record@1.2.0"),
-            RecordForm(key(FORM_RECORD)),
-        )),
-        Box::new(PeopleForm(key(FORM_PEOPLE))),
-        Box::new(PersonForm(key(FORM_PERSON))),
-    ];
-    let mut forms = ServedForms::new();
-    for one in all {
-        forms
-            .register(one)
-            .expect("the form keys are different, non-empty constants");
+    fn under<R>(source: &str, form: &str, draws: impl ServedForm<R> + 'static) -> Served<R> {
+        let key = TargetType::parse(source).and_then(|t| ServedKey::new(t, form));
+        Served {
+            key: key.expect("the types and form constants are well formed"),
+            form: Box::new(draws),
+        }
     }
-    forms
+    vec![
+        under(KIND_PERSON, FORM_ME, MeForm),
+        under(PROFILE, FORM_ROWS, ListForm),
+        under(PROFILE, FORM_TILES, ListForm),
+        under(PROFILE, FORM_RECORD, RecordForm),
+        under(KIND_PERSON, FORM_PEOPLE, PeopleForm),
+        under(KIND_PERSON, FORM_PERSON, PersonForm),
+        under(PROFILE, "rows@1.0.0", Unmarked(ListForm)),
+        under(PROFILE, "single-record@1.2.0", Unmarked(RecordForm)),
+    ]
 }
 
-/// Whether two texts name the same form (the patch does not count).
-pub(crate) fn same_form(a: &str, b: &str) -> bool {
-    key_of(a).is_some() && key_of(a) == key_of(b)
-}
-
-/// The object that draws `form`, or `unknown-form` with the forms there are.
+/// The form that answers `q` (type and form, [`PageQuery::pick`]), or `unknown-form`.
 pub(crate) fn served<'a, R>(
     forms: &'a ServedForms<R>,
-    form: &str,
-) -> Result<&'a dyn ServedForm<R>, Refusal> {
-    key_of(form).and_then(|key| forms.get(&key)).ok_or_else(|| {
-        let draws: Vec<&str> = forms.keys().collect();
-        let why = format!("this module draws {}", draws.join(", "));
+    q: &PageQuery,
+) -> Result<&'a Served<R>, Refusal> {
+    q.pick(forms.iter().map(|s| (&s.key, s))).ok_or_else(|| {
+        let why = "this module does not draw this form for this type";
         refuse("unknown-form", 404, why)
     })
 }
@@ -246,32 +226,5 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
 }
 
 #[cfg(test)]
-mod tests {
-    use std::collections::BTreeSet;
-
-    use fs_objects::TursoStore;
-    use fs_person::PersonStore;
-    use serde_json::Value;
-
-    use super::{key_of, served_forms};
-
-    #[test]
-    fn every_form_of_the_file_is_served_and_beside_it_only_the_older_minors() {
-        let file: Value =
-            serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
-        let declared: BTreeSet<String> = file
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|f| {
-                let (name, version) = (f["name"].as_str(), f["version"].as_str());
-                key_of(&format!("{}@{}", name.unwrap(), version.unwrap())).unwrap()
-            })
-            .collect();
-        let forms = served_forms::<PersonStore<TursoStore>>();
-        let served: BTreeSet<String> = forms.keys().map(str::to_owned).collect();
-        let mut want = declared;
-        want.extend(["rows@1.0", "single-record@1.2"].map(str::to_owned));
-        assert_eq!(served, want);
-    }
-}
+#[path = "pages_tests.rs"]
+mod tests;

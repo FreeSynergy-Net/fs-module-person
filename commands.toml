@@ -2,7 +2,7 @@
 # `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create` and `person.delete` (they cannot be taken back); for all commands PersonRules refuse every non-person.
 module = "person"
 contract = "person"
-contract_version = "0.0.4"
+contract_version = "0.0.5"
 scope = "own-contract"
 form_source_level = 2
 
@@ -171,7 +171,14 @@ reads = "list"
 access = "read"
 label = "person.cmd.people-list"
 help = { topic = "person-people-list", text = { en = "List the persons: yourself and every account a profile describes.", de = "Listet die Personen: dich selbst und jedes Konto, das ein Profil beschreibt." } }
-params = []
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 1
+label = "person.param.limit"
+hint = "person.hint.limit"
 
 [[commands]]
 capability = "people.search"
@@ -181,7 +188,22 @@ reads = "search"
 access = "read"
 label = "person.cmd.people-search"
 help = { topic = "person-people-search", text = { en = "Find persons by the name that is shown for them.", de = "Findet Personen nach dem Namen, der für sie angezeigt wird." } }
-params = []
+
+[[commands.params]]
+path = "text"
+type = "text"
+required = true
+order = 1
+label = "person.param.search-text"
+hint = "person.hint.search-text"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 2
+label = "person.param.limit"
+hint = "person.hint.limit"
 
 # A reference with the target `Person` is shown by the field `name` of this kind's records (RN-6).
 [[kinds]]

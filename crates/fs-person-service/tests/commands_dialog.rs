@@ -69,6 +69,10 @@ fn the_parameters_are_exactly_the_arguments_the_service_takes() {
     assert_eq!(names(&command("person.profile.create")), CREATE_ARGS);
     assert_eq!(names(&command("person.update")), UPDATE_ARGS);
     assert_eq!(names(&command("person.delete")), DELETE_ARGS);
+    // the read words of the door (fs-rpc): `get` is about the chosen record
+    assert_eq!(names(&command("people.get")), Vec::<String>::new());
+    assert_eq!(names(&command("people.list")), ["limit"]);
+    assert_eq!(names(&command("people.search")), ["text", "limit"]);
 }
 
 #[test]
@@ -87,9 +91,14 @@ fn only_what_the_service_does_is_declared() {
             c["capability"]
         );
         for p in c["params"].as_array().unwrap() {
-            // one value per name: the service refuses a name twice, so nothing repeats; every value is text
+            // one value per name: the service refuses a name twice, so nothing repeats; every value is text but a `limit`
             assert!(p.get("repeats").is_none(), "{p}");
-            assert_eq!(p["type"], "text", "{p}");
+            let want = if p["path"] == "limit" {
+                "number"
+            } else {
+                "text"
+            };
+            assert_eq!(p["type"], want, "{p}");
         }
     }
     let create = command("person.profile.create");
@@ -204,7 +213,8 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         let (mut last, mut group) = (0.0, None::<&str>);
         let mut seen = BTreeSet::new();
         for p in &c.params {
-            assert_eq!(p.kind, Some(ParamKind::from_word("text")), "{}", p.name);
+            let word = if p.name == "limit" { "number" } else { "text" };
+            assert_eq!(p.kind, Some(ParamKind::from_word(word)), "{}", p.name);
             assert!(!p.repeats && p.choices.is_empty() && p.default.is_empty());
             assert!(
                 p.hint

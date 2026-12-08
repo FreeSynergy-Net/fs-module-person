@@ -5,19 +5,15 @@
 
 mod common;
 
-use std::cell::RefCell;
-use std::rc::Rc;
 use std::sync::Arc;
 
-use common::{Row, Shown, field, page_with, seeded, serve_service};
+use common::{Row, Shown, field, invoke, page_with, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::module::{Ask, Context, HiddenReason, ModuleRead as _, RightsRules, Verdict};
+use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 use fs_module::{CommandKind, check_kind_names, check_sets, read_commands, read_kinds};
-use fs_objects::{By, TursoStore};
 use fs_person::{
-    Anchor, MeRepo as _, Naming, NewProfile, Person, PersonRepo, PersonStore, ProfilePatch,
-    ProfileWrite as _, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
+    PersonRepo, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
 };
 use fs_person_service::{FORM_PEOPLE, FORM_PERSON, Owner, PersonCore, PersonRules, PersonService};
 use fs_rpc::{OsUserIsPerson, Ports};
@@ -228,49 +224,47 @@ async fn a_hidden_profile_hides_the_name_like_an_unknown_id() {
         .await;
 }
 
-/// The name of "me", as a person of the module says it.
-async fn named(repo: &PersonStore<TursoStore>) -> Option<String> {
-    let known = Person::known(repo).await.unwrap();
-    assert_eq!(known.len(), 1);
-    match known[0].naming(|_| true) {
-        Naming::Named(name) => Some(name.as_str().to_owned()),
-        Naming::Unnamed => None,
-        Naming::Withheld => panic!("nothing is withheld here"),
-    }
-}
-
-/// The name is read from the profile that describes "me" (no copy), and every write of it is told on the feed.
+/// The read words of the kind, as a command: `get` finds persons only, and `list` and `search` count what the asker is shown.
 #[tokio::test(flavor = "current_thread")]
-async fn the_name_follows_the_profile_and_the_feed_says_so() {
+async fn the_read_words_answer_for_persons_only() {
     LocalSet::new()
         .run_until(async {
-            let store = TursoStore::open_in_memory().await.unwrap();
-            let repo = Arc::new(PersonStore(store));
-            let anchor = Anchor::new();
-            repo.create_me_as(anchor.clone()).await.unwrap();
-            assert_eq!(named(&repo).await, None);
-            let core = PersonCore::new(repo.clone(), Owner::read(&*repo).await.unwrap());
-            let heard = Rc::new(RefCell::new(Vec::new()));
-            let sink = heard.clone();
-            core.feed(Box::new(move |c| sink.borrow_mut().push(c.object.clone())));
-            let by = By::new(anchor.urn(), anchor.person_ref());
-            let mut new = NewProfile::named("Ada");
-            new.describes = Some(anchor.urn());
-            let made = repo.create_profile(&by, new).await.unwrap();
-            assert_eq!(named(&repo).await.as_deref(), Some("Ada"));
-            let patch = ProfilePatch {
-                name: Some("Ada L.".into()),
-                ..ProfilePatch::default()
+            let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+            let repo = seeded().await;
+            let owner = Owner::read(&*repo).await.unwrap();
+            let (hidden, _) = account_of("Tariq Lindqvist");
+            let (soo_jin, card) = account_of("Soo-jin Marchetti");
+            let veil = Veil {
+                owner: PersonRules::new(owner.clone()),
+                unread: hidden.clone(),
+                covered: (String::new(), "none"),
             };
-            repo.update_profile(&by, made.id, patch).await.unwrap();
-            assert_eq!(named(&repo).await.as_deref(), Some("Ada L."));
-            repo.delete_profile(&by, made.id).await.unwrap();
-            assert_eq!(named(&repo).await, None);
-            for _ in 0..20 {
-                tokio::task::yield_now().await;
+            let ports = Ports::new(OsUserIsPerson, owner.clone());
+            let core = PersonCore::with_rules(repo, owner, Box::new(veil));
+            let service = PersonService::guarding(core, ports, |_| {});
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let c = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let found = invoke(&c.client, "people.get", &soo_jin, &[]).await;
+            assert!(!found.failed && found.record == soo_jin, "{found:?}");
+            // a profile, an unknown text and a person this asker may not see: one answer
+            let unknown = "urn:uuid:01900000-0000-7000-8000-0000000000ee";
+            for id in [card.as_str(), unknown, "mailto:a@example.org", &hidden] {
+                let a = invoke(&c.client, "people.get", id, &[]).await;
+                assert!(a.failed && a.record.is_empty(), "{id}: {a:?}");
+                assert!(a.kind.ends_with("unknown-record"), "{id}: {a:?}");
             }
-            let about = urn(made.id);
-            assert_eq!(*heard.borrow(), [about.clone(), about.clone(), about]);
+            let listed = invoke(&c.client, "people.list", "", &[]).await;
+            assert_eq!(listed.text, "people-list:3", "{listed:?}");
+            let one = invoke(&c.client, "people.list", "", &[("limit", "1")]).await;
+            assert_eq!(one.text, "people-list:1:more", "{one:?}");
+            let soo = invoke(&c.client, "people.search", "", &[("text", "soo-jin")]).await;
+            assert_eq!(soo.text, "people-search:1", "{soo:?}");
+            for text in ["Tariq", "John"] {
+                let none = invoke(&c.client, "people.search", "", &[("text", text)]).await;
+                assert_eq!(none.text, "people-search:0", "{text}: {none:?}");
+            }
         })
         .await;
 }

@@ -7,7 +7,7 @@
 
 mod common;
 
-use common::{page_with, refused_at_the_door, seeded, serve_service};
+use common::{invoke, page_with, refused_at_the_door, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, FORM_TILES, Owner, PersonCore, PersonService};
@@ -59,6 +59,23 @@ async fn a_bot_sees_nothing_not_even_with_lax_rules() {
                 ] {
                     refused_at_the_door(page_with(&c.client, form, scope, "", 0).await);
                 }
+                // nor through the read words: a known person and an unknown one are refused alike
+                let unknown = "urn:uuid:01900000-0000-7000-8000-0000000000ff";
+                let mut answers = Vec::new();
+                for (command, record, args) in [
+                    ("people.get", anchor.as_str(), &[][..]),
+                    ("people.get", unknown, &[]),
+                    ("people.list", "", &[]),
+                    ("people.search", "", &[("text", "a")]),
+                ] {
+                    let a = invoke(&c.client, command, record, args).await;
+                    assert!(a.failed && a.record.is_empty(), "{command}: {a:?}");
+                    answers.push(a);
+                }
+                assert_eq!(
+                    (&answers[0].kind, &answers[0].detail),
+                    (&answers[1].kind, &answers[1].detail)
+                );
             })
             .await;
     }

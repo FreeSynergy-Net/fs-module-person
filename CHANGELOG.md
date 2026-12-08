@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+A reference to a person can be shown by name (RN-6): `commands.json` declares the kind `people` (object `Person`, `names` = `name`) with the reads `people.get`, `people.list` (`limit`) and `people.search` (`text`, `limit`), answered by the door of fs-rpc 0.6.1 from two forms of type `Person` (`tiles@1.0.0`, `single-record@1.1.0`). A person is the anchor or an account a profile describes; a contact without an account is none. The name is the label of a describing profile and is told only if the asker may see that profile; a profile id, an unknown id and a hidden person get the same answer. The module now picks the form by type and form (fs-interfaces 0.6.3) and has a change feed; a module over a store must therefore be built inside a tokio `LocalSet`, and `PersonRepo` has `written()`. `contract_version` 0.0.5. Not yet: the door does not pass the type of a `page` on, so the person forms keep their own form keys; `fs-blueprint` does not know `kinds` yet, so this state cannot be packaged. Written with AI help (Claude Opus 5.5, review; Claude Sonnet 5.5, worker).
+- Auf Deutsch: Ein Verweis auf eine Person kann mit Namen gezeigt werden: die Art `people` mit `people.get`, `people.list` und `people.search`. Eine Person ist der Anker oder ein Konto, das ein Profil beschreibt; ein Kontakt ohne Konto ist keine. Der Name wird nur genannt, wenn man das Profil sehen darf; Profil-Id, unbekannte Id und verborgene Person bekommen dieselbe Antwort. `contract_version` 0.0.5. Noch nicht: die Tür reicht den Typ einer Seite nicht weiter, und `fs-blueprint` kennt `kinds` noch nicht (so noch nicht paketierbar). Mit KI-Hilfe geschrieben.
+
 ## 0.5.0
 
 Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).
