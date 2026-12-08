@@ -2,9 +2,12 @@
 
 Version = tag.
 
-## Unreleased
+## 0.5.0
 
-AI accounts are marked: `rows@1.1.0` and `single-record@1.3.0` carry the optional channel `mark` (`core.ai`), filled only from the answer of the account the profile describes (new port `AccountFacts`, now part of `PersonRepo`; breaking for another implementor), never from the name, free text or the JSContact `kind`. A store knows no accounts yet, so only the sample data marks. `phones` is declared as `phone`, not text. Needs fs-interfaces 0.6.1; `contract_version` rises with the pin commit. `rows@1.0.0` and `single-record@1.2.0` are still answered, without `mark`. Written with AI help (Claude Sonnet 5.5, worker).
+Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Bruch gegenüber 0.4.0: Vertrag 0.6, `person.update` und `person.delete` ohne das Argument `id`, `PersonRepo` verlangt `AccountFacts`. `contract_version` 0.0.4. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
+AI accounts are marked: `rows@1.1.0` and `single-record@1.3.0` carry the optional channel `mark` (`core.ai`), filled only from the answer of the account the profile describes (new port `AccountFacts`, now part of `PersonRepo`; breaking for another implementor), never from the name, free text or the JSContact `kind`. A store knows no accounts yet, so only the sample data marks. `phones` is declared as `phone`, not text. Needs fs-interfaces 0.6.1; `contract_version` is 0.0.4. `rows@1.0.0` and `single-record@1.2.0` are still answered, without `mark`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: KI-Konten sind markiert: `rows@1.1.0` und `single-record@1.3.0` haben den Kanal `mark`, gefüllt nur aus der Antwort des Kontos, das das Profil beschreibt, nie aus Name, Freitext oder JSContact-`kind`. Ein Speicher kennt noch keine Konten, markiert also nur in den Beispieldaten. `phones` ist als `phone` deklariert. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
 SECURITY, breaking: `person.update` without an `id` changed the profile that describes "me" - a call for a chosen person whose id did not arrive overwrote the user's own profile. `person.update` and `person.delete` now work on the chosen record only (`Invocation.record`, as `task.edit`); without one they are refused and nothing is written. The argument `id` is gone (the dialog no longer asks for it), `person.delete` has no `one_of`. Written with AI help (Claude Sonnet 5.5, worker).

@@ -2,7 +2,7 @@
 # `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create` and `person.delete` (they cannot be taken back); for all commands PersonRules refuse every non-person.
 module = "person"
 contract = "person"
-contract_version = "0.0.3"
+contract_version = "0.0.4"
 scope = "own-contract"
 form_source_level = 2
 

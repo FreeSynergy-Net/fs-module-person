@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-person", "crates/fs-person-service"]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.5.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-modules-person"
 edition = "2024"

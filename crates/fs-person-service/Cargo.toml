@@ -24,13 +24,13 @@ maker = []
 client = ["dep:uuid", "dep:fs-trusted-path"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.4.0", registry = "freesynergy" }
+fs-person = { path = "../fs-person", version = "0.5.0", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
 fs-rpc = { version = "0.6.0", registry = "freesynergy" }
 # The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", optional = true }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy" }
-fs-objects = { version = "0.1", registry = "freesynergy" }
+fs-objects = { version = "0.2", registry = "freesynergy" }
 
 capnp = "0.27"
 capnp-rpc = "0.27"
@@ -61,8 +61,8 @@ required-features = ["client"]
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", features = ["test-support"] }
 # tests/packed_texts.rs: the packer of `fs-blueprint package module` and the loader a linked program reads the words with.
 fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7", default-features = false }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7" }
+fs-components-mf2 = { version = "0.4", registry = "freesynergy", default-features = false }
+fs-components-words = { version = "0.4", registry = "freesynergy" }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
