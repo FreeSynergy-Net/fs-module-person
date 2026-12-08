@@ -734,7 +734,22 @@ version = "0.1.2"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "6571b6761f63e9c3dfed7e61e5d68330f44efaef52d3b6482dcf2e623e97b134"
 dependencies = [
- "fs-components-words",
+ "fs-components-words 0.1.2",
+ "icu_calendar",
+ "icu_datetime",
+ "icu_locale",
+ "icu_provider",
+ "icu_provider_blob",
+ "mf2",
+ "mf2-catalog",
+]
+
+[[package]]
+name = "fs-components-mf2"
+version = "0.3.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=777256ff4c00ecdc749a7ca67257786a845875a7#777256ff4c00ecdc749a7ca67257786a845875a7"
+dependencies = [
+ "fs-components-words 0.3.1",
  "icu_calendar",
  "icu_datetime",
  "icu_locale",
@@ -749,6 +764,11 @@ name = "fs-components-words"
 version = "0.1.2"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "81b95e81f8b749f5c1d31554ed198a2d86b5597854530f41ff484382777a6970"
+
+[[package]]
+name = "fs-components-words"
+version = "0.3.1"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=777256ff4c00ecdc749a7ca67257786a845875a7#777256ff4c00ecdc749a7ca67257786a845875a7"
 
 [[package]]
 name = "fs-interfaces"
@@ -846,11 +866,11 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.4.0"
+version = "0.3.1"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-components-mf2",
+ "fs-components-mf2 0.1.2",
  "fs-interfaces",
  "fs-lib-jscontact",
  "fs-objects",
@@ -873,16 +893,18 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.4.0"
+version = "0.3.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
+ "fs-components-mf2 0.3.1",
+ "fs-components-words 0.3.1",
  "fs-interfaces",
  "fs-module",
  "fs-objects",
  "fs-person",
  "fs-rpc",
- "fs-trusted-path",
+ "fs-texts-pack",
  "fs-types",
  "serde_json",
  "tempfile",
@@ -893,8 +915,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.5.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "f78ff9e032ccf8106a869fdb6887ec639059af0b2706130486745dc3cccfc1aa"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -912,13 +933,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-texts-pack"
+version = "0.0.18"
+source = "git+https://github.com/FreeSynergy-Net/fs-tool-release?rev=d4eb70c626d126e06057d2fd66dd697a3b1e840e#d4eb70c626d126e06057d2fd66dd697a3b1e840e"
+dependencies = [
+ "icu",
+ "icu_calendar",
+ "icu_calendar_data",
+ "icu_datetime",
+ "icu_datetime_data",
+ "icu_decimal",
+ "icu_decimal_data",
+ "icu_locale",
+ "icu_provider",
+ "icu_provider_export",
+ "mf2-catalog",
+ "mf2-locale-data",
+ "mf2-model",
+ "mf2-syntax",
+ "zerovec",
+]
+
+[[package]]
 name = "fs-trusted-path"
 version = "0.5.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "457dfa6223576a823c44be9f9eb10f814323eac9be96083c0288c5a756fd4809"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
- "rustix 1.1.6",
- "same-file",
  "windows-sys 0.61.2",
 ]
 
@@ -1931,6 +1971,7 @@ dependencies = [
  "mf2-fn-datetime",
  "mf2-fn-number",
  "mf2-host-std",
+ "mf2-host-web",
  "mf2-locale-data",
  "mf2-macros",
  "mf2-model",
@@ -1946,6 +1987,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c5d4d0ef13495b632f6da6d36a81a03a762c01cef4dfef59882797431877450"
 dependencies = [
  "mf2-model",
+ "sha2",
  "thiserror",
  "unicode-normalization",
 ]
@@ -1963,7 +2005,23 @@ dependencies = [
  "icu_provider_blob",
  "icu_time",
  "mf2-catalog",
+ "mf2-fn-datetime-web-icu",
  "mf2-runtime",
+ "writeable",
+]
+
+[[package]]
+name = "mf2-fn-datetime-web-icu"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20071c5015edca1dfd219b88dc91a4bc841f7c2fe66f4be9cc814a37fbce8ad7"
+dependencies = [
+ "icu_calendar",
+ "icu_datetime",
+ "icu_locale_core",
+ "icu_provider",
+ "icu_provider_blob",
+ "icu_time",
  "writeable",
 ]
 
@@ -1985,6 +2043,17 @@ checksum = "adff3eb937a5bf4f46e3c5dc480c2691353bff5b564ea5f4d03e9643e05ac763"
 dependencies = [
  "jiff",
  "mf2-runtime",
+]
+
+[[package]]
+name = "mf2-host-web"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5b270f55bbd633d9b7dfc58389a25d20eeabc99a5a8b83782fa3a4fe5cafc875"
+dependencies = [
+ "js-sys",
+ "mf2-runtime",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -2586,15 +2655,6 @@ name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
-
-[[package]]
-name = "same-file"
-version = "1.0.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
-dependencies = [
- "winapi-util",
-]
 
 [[package]]
 name = "scoped-tls"
@@ -3463,15 +3523,6 @@ dependencies = [
  "home",
  "once_cell",
  "rustix 0.38.44",
-]
-
-[[package]]
-name = "winapi-util"
-version = "0.1.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
-dependencies = [
- "windows-sys 0.59.0",
 ]
 
 [[package]]

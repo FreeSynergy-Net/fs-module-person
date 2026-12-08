@@ -151,13 +151,19 @@ fn the_catalog_of_the_maker_is_the_installed_one() {
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
         .collect();
+    // The words are packed at packaging time into `catalog/texts/`; `tests/packed_texts.rs` holds the compiled ones.
+    let own = |name: &str| {
+        let end = std::path::Path::new(name).extension();
+        !end.is_some_and(|e| e == "mf2m" || e == "mf2b")
+    };
     let compiled: BTreeSet<String> = PersonMaker
         .catalog()
         .iter()
+        .filter(|f| own(f.name))
         .map(|f| f.name.to_owned())
         .collect();
     assert_eq!(compiled, installed);
-    for file in PersonMaker.catalog() {
+    for file in PersonMaker.catalog().iter().filter(|f| own(f.name)) {
         let on_disk = std::fs::read(folder.join(file.name)).unwrap();
         assert!(on_disk == file.bytes, "{} differs", file.name);
     }
