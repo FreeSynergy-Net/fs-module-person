@@ -5,20 +5,21 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Actor, ModuleRead as _, PageQuery, Value};
+use fs_interfaces::module::{Actor, ModuleRead as _, PageQuery, TargetType, Value};
 use fs_interfaces::object::{ConditionSpec, Dispatch};
 use fs_person::SampleRepo;
 use fs_rpc::{Caller, Start};
 use tokio::task::LocalSet;
 
-use crate::{FORM_PEOPLE, FORM_ROWS, Owner, PersonCore, build_over};
+use crate::{FORM_ROWS, Owner, PersonCore, build_over};
 
 fn search(text: &str) -> PageQuery {
     let mut spec = ConditionSpec::default();
     "people.name".clone_into(&mut spec.kind);
     spec.args = vec![Value::new("text", text)];
     let mut query = PageQuery::default();
-    FORM_PEOPLE.clone_into(&mut query.form);
+    FORM_ROWS.clone_into(&mut query.form);
+    query.source_type = TargetType::parse("Person");
     query.only(spec)
 }
 
@@ -45,7 +46,7 @@ async fn the_persons_are_found_by_the_shown_name_and_no_contact_is() {
             assert_eq!(none.records.len(), 0);
             let repo = Arc::new(SampleRepo::new());
             let core = PersonCore::new(repo.clone(), Owner::read(&*repo).await.unwrap());
-            assert!(core.filters(FORM_PEOPLE).is_some());
+            assert!(core.filters_for(&search("x")).is_some());
             assert!(
                 core.filters(FORM_ROWS).is_none(),
                 "only the persons are searched here"

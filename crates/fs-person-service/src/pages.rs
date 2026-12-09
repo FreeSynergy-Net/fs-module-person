@@ -20,7 +20,7 @@ use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
-    FORM_ME, FORM_PEOPLE, FORM_PERSON, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX,
+    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX,
     SCOPE_ALL, broken, refuse,
 };
 use crate::people::{PeopleForm, PersonForm};
@@ -96,8 +96,8 @@ pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
         under(PROFILE, FORM_ROWS, ListForm),
         under(PROFILE, FORM_TILES, ListForm),
         under(PROFILE, FORM_RECORD, RecordForm),
-        under(KIND_PERSON, FORM_PEOPLE, PeopleForm),
-        under(KIND_PERSON, FORM_PERSON, PersonForm),
+        under(KIND_PERSON, FORM_ROWS, PeopleForm),
+        under(KIND_PERSON, FORM_RECORD, PersonForm),
         under(PROFILE, "rows@1.0.0", Unmarked(ListForm)),
         under(PROFILE, "single-record@1.2.0", Unmarked(RecordForm)),
     ]

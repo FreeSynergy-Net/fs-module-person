@@ -153,6 +153,8 @@ pub struct Shown {
     pub may: Vec<String>,
     pub total: Option<u64>,
     pub next: String,
+    /// The echo of the type that answered (`type` of the answer); empty = the service did not read `type`.
+    pub answered: String,
 }
 
 pub async fn page_with(
@@ -162,9 +164,22 @@ pub async fn page_with(
     cursor: &str,
     limit: u32,
 ) -> Result<Shown, capnp::Error> {
+    page_typed(source, "", form, scope, cursor, limit).await
+}
+
+/// [`page_with`] as the asker of the source of type `source_type` (empty = names none).
+pub async fn page_typed(
+    source: &form_source::Client,
+    source_type: &str,
+    form: &str,
+    scope: &str,
+    cursor: &str,
+    limit: u32,
+) -> Result<Shown, capnp::Error> {
     let mut request = source.page_request();
     {
         let mut p = request.get();
+        p.set_type(source_type);
         p.set_form(form);
         p.set_scope(scope);
         p.set_limit(limit);
@@ -193,6 +208,7 @@ pub async fn page_with(
         may: texts(page.get_may()?)?,
         total: page.get_has_total().then(|| page.get_total()),
         next,
+        answered: answer.get_type()?.to_string()?,
     })
 }
 

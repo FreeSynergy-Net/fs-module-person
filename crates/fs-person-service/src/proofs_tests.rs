@@ -7,7 +7,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Actor, PageQuery, Refusal};
+use fs_interfaces::module::{Actor, PageQuery, Refusal, TargetType};
 use fs_interfaces::object::{Dispatch, Link, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
 use fs_person::{
@@ -19,7 +19,7 @@ use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
 use fs_types::PersonRef;
 use tokio::task::LocalSet;
 
-use crate::{FORM_PERSON, PersonCore, PersonService, build_over};
+use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
 
 mod anchor;
 
@@ -188,7 +188,8 @@ async fn the_link_of_a_neighbour_only_redeems() {
             let (service, ben, _) = built().await;
             let link = redeemer(&service, NEIGHBOUR);
             let mut query = PageQuery::default();
-            FORM_PERSON.clone_into(&mut query.form);
+            FORM_RECORD.clone_into(&mut query.form);
+            query.source_type = TargetType::parse("Person");
             query.scope = ben;
             refused(link.page("Person", query).await, "forbidden", 403);
         })
