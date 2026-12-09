@@ -19,7 +19,7 @@ jobs:
       cargo-package: fs-person-service
       # No second binary exists (the sample data is the flag `--sample` of the one service); a test variant would be listed here and never shipped.
       macos: false
-      windows-targets: ""
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
