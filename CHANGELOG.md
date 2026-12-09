@@ -19,6 +19,9 @@ Fix: editing or clearing an e-mail, phone or address could hit another entry tha
 Fix: saving from a one-line input no longer counts a multi-line address as changed when only its line breaks were dropped or turned into blanks (the text and the parts of the address stay). Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Beim Speichern aus einem einzeiligen Feld gilt eine mehrzeilige Adresse nicht mehr als geändert, wenn nur die Zeilenumbrüche fehlen oder zu Leerzeichen wurden (Text und Teile der Adresse bleiben). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
+Fix: clearing the organization no longer leaves a title pointing at it: its `organizationId` is removed, the title stays. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Wird die Organisation geleert, zeigt kein Titel mehr auf sie: der Verweis entfällt, der Titel bleibt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.5.0
 
 Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).

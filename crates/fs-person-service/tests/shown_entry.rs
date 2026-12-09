@@ -213,3 +213,48 @@ async fn a_one_line_input_keeps_a_multi_line_address() {
         assert!(after["addresses"]["a1"].get("components").is_none());
     });
 }
+
+/// Clearing the organization takes the `organizationId` off every title that pointed at it; the titles and the links to other
+/// organizations stay, and the next organization inherits nothing. Renaming keeps the link.
+#[tokio::test(flavor = "current_thread")]
+async fn clearing_an_organization_leaves_no_title_pointing_at_it() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Linked")]).await;
+        let id = id_of(&made.record);
+        rewrite(&repo, id, |c| {
+            put(
+                c,
+                &json!({
+                    "organizations": {"o1": {"name": "Shown Ltd"}, "o2": {"name": "Other Ltd"}},
+                    "titles": {
+                        "t1": {"name": "Chair", "organizationId": "o1"},
+                        "t2": {"name": "Member", "organizationId": "o2"},
+                        "t3": {"name": "Treasurer", "organizationId": "o1"}
+                    }
+                }),
+            );
+        })
+        .await;
+        let renamed = [("organization", "Shown GmbH")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &renamed).await;
+        assert!(!done.failed, "{done:?}");
+        let card = repo.get(id).await.unwrap().unwrap().card.to_value();
+        assert_eq!(card["titles"]["t1"]["organizationId"], "o1");
+
+        let done = invoke(
+            source,
+            COMMAND_UPDATE,
+            &made.record,
+            &[("organization", "")],
+        )
+        .await;
+        assert!(!done.failed, "{done:?}");
+        let card = repo.get(id).await.unwrap().unwrap().card.to_value();
+        assert!(card["organizations"].get("o1").is_none());
+        for (key, name) in [("t1", "Chair"), ("t3", "Treasurer")] {
+            assert_eq!(card["titles"][key]["name"], name);
+            assert!(card["titles"][key].get("organizationId").is_none(), "{key}");
+        }
+        assert_eq!(card["titles"]["t2"]["organizationId"], "o2");
+    });
+}

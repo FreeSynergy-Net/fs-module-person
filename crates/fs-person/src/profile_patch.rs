@@ -90,7 +90,18 @@ fn put_phone(card: &mut Card, text: &str) {
     );
 }
 
+/// A title keeps no `organizationId` of an organization that is gone (RFC 9553 `titles`): the title stays, and a later
+/// organization under the same id does not inherit it.
+fn unlink_titles(card: &mut Card, gone: &str) {
+    for title in card.titles.values_mut() {
+        if title.organization_id.as_deref() == Some(gone) {
+            title.organization_id = None;
+        }
+    }
+}
+
 fn put_organization(card: &mut Card, text: &str) {
+    let shown = shown_id(card, "organizations");
     set_shown(
         card,
         "organizations",
@@ -101,6 +112,9 @@ fn put_organization(card: &mut Card, text: &str) {
             c.add_organization(t);
         },
     );
+    if let Some(gone) = shown.filter(|k| !card.organizations.contains_key(k)) {
+        unlink_titles(card, &gone);
+    }
 }
 
 fn put_title(card: &mut Card, text: &str) {
