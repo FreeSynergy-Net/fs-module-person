@@ -8,9 +8,9 @@ use fs_lib_jscontact::Card;
 use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
 use fs_objects::Result;
 
-use crate::fields::{address_text, shown_id};
+use crate::fields::{address_text, name_text, shown_id};
 use crate::profile_write::{checked, name_of};
-use crate::shown_address::ShownAddress;
+use crate::shown_text::ShownText;
 use crate::{NewProfile, ProfilePatch};
 
 /// The next free id `<prefix><n>` of a map (`t1`, `a1` ...), as the card's own builders choose them.
@@ -132,7 +132,7 @@ fn put_address(card: &mut Card, text: &str) {
     // The text that is already shown changes nothing: a dialog may send it back unasked (it holds one of several addresses), and
     // that must not cost the parts of the address.
     let set = |a: &mut Address, t: &str| {
-        if !address_text(a).is_some_and(|shown| ShownAddress::new(&shown).is_sent_back(t)) {
+        if !address_text(a).is_some_and(|shown| ShownText::new(&shown).is_sent_back(t)) {
             a.full = Some(t.to_owned());
             a.components.clear();
         }
@@ -145,6 +145,16 @@ fn put_address(card: &mut Card, text: &str) {
         set,
         add_address,
     );
+}
+
+/// Sets the name as one text. The name the forms show (`name_text`), sent back, changes nothing: it keeps its parts.
+fn put_name(card: &mut Card, text: &str) {
+    if name_text(card).is_some_and(|shown| ShownText::new(&shown).is_sent_back(text)) {
+        return;
+    }
+    let name = card.name.get_or_insert_with(Default::default);
+    name.full = Some(text.to_owned());
+    name.components.clear();
 }
 
 /// Puts every given text with the rule of its field; the ONE list of the fields that are the shown entry of a map.
@@ -180,10 +190,7 @@ pub(crate) fn fill_new(card: &mut Card, new: &NewProfile) {
 /// Puts the patch on the card: the fields that are `Some` are set, the others stay.
 pub(crate) fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<()> {
     if let Some(name) = &patch.name {
-        let name = name_of(name)?;
-        let n = card.name.get_or_insert_with(Default::default);
-        n.full = Some(name.to_owned());
-        n.components.clear();
+        put_name(card, name_of(name)?);
     }
     put_firsts(
         card,

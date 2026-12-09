@@ -1,6 +1,7 @@
-//! Whether a text that comes back from an input is the address it was filled with.
+//! Whether a text that comes back from an input is the text it was filled with (the name, the address).
 //!
-//! Pattern: Value Object ([`ShownAddress`]: the shown text of an address, which says itself whether a sent text is it). The
+//! Pattern: Value Object ([`ShownText`]: the text a form shows for a structured value, which says itself whether a sent text is
+//! it; sent back, it must not replace the text or cost the parts behind it). The
 //! commands format has no multi-line input, so a one-line input may hand a multi-line address back with its line breaks
 //! dropped or turned into blanks; that is no change. Deviation: none.
 
@@ -14,10 +15,10 @@ fn lines(text: &str) -> Vec<String> {
     .collect()
 }
 
-/// The text an address is shown with (`full`, or its parts joined).
-pub(crate) struct ShownAddress(Vec<String>);
+/// The text a name or an address is shown with (`full`, or its parts joined).
+pub(crate) struct ShownText(Vec<String>);
 
-impl ShownAddress {
+impl ShownText {
     pub(crate) fn new(text: &str) -> Self {
         Self(lines(text))
     }
@@ -45,11 +46,11 @@ impl ShownAddress {
 
 #[cfg(test)]
 mod tests {
-    use super::ShownAddress;
+    use super::ShownText;
 
     #[test]
     fn dropped_or_blanked_line_breaks_are_the_same_text() {
-        let shown = ShownAddress::new("Road 1 \r\n12345  Town\n\nLand");
+        let shown = ShownText::new("Road 1 \r\n12345  Town\n\nLand");
         for sent in [
             "Road 1 12345 Town Land",
             "Road 112345  TownLand",
@@ -62,7 +63,7 @@ mod tests {
 
     #[test]
     fn any_other_text_is_a_change() {
-        let shown = ShownAddress::new("Road 1 2\nTown");
+        let shown = ShownText::new("Road 1 2\nTown");
         for sent in [
             "Road 12 Town",
             "Road1 2 Town",

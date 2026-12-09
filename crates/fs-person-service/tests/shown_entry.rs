@@ -258,3 +258,42 @@ async fn clearing_an_organization_leaves_no_title_pointing_at_it() {
         assert_eq!(card["titles"]["t2"]["organizationId"], "o2");
     });
 }
+
+/// The edit dialog sends the name back as the record serves it, stored (`full`) or composed from the parts: the name stays as it
+/// is, with its parts. Another name replaces them.
+#[tokio::test(flavor = "current_thread")]
+async fn an_unchanged_name_keeps_its_parts() {
+    let parts = json!([
+        {"kind": "surname", "value": "Doe"},
+        {"kind": "given", "value": "Jane"}
+    ]);
+    let names = [
+        json!({"full": "Jane Doe", "components": parts}),
+        json!({"components": parts}),
+        json!({"components": parts, "isOrdered": true, "defaultSeparator": ", "}),
+        json!({"components": [
+            {"kind": "given", "value": "Jane"},
+            {"kind": "separator", "value": "-"},
+            {"kind": "given2", "value": "Ann"}
+        ], "isOrdered": true, "defaultSeparator": ""}),
+    ];
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Before")]).await;
+        let id = id_of(&made.record);
+        for name in names {
+            let before = rewrite(&repo, id, |c| put(c, &json!({"name": name}))).await;
+            let shown = served(source, &made.record, "name").await.remove(0);
+            let same = [("name", shown.as_str())];
+            let done = invoke(source, COMMAND_UPDATE, &made.record, &same).await;
+            assert!(!done.failed, "{done:?}");
+            let after = repo.get(id).await.unwrap().unwrap().card;
+            assert_eq!(after.name, before.card.name, "{shown:?}");
+        }
+        let other = [("name", "John Roe")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &other).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap().card.to_value();
+        assert_eq!(after["name"]["full"], "John Roe");
+        assert!(after["name"].get("components").is_none());
+    });
+}

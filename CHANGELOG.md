@@ -22,6 +22,9 @@ Fix: saving from a one-line input no longer counts a multi-line address as chang
 Fix: clearing the organization no longer leaves a title pointing at it: its `organizationId` is removed, the title stays. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Wird die Organisation geleert, zeigt kein Titel mehr auf sie: der Verweis entfällt, der Titel bleibt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
+Fix: `person.update` with the name the forms show (stored, or composed from its parts) no longer replaces it and no longer removes the parts (given name, surname ...). Another name behaves as before. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Wird beim Speichern der angezeigte Name unverändert zurückgeschickt (gespeichert oder aus den Teilen zusammengesetzt), bleiben Name und Teile (Vorname, Nachname ...) erhalten. Ein anderer Name wirkt wie bisher. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.5.0
 
 Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).

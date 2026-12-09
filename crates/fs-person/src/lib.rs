@@ -33,7 +33,7 @@ mod row;
 mod sample;
 mod sample_data;
 mod shown;
-mod shown_address;
+mod shown_text;
 mod store;
 mod values;
 
