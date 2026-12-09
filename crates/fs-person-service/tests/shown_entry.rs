@@ -181,3 +181,35 @@ async fn an_entry_without_text_is_never_written_over() {
         );
     });
 }
+
+/// The address input is one line: a multi-line address that comes back with its line breaks dropped or turned into blanks keeps
+/// its text and its parts; another text replaces them.
+#[tokio::test(flavor = "current_thread")]
+async fn a_one_line_input_keeps_a_multi_line_address() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Two Lines")]).await;
+        let id = id_of(&made.record);
+        let before = rewrite(&repo, id, |c| {
+            put(
+                c,
+                &json!({"addresses": {"a1": {
+                    "full": "Long Road 1\n12345 Town",
+                    "components": [{"kind": "locality", "value": "Town"}]
+                }}}),
+            );
+        })
+        .await;
+        for sent in ["Long Road 1 12345 Town", "Long Road 112345 Town"] {
+            let done = invoke(source, COMMAND_UPDATE, &made.record, &[("address", sent)]).await;
+            assert!(!done.failed, "{done:?}");
+            let after = repo.get(id).await.unwrap().unwrap().card;
+            assert_eq!(after.addresses, before.card.addresses, "{sent:?}");
+        }
+        let other = [("address", "Long Road 2 12345 Town")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &other).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap().card.to_value();
+        assert_eq!(after["addresses"]["a1"]["full"], "Long Road 2 12345 Town");
+        assert!(after["addresses"]["a1"].get("components").is_none());
+    });
+}

@@ -16,6 +16,9 @@ The edit dialog opens with the stored e-mail, phone, organization, title and add
 Fix: editing or clearing an e-mail, phone or address could hit another entry than the one shown (the list showed the preferred one, `person.update` wrote the first by id). There is now one rule: the lowest `pref` first, then by id, and an entry without any text is left out. The list, the order of the values in `single-record` and `person.update` all follow it, so an address without text is no longer written over with the text of the next one. Organizations and titles have no `pref`; they go by id among those with a text. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Beim Ändern oder Leeren von E-Mail, Telefon oder Adresse konnte ein anderer Eintrag getroffen werden als der angezeigte. Jetzt gilt überall eine Regel: der kleinste `pref` zuerst, dann nach Id, Einträge ohne Text zählen nicht. Liste, Reihenfolge im Einzel-Eintrag und `person.update` folgen ihr; eine Adresse ohne Text wird nicht mehr mit dem Text der nächsten überschrieben. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
+Fix: saving from a one-line input no longer counts a multi-line address as changed when only its line breaks were dropped or turned into blanks (the text and the parts of the address stay). Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Beim Speichern aus einem einzeiligen Feld gilt eine mehrzeilige Adresse nicht mehr als geändert, wenn nur die Zeilenumbrüche fehlen oder zu Leerzeichen wurden (Text und Teile der Adresse bleiben). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.5.0
 
 Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).

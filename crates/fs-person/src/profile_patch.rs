@@ -10,6 +10,7 @@ use fs_objects::Result;
 
 use crate::fields::{address_text, shown_id};
 use crate::profile_write::{checked, name_of};
+use crate::shown_address::ShownAddress;
 use crate::{NewProfile, ProfilePatch};
 
 /// The next free id `<prefix><n>` of a map (`t1`, `a1` ...), as the card's own builders choose them.
@@ -117,7 +118,7 @@ fn put_address(card: &mut Card, text: &str) {
     // The text that is already shown changes nothing: a dialog may send it back unasked (it holds one of several addresses), and
     // that must not cost the parts of the address.
     let set = |a: &mut Address, t: &str| {
-        if address_text(a).as_deref().map(str::trim) != Some(t) {
+        if !address_text(a).is_some_and(|shown| ShownAddress::new(&shown).is_sent_back(t)) {
             a.full = Some(t.to_owned());
             a.components.clear();
         }
