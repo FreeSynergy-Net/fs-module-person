@@ -7,6 +7,7 @@ use fs_lib_jscontact::Card;
 use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
 use fs_objects::Result;
 
+use crate::fields::address_text;
 use crate::profile_write::{checked, name_of};
 use crate::{NewProfile, ProfilePatch};
 
@@ -106,9 +107,13 @@ fn put_title(card: &mut Card, text: &str) {
 }
 
 fn put_address(card: &mut Card, text: &str) {
+    // The text that is already shown changes nothing: a dialog may send it back unasked (it holds one of several addresses), and
+    // that must not cost the parts of the address.
     let set = |a: &mut Address, t: &str| {
-        a.full = Some(t.to_owned());
-        a.components.clear();
+        if address_text(a).as_deref().map(str::trim) != Some(t) {
+            a.full = Some(t.to_owned());
+            a.components.clear();
+        }
     };
     set_first(card, |c| &mut c.addresses, text, set, add_address);
 }
