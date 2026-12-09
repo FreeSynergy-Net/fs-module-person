@@ -88,7 +88,8 @@ pub fn profile_records(profiles: &[Profile], me: Option<&Anchor>) -> Vec<RecordV
 }
 
 /// The single record of `profile`: the head of its row, then every field of [`record_fields`] with one `Value` per item, all
-/// items of a field under the same path in the order of the card (`emails` twice for two e-mails); a field without value is left out.
+/// items of a field under the same path (`emails` twice for two e-mails), the shown one first (`fs_person::values_of`: the one an
+/// edit dialog takes and `person.update` writes); a field without value is left out.
 #[must_use]
 pub fn profile_record(profile: &Profile, me: Option<&Anchor>) -> RecordView {
     let mut view = head(&Row::project(profile, me));

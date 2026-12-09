@@ -11,9 +11,9 @@ mod crud_common;
 use std::collections::BTreeSet;
 
 use common::invoke;
-use crud_common::{create, id_of};
+use crud_common::{create, id_of, rewrite};
 use fs_module::{CommandKind, DeclaredCommand, read_commands};
-use fs_person::{MeRepo, ProfileRepo};
+use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
 use serde_json::Value;
 
@@ -101,10 +101,7 @@ async fn the_shown_address_sent_back_keeps_its_parts() {
         let made = create(source, &[("name", "Old Name"), ("address", "placeholder")]).await;
         let id = id_of(&made.record);
         // an address in parts, made behind the service, as an import would have
-        {
-            use fs_objects::{By, Store, Write};
-            let mut o = repo.0.get(id).await.unwrap().unwrap();
-            let mut card = repo.get(id).await.unwrap().unwrap().card;
+        let before = rewrite(&repo, id, |card| {
             let address = card.addresses.values_mut().next().unwrap();
             address.full = None;
             address.components = serde_json::from_value(serde_json::json!([
@@ -112,21 +109,8 @@ async fn the_shown_address_sent_back_keeps_its_parts() {
                 { "kind": "locality", "value": "Town" }
             ]))
             .unwrap();
-            o.content = card.to_value();
-            let a = repo.me().await.unwrap().unwrap();
-            let by = By::new(a.urn(), a.person_ref());
-            repo.0
-                .write_by(
-                    &by,
-                    vec![Write::Put {
-                        object: o,
-                        expect: None,
-                    }],
-                )
-                .await
-                .unwrap();
-        }
-        let before = repo.get(id).await.unwrap().unwrap();
+        })
+        .await;
         let shown = before.values("addresses").unwrap().remove(0);
         let done = invoke(source, COMMAND_UPDATE, &made.record, &[("address", &shown)]).await;
         assert!(!done.failed, "{done:?}");

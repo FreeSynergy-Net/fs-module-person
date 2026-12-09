@@ -1,13 +1,14 @@
 //! How a [`ProfilePatch`](crate::ProfilePatch) and the fields of a new profile are put on a card.
 //!
-//! Pattern: Strategy (one small rule per field of the card, `set_first`) – a field that repeats on the card (`emails`, `phones`,
-//! `organizations`, `titles`, `addresses`) is the FIRST entry of its map here; further entries stay as they are. Deviation: none.
+//! Pattern: Strategy (one small rule per field of the card, `set_shown`) – a field that repeats on the card (`emails`, `phones`,
+//! `organizations`, `titles`, `addresses`) is its SHOWN entry here (`shown.rs`, the same one the forms put first); further
+//! entries, and entries without a text, stay as they are. Deviation: none.
 
 use fs_lib_jscontact::Card;
 use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
 use fs_objects::Result;
 
-use crate::fields::address_text;
+use crate::fields::{address_text, shown_id};
 use crate::profile_write::{checked, name_of};
 use crate::{NewProfile, ProfilePatch};
 
@@ -37,16 +38,18 @@ fn add_address(card: &mut Card, text: &str) {
     card.addresses.insert(id, address);
 }
 
-/// Sets the first entry of a map to `text`, makes it if there is none, removes it if `text` is empty.
-fn set_first<T>(
+/// Sets the shown entry of `field` to `text`, makes one if none is shown, removes it if `text` is empty.
+fn set_shown<T>(
     card: &mut Card,
+    field: &str,
     map: fn(&mut Card) -> &mut Map<T>,
     text: &str,
     set: fn(&mut T, &str),
     add: fn(&mut Card, &str),
 ) {
+    let shown = shown_id(card, field);
     let entries = map(card);
-    match (entries.keys().next().cloned(), text.trim()) {
+    match (shown, text.trim()) {
         (Some(k), "") => {
             entries.remove(&k);
         }
@@ -61,8 +64,9 @@ fn set_first<T>(
 }
 
 fn put_email(card: &mut Card, text: &str) {
-    set_first(
+    set_shown(
         card,
+        "emails",
         |c| &mut c.emails,
         text,
         |e: &mut EmailAddress, t| t.clone_into(&mut e.address),
@@ -73,8 +77,9 @@ fn put_email(card: &mut Card, text: &str) {
 }
 
 fn put_phone(card: &mut Card, text: &str) {
-    set_first(
+    set_shown(
         card,
+        "phones",
         |c| &mut c.phones,
         text,
         |p: &mut Phone, t| t.clone_into(&mut p.number),
@@ -85,8 +90,9 @@ fn put_phone(card: &mut Card, text: &str) {
 }
 
 fn put_organization(card: &mut Card, text: &str) {
-    set_first(
+    set_shown(
         card,
+        "organizations",
         |c| &mut c.organizations,
         text,
         |o: &mut Organization, t| o.name = Some(t.to_owned()),
@@ -97,8 +103,9 @@ fn put_organization(card: &mut Card, text: &str) {
 }
 
 fn put_title(card: &mut Card, text: &str) {
-    set_first(
+    set_shown(
         card,
+        "titles",
         |c| &mut c.titles,
         text,
         |o: &mut Title, t| t.clone_into(&mut o.name),
@@ -115,10 +122,17 @@ fn put_address(card: &mut Card, text: &str) {
             a.components.clear();
         }
     };
-    set_first(card, |c| &mut c.addresses, text, set, add_address);
+    set_shown(
+        card,
+        "addresses",
+        |c| &mut c.addresses,
+        text,
+        set,
+        add_address,
+    );
 }
 
-/// Puts every given text with the rule of its field; the ONE list of the fields that are the first entry of a map.
+/// Puts every given text with the rule of its field; the ONE list of the fields that are the shown entry of a map.
 fn put_firsts(card: &mut Card, fields: [&Option<String>; 5]) {
     let puts = [
         put_email,

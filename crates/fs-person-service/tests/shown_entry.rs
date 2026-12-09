@@ -1,0 +1,183 @@
+//! A field with several entries: the one the list shows, the first one the record serves and the one `person.update` writes are
+//! the same entry.
+//!
+//! Pattern: Scenario test (against the real service).
+#![cfg(unix)]
+
+mod common;
+#[macro_use]
+mod crud_common;
+
+use common::{all, invoke, page_with};
+use crud_common::{create, id_of, rewrite};
+use fs_interfaces::formsource_capnp::form_source;
+use fs_person::ProfileRepo;
+use fs_person_service::{COMMAND_UPDATE, FORM_RECORD, FORM_ROWS};
+use serde_json::json;
+
+/// Two entries per field; where the field has a `pref`, the one with the HIGHER id is the preferred one.
+fn two_of_each() -> serde_json::Value {
+    json!({
+        "emails": {
+            "e1": {"address": "other@example.org", "pref": 2, "contexts": {"work": true}},
+            "e2": {"address": "shown@example.org", "pref": 1, "contexts": {"private": true}}
+        },
+        "phones": {
+            "p1": {"number": "tel:+1", "contexts": {"work": true}},
+            "p2": {"number": "tel:+2", "pref": 3}
+        },
+        "addresses": {
+            "a1": {"full": "Other Road 1", "pref": 9, "contexts": {"work": true}},
+            "a2": {"full": "Shown Road 2", "pref": 4}
+        },
+        "organizations": {"o1": {"name": "Shown Ltd"}, "o2": {"name": "Other Ltd"}},
+        "titles": {"t1": {"name": "Shown"}, "t2": {"name": "Other"}}
+    })
+}
+
+/// (parameter, field, the id of the shown entry)
+const SHOWN: [(&str, &str, &str); 5] = [
+    ("email", "emails", "e2"),
+    ("phone", "phones", "p2"),
+    ("address", "addresses", "a2"),
+    ("organization", "organizations", "o1"),
+    ("title", "titles", "t1"),
+];
+
+/// The card as JSON with the members of `entries` put over it.
+fn put(card: &mut fs_lib_jscontact::Card, entries: &serde_json::Value) {
+    let mut v = card.to_value();
+    for (k, e) in entries.as_object().unwrap() {
+        v[k] = e.clone();
+    }
+    *card = serde_json::from_value(v).unwrap();
+}
+
+/// The values of `field` the record form serves, in its order.
+async fn served(source: &form_source::Client, record: &str, field: &str) -> Vec<String> {
+    let one = page_with(source, FORM_RECORD, record, "", 0).await.unwrap();
+    all(&one.rows[0], field)
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_record_serves_first_what_the_list_shows() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Two Of Each")]).await;
+        rewrite(&repo, id_of(&made.record), |c| put(c, &two_of_each())).await;
+        for (field, first) in [
+            ("emails", "shown@example.org"),
+            ("phones", "tel:+2"),
+            ("addresses", "Shown Road 2"),
+            ("organizations", "Shown Ltd"),
+            ("titles", "Shown"),
+        ] {
+            let values = served(source, &made.record, field).await;
+            assert_eq!(values.len(), 2, "{field}");
+            assert_eq!(values[0], first, "{field}");
+        }
+        let list = page_with(source, FORM_ROWS, "", "", 10).await.unwrap();
+        assert_eq!(all(&list.rows[0], "emails"), ["shown@example.org"]);
+        assert_eq!(all(&list.rows[0], "phones"), ["tel:+2"]);
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_change_touches_only_the_shown_entry() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Two Of Each")]).await;
+        let id = id_of(&made.record);
+        let before = rewrite(&repo, id, |c| put(c, &two_of_each())).await;
+        let pairs = SHOWN.map(|(param, ..)| (param, "new@example.org"));
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &pairs).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap().card.to_value();
+        let mut expected = before.card.to_value();
+        expected["emails"]["e2"]["address"] = json!("new@example.org");
+        expected["phones"]["p2"]["number"] = json!("new@example.org");
+        expected["addresses"]["a2"]["full"] = json!("new@example.org");
+        expected["organizations"]["o1"]["name"] = json!("new@example.org");
+        expected["titles"]["t1"]["name"] = json!("new@example.org");
+        for (_, field, _) in SHOWN {
+            assert_eq!(after[field], expected[field], "{field}");
+        }
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn clearing_removes_only_the_shown_entry() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Two Of Each")]).await;
+        let id = id_of(&made.record);
+        let before = rewrite(&repo, id, |c| put(c, &two_of_each())).await;
+        let pairs = SHOWN.map(|(param, ..)| (param, ""));
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &pairs).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap().card.to_value();
+        let mut expected = before.card.to_value();
+        for (_, field, key) in SHOWN {
+            expected[field].as_object_mut().unwrap().remove(key);
+            assert_eq!(after[field], expected[field], "{field}");
+        }
+    });
+}
+
+/// Entries that hold no text (an address of a country only, an organisation of units only, a blank text) are shown nowhere, so
+/// no save writes over them or removes them.
+#[tokio::test(flavor = "current_thread")]
+async fn an_entry_without_text_is_never_written_over() {
+    connected!(source, repo, {
+        let made = create(source, &[("name", "Textless")]).await;
+        let id = id_of(&made.record);
+        let before = rewrite(&repo, id, |c| {
+            put(
+                c,
+                &json!({
+                    "addresses": {
+                        "a1": {"countryCode": "DE", "pref": 1},
+                        "a2": {"full": " ", "countryCode": "AT"},
+                        "a3": {"full": "Second Road 3"}
+                    },
+                    "organizations": {
+                        "o1": {"units": [{"name": "Unit"}]},
+                        "o2": {"name": "Named Ltd"}
+                    }
+                }),
+            );
+        })
+        .await;
+        assert_eq!(
+            served(source, &made.record, "addresses").await,
+            ["Second Road 3"]
+        );
+        // the dialog sends what it shows, unchanged: nothing of the card changes
+        let same = [("address", "Second Road 3"), ("organization", "Named Ltd")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &same).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap();
+        assert_eq!(after.card.addresses, before.card.addresses);
+        assert_eq!(after.card.organizations, before.card.organizations);
+        // clearing removes the shown ones; the textless stay
+        let none = [("address", ""), ("organization", "")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &none).await;
+        assert!(!done.failed, "{done:?}");
+        let after = repo.get(id).await.unwrap().unwrap().card;
+        assert_eq!(after.addresses.keys().collect::<Vec<_>>(), ["a1", "a2"]);
+        assert_eq!(after.organizations.keys().collect::<Vec<_>>(), ["o1"]);
+        // with nothing shown, a text is a new entry
+        let new = [("address", "New Road 4"), ("organization", "New Ltd")];
+        let done = invoke(source, COMMAND_UPDATE, &made.record, &new).await;
+        assert!(!done.failed, "{done:?}");
+        let card = repo.get(id).await.unwrap().unwrap().card;
+        assert_eq!(card.addresses.len(), 3);
+        assert_eq!(card.addresses["a1"], before.card.addresses["a1"]);
+        assert_eq!(card.addresses["a2"], before.card.addresses["a2"]);
+        assert_eq!(card.organizations["o1"], before.card.organizations["o1"]);
+        assert_eq!(
+            served(source, &made.record, "addresses").await,
+            ["New Road 4"]
+        );
+    });
+}

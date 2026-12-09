@@ -7,8 +7,10 @@
 
 use fs_types::BasicType;
 
-use fs_lib_jscontact::card::{Card, Map};
+use fs_lib_jscontact::card::Card;
 use fs_lib_jscontact::validate::KINDS;
+
+use crate::shown::in_order as each;
 
 /// One value of a field with the id it has in the card (`e1`); an id-less property uses `""`.
 pub(crate) type Read = (String, String);
@@ -34,13 +36,6 @@ fn one(value: Option<&String>) -> Vec<Read> {
 
 fn single(value: Option<String>) -> Vec<Read> {
     value.map(|v| (ONE.to_owned(), v)).into_iter().collect()
-}
-
-fn each<T>(items: &Map<T>, pick: impl Fn(&T) -> Option<String>) -> Vec<Read> {
-    items
-        .iter()
-        .filter_map(|(id, o)| pick(o).map(|v| (id.clone(), v)))
-        .collect()
 }
 
 /// The address of a medium the form shows: a picture. A sound (`kind: sound`) is no image and is not the form's to show,
@@ -128,6 +123,12 @@ pub(crate) const GENDERS: &[&str] = &[
     "masculine",
     "neuter",
 ];
+
+/// The id of the entry of `field` that is shown (the first one read, see `shown.rs`); `None` if the card shows none.
+pub(crate) fn shown_id(card: &Card, field: &str) -> Option<String> {
+    let row = table().into_iter().find(|f| f.name == field)?;
+    (row.read)(card).into_iter().next().map(|(id, _)| id)
+}
 
 /// All fields, in the order of the RFC sections.
 pub(crate) fn table() -> Vec<Field> {

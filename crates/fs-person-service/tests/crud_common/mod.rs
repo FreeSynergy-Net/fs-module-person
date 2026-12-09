@@ -1,8 +1,11 @@
-//! Shared by the crud tests: a service with "me" born, the id of a record, the refusal check, the create call.
+//! Shared by the crud tests: a service with "me" born, the id of a record, the refusal check, the create call, and a card changed
+//! behind the service.
 #![allow(dead_code, unused_macros)]
 
 use fs_interfaces::formsource_capnp::form_source;
-use fs_objects::ObjectId;
+use fs_lib_jscontact::Card;
+use fs_objects::{By, ObjectId, Store, Write};
+use fs_person::{MeRepo, Profile, ProfileRepo};
 use fs_person_service::COMMAND_PROFILE_CREATE;
 
 use crate::common::{Answer, invoke};
@@ -35,6 +38,26 @@ pub fn id_of(record: &str) -> ObjectId {
         .expect("urn:uuid")
         .parse()
         .unwrap()
+}
+
+/// Changes the card of a stored profile behind the service, as an import would have; answers the profile as it is then.
+pub async fn rewrite(
+    repo: &crate::common::Repo,
+    id: ObjectId,
+    change: impl FnOnce(&mut Card),
+) -> Profile {
+    let mut o = repo.0.get(id).await.unwrap().unwrap();
+    let mut card = repo.get(id).await.unwrap().unwrap().card;
+    change(&mut card);
+    o.content = card.to_value();
+    let a = repo.me().await.unwrap().unwrap();
+    let by = By::new(a.urn(), a.person_ref());
+    let write = Write::Put {
+        object: o,
+        expect: None,
+    };
+    repo.0.write_by(&by, vec![write]).await.unwrap();
+    repo.get(id).await.unwrap().unwrap()
 }
 
 pub fn refused(a: &Answer, kind: &str) {

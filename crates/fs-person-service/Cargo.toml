@@ -59,6 +59,7 @@ name = "sample_client"
 required-features = ["client"]
 
 [dev-dependencies]
+fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
 # `test-support`: a test folder stands in for the system places (tests only, no program switches it on).
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", features = ["test-support"] }
 # tests/packed_texts.rs: the packer of `fs-blueprint package module` and the loader a linked program reads the words with.

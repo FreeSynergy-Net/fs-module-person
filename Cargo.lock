@@ -874,6 +874,7 @@ dependencies = [
  "fs-components-words",
  "fs-interfaces",
  "fs-kernel-service-kit",
+ "fs-lib-jscontact",
  "fs-module",
  "fs-objects",
  "fs-person",

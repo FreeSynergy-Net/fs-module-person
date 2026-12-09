@@ -32,6 +32,7 @@ mod repo;
 mod row;
 mod sample;
 mod sample_data;
+mod shown;
 mod store;
 mod values;
 

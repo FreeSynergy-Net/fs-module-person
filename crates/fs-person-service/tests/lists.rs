@@ -159,7 +159,7 @@ async fn pages_with_a_cursor_join_to_the_list_and_never_show_a_group() {
     .await;
 }
 
-/// One profile as a whole: several e-mails and phones come as the same path repeated, in the order of the card; `describes`
+/// One profile as a whole: several e-mails and phones come as the same path repeated, the preferred one first; `describes`
 /// is the anchor; `uid` and `prodId` are not sent; a card that is no person is still readable by its id.
 #[tokio::test(flavor = "current_thread")]
 async fn the_single_record_repeats_the_values_of_a_field() {
