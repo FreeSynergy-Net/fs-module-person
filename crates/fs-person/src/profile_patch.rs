@@ -6,7 +6,7 @@
 
 use fs_lib_jscontact::Card;
 use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
-use fs_objects::Result;
+use fs_objects::{Error, Result};
 
 use crate::fields::{address_text, name_text, shown_id};
 use crate::profile_write::{checked, name_of};
@@ -100,6 +100,31 @@ fn unlink_titles(card: &mut Card, gone: &str) {
     }
 }
 
+/// The titles whose `organizationId` names no organization of the card: `(title id, organization id)`.
+fn dangling_titles(card: &Card) -> Vec<(String, String)> {
+    card.titles
+        .iter()
+        .filter_map(|(id, title)| {
+            let org = title.organization_id.as_deref()?;
+            (!card.organizations.contains_key(org)).then(|| (id.clone(), org.to_owned()))
+        })
+        .collect()
+}
+
+/// Fail closed: a change never leaves a title that points at an organization the card does not have (a cleared one, whose id a
+/// later organization would inherit). A link that was already dangling before the change is foreign data and not made worse.
+fn no_new_dangling(before: &[(String, String)], card: &Card) -> Result<()> {
+    match dangling_titles(card)
+        .into_iter()
+        .find(|d| !before.contains(d))
+    {
+        None => Ok(()),
+        Some((title, org)) => Err(Error::Invalid(format!(
+            "the title {title} would point at the organization {org}, which the card does not have"
+        ))),
+    }
+}
+
 fn put_organization(card: &mut Card, text: &str) {
     let shown = shown_id(card, "organizations");
     set_shown(
@@ -189,6 +214,7 @@ pub(crate) fn fill_new(card: &mut Card, new: &NewProfile) {
 
 /// Puts the patch on the card: the fields that are `Some` are set, the others stay.
 pub(crate) fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<()> {
+    let dangling_before = dangling_titles(card);
     if let Some(name) = &patch.name {
         put_name(card, name_of(name)?);
     }
@@ -203,5 +229,39 @@ pub(crate) fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<
         ],
     );
     card.updated = Some(now.to_owned());
+    no_new_dangling(&dangling_before, card)?;
     checked(card)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{dangling_titles, no_new_dangling};
+    use fs_lib_jscontact::Card;
+    use serde_json::json;
+
+    fn card(titles: &serde_json::Value, organizations: &serde_json::Value) -> Card {
+        serde_json::from_value(json!({
+            "@type": "Card", "version": "1.0", "uid": "u1",
+            "name": {"@type": "Name", "full": "Ada"},
+            "titles": titles, "organizations": organizations
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_title_that_points_at_a_missing_organization_is_refused_if_the_change_made_it() {
+        let linked = json!({"t1": {"@type": "Title", "name": "Chair", "organizationId": "o1"}});
+        let with = card(
+            &linked,
+            &json!({"o1": {"@type": "Organization", "name": "X"}}),
+        );
+        let without = card(&linked, &json!({}));
+        assert!(dangling_titles(&with).is_empty());
+        let before = dangling_titles(&with);
+        let err = no_new_dangling(&before, &without).unwrap_err().to_string();
+        assert!(err.contains("t1") && err.contains("o1"), "{err}");
+        // counter-proof: the same card in the same state as before is no new fault (foreign data is not made worse)
+        assert!(no_new_dangling(&dangling_titles(&without), &without).is_ok());
+        assert!(no_new_dangling(&before, &with).is_ok());
+    }
 }
