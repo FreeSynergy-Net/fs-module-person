@@ -186,7 +186,8 @@ async fn the_single_record_repeats_the_values_of_a_field() {
         let allowed = record_fields();
         for (path, _) in &r.2 {
             assert!(
-                ["label", "state", "media"].contains(&path.as_str()) || allowed.contains(path),
+                ["label", "state", "media", "rev"].contains(&path.as_str())
+                    || allowed.contains(path),
                 "{path}"
             );
         }

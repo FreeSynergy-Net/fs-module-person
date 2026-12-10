@@ -116,10 +116,14 @@ async fn pages_of_any_size_join_to_the_whole_list() {
 async fn the_sample_is_in_the_order_of_the_store_and_always_the_same() {
     let (store, sample, again) = (seeded().await, SampleRepo::new(), SampleRepo::new());
     for (offset, limit) in [(0, 11), (0, 3), (3, 3), (9, 5), (11, 5)] {
-        let (a, b) = (
+        let (mut a, b) = (
             store.page(offset, limit).await.unwrap(),
             sample.page(offset, limit).await.unwrap(),
         );
+        // the sample is not stored: its revision is 0, the store counts the writes of its own
+        for p in &mut a {
+            p.rev = fs_types::Revision(0);
+        }
         assert_eq!(a, b, "{offset}+{limit}");
         assert_eq!(b, again.page(offset, limit).await.unwrap());
     }

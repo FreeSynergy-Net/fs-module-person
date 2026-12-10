@@ -116,13 +116,15 @@ fn only_what_the_service_does_is_declared() {
     for key in ["person.update", "person.delete"] {
         assert!(!names(&command(key)).iter().any(|n| n == "id"), "{key}");
     }
-    assert!(
-        command("person.update")["params"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|p| p.get("required").is_none())
-    );
+    // the revision as read is the one parameter that is needed: the fields are all optional
+    let needed: Vec<_> = command("person.update")["params"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|p| p.get("required").is_some())
+        .map(|p| p["path"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(needed, ["rev"]);
 }
 
 #[test]
@@ -237,7 +239,16 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         }
     }
     let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
-    assert!(delete.params.is_empty());
+    assert_eq!(
+        delete
+            .params
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect::<Vec<_>>(),
+        ["rev"],
+        "delete takes the revision as read and nothing else"
+    );
+    assert!(delete.params[0].required);
     let create = read
         .iter()
         .find(|c| c.key == "person.profile.create")

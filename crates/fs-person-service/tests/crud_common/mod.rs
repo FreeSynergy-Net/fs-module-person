@@ -73,7 +73,9 @@ pub async fn create(source: &form_source::Client, pairs: &[(&str, &str)]) -> Ans
 pub async fn rev_of(repo: &crate::common::Repo, record: &str) -> String {
     let id = record
         .strip_prefix("urn:uuid:")
-        .and_then(|r| r.parse().ok());
+        .unwrap_or(record)
+        .parse()
+        .ok();
     match id {
         Some(id) => repo
             .get(id)

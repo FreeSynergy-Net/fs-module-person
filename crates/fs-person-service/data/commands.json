@@ -164,7 +164,6 @@
           "type": "text"
         },
         {
-          "field": "rev",
           "hint": "person.hint.rev",
           "label": "person.param.rev",
           "order": 7,
@@ -191,7 +190,6 @@
       "object": "Profile",
       "params": [
         {
-          "field": "rev",
           "hint": "person.hint.rev",
           "label": "person.param.rev",
           "order": 1,

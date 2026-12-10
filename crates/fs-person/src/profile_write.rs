@@ -101,7 +101,7 @@ pub enum Written<T> {
     /// There is no profile with that id; nothing was written.
     Unknown,
     /// The profile changed after the caller read it; nothing was written.
-    Stale(Stale),
+    Stale(Box<Stale>),
 }
 
 impl<T> Written<T> {
@@ -299,7 +299,7 @@ pub(crate) async fn update_in<S: Store + ?Sized>(
         })),
         Answer::Clash(by, paths) => Ok(stale_of(store, id, by, paths)
             .await?
-            .map_or(Written::Unknown, Written::Stale)),
+            .map_or(Written::Unknown, |stale| Written::Stale(Box::new(stale)))),
     }
 }
 
@@ -319,7 +319,7 @@ pub(crate) async fn delete_in<S: Store + ?Sized>(
                 Answer::Recorded(_) => Ok(Written::Done(())),
                 Answer::Clash(by, paths) => Ok(stale_of(store, id, by, paths)
                     .await?
-                    .map_or(Written::Unknown, Written::Stale)),
+                    .map_or(Written::Unknown, |stale| Written::Stale(Box::new(stale)))),
             }
         }
         _ => Ok(Written::Unknown),

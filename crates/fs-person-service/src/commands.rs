@@ -263,6 +263,8 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
 ) -> Result<Applied, Refusal> {
     let mut got = text_args(&c.args, &UPDATE_ARGS)?;
     let id = chosen(c)?;
+    // the sample data is read only whatever else is wrong with the call
+    writable(repo)?;
     let expected = expected(&mut got)?;
     let patch = ProfilePatch {
         name: got.remove("name"),
@@ -280,7 +282,6 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
     if patch.name.as_deref().is_some_and(|n| n.trim().is_empty()) {
         return Err(bad("`name` is empty: a profile needs a name"));
     }
-    writable(repo)?;
     match repo
         .update_profile(&by_of(cx), id, expected, patch)
         .await
@@ -300,6 +301,7 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
 ) -> Result<Applied, Refusal> {
     let mut got = text_args(&c.args, &DELETE_ARGS)?;
     let id = chosen(c)?;
+    writable(repo)?;
     let expected = expected(&mut got)?;
     if let Some(me) = repo.me().await.map_err(|e| broken(&e))?
         && me.id == id
@@ -310,7 +312,6 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
             "the one person of this installation (me) is never deleted",
         ));
     }
-    writable(repo)?;
     match repo
         .delete_profile(&by_of(cx), id, expected)
         .await
