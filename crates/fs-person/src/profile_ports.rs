@@ -42,17 +42,19 @@ macro_rules! profile_ports {
                 &self,
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
+                expected: fs_types::Revision,
                 patch: crate::ProfilePatch,
-            ) -> fs_objects::Result<Option<crate::Profile>> {
-                crate::profile_write::update_in(&self.0, by, id, patch).await
+            ) -> fs_objects::Result<crate::Written<crate::Profile>> {
+                crate::profile_write::update_in(&self.0, by, id, expected, patch).await
             }
 
             async fn delete_profile(
                 &self,
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
-            ) -> fs_objects::Result<bool> {
-                crate::profile_write::delete_in(&self.0, by, id).await
+                expected: fs_types::Revision,
+            ) -> fs_objects::Result<crate::Written<()>> {
+                crate::profile_write::delete_in(&self.0, by, id, expected).await
             }
         }
     };

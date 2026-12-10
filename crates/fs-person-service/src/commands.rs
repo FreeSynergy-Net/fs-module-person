@@ -13,9 +13,11 @@
 use std::collections::BTreeMap;
 
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
+use fs_kernel_service_kit::change::{Seen, clash};
 use fs_objects::{By, ObjectId};
-use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch};
+use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, RevisionWire as _, Stale, Written};
 use fs_types::BasicValue as _;
+use fs_types::Revision;
 
 use crate::forms::{broken, refuse};
 use crate::mine::describing_me;
@@ -42,9 +44,22 @@ pub const CREATE_ARGS: [&str; 7] = [
     "describes",
 ];
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
-pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
-/// The arguments `person.delete` takes: none, the profile is the record.
-pub const DELETE_ARGS: [&str; 0] = [];
+pub const UPDATE_ARGS: [&str; 7] = [
+    "name",
+    "email",
+    "phone",
+    "organization",
+    "title",
+    "address",
+    REV_ARG,
+];
+/// The arguments `person.delete` takes: only the revision the dialog read; the profile is the record.
+pub const DELETE_ARGS: [&str; 1] = [REV_ARG];
+
+/// The argument that names the revision of the record the caller READ (`rev` of the answers of `single-record` and `rows`): the
+/// text of an existing revision, taken once into a `Revision`. `person.update` and `person.delete` need it; a missing or
+/// malformed one is `bad-arguments`, and a record that moved on since answers `conflict` (409) and is not written.
+pub const REV_ARG: &str = crate::rows::REV;
 
 /// The arguments `person.facts` takes: none, the person is the record.
 pub const FACTS_ARGS: [&str; 0] = [];
@@ -93,6 +108,31 @@ pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
         ));
     }
     Ok(())
+}
+
+/// The revision the caller read, from the argument [`REV_ARG`]: parsed ONCE here, at the edge. Without one (or with one that is not
+/// the text of a revision) the call is refused before anything is read or written.
+fn expected(got: &mut BTreeMap<String, String>) -> Result<Revision, Refusal> {
+    let text = got
+        .remove(REV_ARG)
+        .ok_or_else(|| bad("no `rev`: send the revision of the record as the dialog read it"))?;
+    Revision::from_wire(&text)
+        .ok_or_else(|| bad("`rev` is the revision of the record as read (decimal digits only)"))
+}
+
+/// The refusal of a write on a record that moved on: 409 with the last change; the detail names the CURRENT revision, and the
+/// record itself is read again by the dialog (`single-record`, scope = the record).
+fn conflict(stale: &Stale) -> Refusal {
+    let seen = Seen {
+        object: format!("urn:uuid:{}", stale.current.id),
+        undoes: None,
+    };
+    let mut refusal = clash(&stale.by, &seen, &stale.paths);
+    refusal.detail = format!(
+        "the record was changed since it was read; it is now at rev {}: read it again",
+        stale.current.rev.wire()
+    );
+    refusal
 }
 
 /// `person.profile.create` is about the set: the new profile has no record yet.
@@ -223,6 +263,7 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
 ) -> Result<Applied, Refusal> {
     let mut got = text_args(&c.args, &UPDATE_ARGS)?;
     let id = chosen(c)?;
+    let expected = expected(&mut got)?;
     let patch = ProfilePatch {
         name: got.remove("name"),
         email: got.remove("email"),
@@ -240,12 +281,15 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         return Err(bad("`name` is empty: a profile needs a name"));
     }
     writable(repo)?;
-    let profile = repo
-        .update_profile(&by_of(cx), id, patch)
+    match repo
+        .update_profile(&by_of(cx), id, expected, patch)
         .await
         .map_err(|e| store_failed(&e))?
-        .ok_or_else(|| no_profile(id))?;
-    Ok(made(&profile, "profile-updated"))
+    {
+        Written::Done(profile) => Ok(made(&profile, "profile-updated")),
+        Written::Stale(stale) => Err(conflict(&stale)),
+        _ => Err(no_profile(id)),
+    }
 }
 
 /// `person.delete`: the chosen record. "Me" is never deleted.
@@ -254,8 +298,9 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
     cx: &Context,
     c: &Invocation,
 ) -> Result<Applied, Refusal> {
-    text_args(&c.args, &DELETE_ARGS)?;
+    let mut got = text_args(&c.args, &DELETE_ARGS)?;
     let id = chosen(c)?;
+    let expected = expected(&mut got)?;
     if let Some(me) = repo.me().await.map_err(|e| broken(&e))?
         && me.id == id
     {
@@ -266,12 +311,14 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
         ));
     }
     writable(repo)?;
-    let gone = repo
-        .delete_profile(&by_of(cx), id)
+    match repo
+        .delete_profile(&by_of(cx), id, expected)
         .await
-        .map_err(|e| store_failed(&e))?;
-    if !gone {
-        return Err(no_profile(id));
+        .map_err(|e| store_failed(&e))?
+    {
+        Written::Done(()) => {}
+        Written::Stale(stale) => return Err(conflict(&stale)),
+        _ => return Err(no_profile(id)),
     }
     let mut done = Applied::default();
     "profile-deleted".clone_into(&mut done.text);

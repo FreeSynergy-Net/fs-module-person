@@ -6,6 +6,7 @@
 
 use fs_lib_jscontact::Card;
 use fs_objects::{Error, ObjectId, Result, StoredObject};
+use fs_types::Revision;
 
 use crate::describe::DESCRIBES;
 use crate::values::values_of;
@@ -31,6 +32,8 @@ pub struct Profile {
     pub describes: Option<String>,
     /// Whether the envelope marks it sensitive (ADR 0029).
     pub sensitive: bool,
+    /// The revision of the stored record (counts its writes; `0` for one that is not stored yet). A change names the one it read.
+    pub rev: Revision,
 }
 
 impl Profile {
@@ -52,6 +55,7 @@ impl Profile {
             card,
             describes: o.envelope.describes.clone(),
             sensitive: !o.envelope.sensitive.is_empty(),
+            rev: Revision(o.rev),
         })
     }
 

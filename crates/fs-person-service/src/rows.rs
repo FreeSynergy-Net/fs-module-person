@@ -7,11 +7,15 @@
 
 use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
 use fs_interfaces::module::{RecordView, Value};
-use fs_person::{Anchor, Profile, ProfileType, Row, State};
+use fs_person::{Anchor, Profile, ProfileType, RevisionWire as _, Row, State};
 use fs_types::{CheckedName as _, DescribesType as _};
 
 /// The picture of a profile (the `preview` channel of both forms).
 pub const MEDIA: &str = "media";
+
+/// The revision of the record as read (`rev`): the text of the existing revision, which `person.update` and `person.delete` send
+/// back as the argument of the same name. Both profile views carry it, the anchor and the persons have none of their own.
+pub const REV: &str = "rev";
 
 /// The fields the single record sends that are not the card's own table row: the table minus `uid` and `prodId` (the module's
 /// bookkeeping, ENTSCHEID person-frontend section 1) and minus the picture (it is the `preview`), plus `describes`.
@@ -58,12 +62,13 @@ pub(crate) fn put_mark(view: &mut RecordView, mark: Option<&MarkKey>) {
     }
 }
 
-fn head(row: &Row) -> RecordView {
+fn head(row: &Row, profile: &Profile) -> RecordView {
     let mut view = RecordView::default();
     view.id = format!("urn:uuid:{}", row.id);
     view.values = vec![
         Value::new("label", &row.label),
         Value::new("state", state_word(row.state)),
+        Value::new(REV, &profile.rev.wire()),
     ];
     if let Some(p) = &row.preview {
         view.values.push(Value::new(MEDIA, p));
@@ -79,7 +84,7 @@ pub fn profile_records(profiles: &[Profile], me: Option<&Anchor>) -> Vec<RecordV
         .iter()
         .map(|p| {
             let row = Row::project(p, me);
-            let mut view = head(&row);
+            let mut view = head(&row, p);
             view.values
                 .extend(row.columns.iter().map(|(c, v)| Value::new(c, v)));
             view
@@ -92,7 +97,7 @@ pub fn profile_records(profiles: &[Profile], me: Option<&Anchor>) -> Vec<RecordV
 /// edit dialog takes and `person.update` writes); a field without value is left out.
 #[must_use]
 pub fn profile_record(profile: &Profile, me: Option<&Anchor>) -> RecordView {
-    let mut view = head(&Row::project(profile, me));
+    let mut view = head(&Row::project(profile, me), profile);
     for field in record_fields() {
         for text in profile.values(&field).unwrap_or_default() {
             view.values.push(Value::new(&field, &text));

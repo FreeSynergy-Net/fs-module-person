@@ -111,12 +111,18 @@ impl crate::ProfileWrite for SampleRepo {
         &self,
         _: &fs_objects::By,
         _: ObjectId,
+        _: fs_types::Revision,
         _: crate::ProfilePatch,
-    ) -> Result<Option<Profile>> {
+    ) -> Result<crate::Written<Profile>> {
         Err(read_only())
     }
 
-    async fn delete_profile(&self, _: &fs_objects::By, _: ObjectId) -> Result<bool> {
+    async fn delete_profile(
+        &self,
+        _: &fs_objects::By,
+        _: ObjectId,
+        _: fs_types::Revision,
+    ) -> Result<crate::Written<()>> {
         Err(read_only())
     }
 }
