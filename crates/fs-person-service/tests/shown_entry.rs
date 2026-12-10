@@ -258,28 +258,6 @@ async fn clearing_an_organization_leaves_no_title_pointing_at_it() {
     });
 }
 
-/// A link that is already dangling in foreign data (a title whose organization is not on the card) is not made worse and does not
-/// lock the card: another field changes, the link stays as it was. (A change that WOULD leave a title pointing at a missing
-/// organization is refused: the unit row of `profile_patch.rs`; the clearing above unlinks first, so it never gets there.)
-#[tokio::test(flavor = "current_thread")]
-async fn a_foreign_dangling_title_link_is_not_made_worse() {
-    connected!(source, repo, {
-        let made = create(source, &[("name", "Dangling")]).await;
-        let id = id_of(&made.record);
-        rewrite(&repo, id, |c| {
-            put(
-                c,
-                &json!({"titles": {"t1": {"name": "Chair", "organizationId": "o9"}}}),
-            );
-        })
-        .await;
-        let done = update(source, &repo, &made.record, &[("phone", "1")]).await;
-        assert!(!done.failed, "{done:?}");
-        let card = repo.get(id).await.unwrap().unwrap().card.to_value();
-        assert_eq!(card["titles"]["t1"]["organizationId"], "o9");
-    });
-}
-
 /// The edit dialog sends the name back as the record serves it, stored (`full`) or composed from the parts: the name stays as it
 /// is, with its parts. Another name replaces them.
 #[tokio::test(flavor = "current_thread")]

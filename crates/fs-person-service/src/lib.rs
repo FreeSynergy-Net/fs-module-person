@@ -40,6 +40,7 @@ mod people_search_tests;
 mod profile_handlers;
 #[cfg(all(test, feature = "maker"))]
 mod proofs_tests;
+mod rev_arg;
 mod rows;
 mod rules;
 mod search;

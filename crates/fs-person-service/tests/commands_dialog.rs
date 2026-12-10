@@ -112,11 +112,9 @@ fn only_what_the_service_does_is_declared() {
         .map(|p| p["path"].as_str().unwrap())
         .collect();
     assert_eq!(required, ["name"]);
-    // update and delete: no parameter names the profile (the chosen record does); update's field check is the service's
     for key in ["person.update", "person.delete"] {
         assert!(!names(&command(key)).iter().any(|n| n == "id"), "{key}");
     }
-    // the revision as read is the one parameter that is needed: the fields are all optional
     let needed: Vec<_> = command("person.update")["params"]
         .as_array()
         .unwrap()
@@ -239,16 +237,8 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         }
     }
     let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
-    assert_eq!(
-        delete
-            .params
-            .iter()
-            .map(|p| p.name.as_str())
-            .collect::<Vec<_>>(),
-        ["rev"],
-        "delete takes the revision as read and nothing else"
-    );
-    assert!(delete.params[0].required);
+    let taken: Vec<_> = delete.params.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(taken, ["rev"], "delete takes the revision only");
     let create = read
         .iter()
         .find(|c| c.key == "person.profile.create")

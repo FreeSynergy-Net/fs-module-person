@@ -256,8 +256,8 @@ mod tests {
             &json!({"o1": {"@type": "Organization", "name": "X"}}),
         );
         let without = card(&linked, &json!({}));
-        assert!(dangling_titles(&with).is_empty());
         let before = dangling_titles(&with);
+        assert_eq!(before.len(), 0);
         let err = no_new_dangling(&before, &without).unwrap_err().to_string();
         assert!(err.contains("t1") && err.contains("o1"), "{err}");
         // counter-proof: the same card in the same state as before is no new fault (foreign data is not made worse)

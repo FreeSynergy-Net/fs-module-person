@@ -102,14 +102,25 @@ fn tmp() -> tempfile::TempDir {
     tempfile::Builder::new().prefix("fs").tempdir().unwrap()
 }
 
+/// The first question starts the service, which has no "me" (the binary never births it): the client reads the lack as `NoMe`
+/// and creates nothing. The person then makes "me" in the module (`me.create`, the real account flow); from then on the client
+/// reads it.
+fn started_with_me(owner: &PersonServiceOwner, stop: &Stop) -> fs_types::PersonRef {
+    let first = owner.owner();
+    assert!(matches!(first, Err(OwnerProblem::NoMe { .. })), "{first:?}");
+    let made = create_me(&stop.0);
+    let me = owner.owner().expect("the client reads the made me");
+    assert_eq!(made, me.id.canonical());
+    me
+}
+
 /// P1 (client): the contract of `LocalOwner` (the three rules) holds against the real service; two questions, one id; and the
-/// id is the one of the module, which the client did not make (the service made it at its first start).
+/// id is the one of the module, which the client did not make (the person made it with `me.create`).
 #[test]
 fn p1_client_owner_passes_the_contract() {
     let dir = tmp();
     let (owner, stop) = owner_in(dir.path());
-    // The first question starts the service, which births "me" itself at its start; the client only reads it.
-    let me = owner.owner().expect("the service made me at its start");
+    let me = started_with_me(&owner, &stop);
     check(&owner).unwrap();
     assert_eq!(owner.owner().unwrap(), me, "two questions, one id");
     assert_eq!(
@@ -119,21 +130,21 @@ fn p1_client_owner_passes_the_contract() {
     );
 }
 
-/// The client never creates: asking many times changes nothing; the one anchor is the one the service made at its start, and
-/// `me.create` afterwards finds it (`me-exists`), it is never a second one.
+/// The client never creates: asking many times before "me" exists makes none (`NoMe` every time), and the one anchor is the one
+/// `me.create` made; a second `me.create` finds it, it is never a second one.
 #[test]
 fn p1_client_never_creates() {
     let dir = tmp();
     let (owner, stop) = owner_in(dir.path());
-    let first = owner.owner().expect("the service made me at its start");
     for _ in 0..3 {
-        assert_eq!(owner.owner().unwrap(), first);
+        let got = owner.owner();
+        assert!(matches!(got, Err(OwnerProblem::NoMe { .. })), "{got:?}");
     }
-    assert_eq!(
-        create_me(&stop.0),
-        first.id.canonical(),
-        "the anchor of the start is the only anchor"
-    );
+    let made = create_me(&stop.0);
+    for _ in 0..3 {
+        assert_eq!(owner.owner().unwrap().id.canonical(), made);
+    }
+    assert_eq!(create_me(&stop.0), made, "the made anchor is the only one");
 }
 
 /// P8: no program file to start → `Unreachable`, with a reason.

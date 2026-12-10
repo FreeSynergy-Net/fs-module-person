@@ -13,15 +13,14 @@
 use std::collections::BTreeMap;
 
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
-use fs_kernel_service_kit::change::{Seen, clash};
 use fs_objects::{By, ObjectId};
-use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, RevisionWire as _, Stale, Written};
+use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
 use fs_types::BasicValue as _;
-use fs_types::Revision;
 
 use crate::forms::{broken, refuse};
 use crate::mine::describing_me;
 use crate::pages::profile_id;
+use crate::rev_arg::{conflict, expected};
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
 pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
@@ -67,7 +66,7 @@ pub const FACTS_ARGS: [&str; 0] = [];
 /// The only value of `describes` that is taken: the profile then describes the one person of this installation.
 pub const DESCRIBES_ME: &str = "me";
 
-fn bad(why: impl Into<String>) -> Refusal {
+pub(crate) fn bad(why: impl Into<String>) -> Refusal {
     refuse("bad-arguments", 400, why)
 }
 
@@ -108,31 +107,6 @@ pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
         ));
     }
     Ok(())
-}
-
-/// The revision the caller read, from the argument [`REV_ARG`]: parsed ONCE here, at the edge. Without one (or with one that is not
-/// the text of a revision) the call is refused before anything is read or written.
-fn expected(got: &mut BTreeMap<String, String>) -> Result<Revision, Refusal> {
-    let text = got
-        .remove(REV_ARG)
-        .ok_or_else(|| bad("no `rev`: send the revision of the record as the dialog read it"))?;
-    Revision::from_wire(&text)
-        .ok_or_else(|| bad("`rev` is the revision of the record as read (decimal digits only)"))
-}
-
-/// The refusal of a write on a record that moved on: 409 with the last change; the detail names the CURRENT revision, and the
-/// record itself is read again by the dialog (`single-record`, scope = the record).
-fn conflict(stale: &Stale) -> Refusal {
-    let seen = Seen {
-        object: format!("urn:uuid:{}", stale.current.id),
-        undoes: None,
-    };
-    let mut refusal = clash(&stale.by, &seen, &stale.paths);
-    refusal.detail = format!(
-        "the record was changed since it was read; it is now at rev {}: read it again",
-        stale.current.rev.wire()
-    );
-    refusal
 }
 
 /// `person.profile.create` is about the set: the new profile has no record yet.
@@ -263,7 +237,6 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
 ) -> Result<Applied, Refusal> {
     let mut got = text_args(&c.args, &UPDATE_ARGS)?;
     let id = chosen(c)?;
-    // the sample data is read only whatever else is wrong with the call
     writable(repo)?;
     let expected = expected(&mut got)?;
     let patch = ProfilePatch {
