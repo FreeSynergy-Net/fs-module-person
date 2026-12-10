@@ -15,12 +15,12 @@ use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports};
 use fs_types::PersonRef;
 
 use crate::core::PersonCore;
-use crate::forms::{FORM_PEOPLE, FORM_PERSON, KIND_PERSON};
+use crate::forms::{FORM_RECORD, FORM_ROWS, KIND_PERSON};
 use crate::search::NAME_LEAF;
 
 /// The forms and the search leaf of the persons: what the read words answer from and what a proof is asked over.
 fn people_forms() -> ReadForms {
-    let mut forms = ReadForms::new(FORM_PEOPLE, FORM_PERSON);
+    let mut forms = ReadForms::new(FORM_ROWS, FORM_RECORD);
     forms.search = Some(NAME_LEAF.to_owned());
     forms
 }

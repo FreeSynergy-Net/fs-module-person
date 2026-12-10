@@ -2,7 +2,6 @@
 //!
 //! Pattern: Contract test – `catalog/forms.json` is the declaration, the registry must agree with it.
 
-use fs_interfaces::forms::parse_key;
 use fs_interfaces::module::{PageQuery, ServedKey, TargetType};
 use fs_objects::TursoStore;
 use fs_person::{PROFILE, PersonStore};
@@ -37,34 +36,45 @@ fn every_form_of_the_file_is_served_in_its_order_and_beside_it_only_the_older_mi
     assert_eq!(served, keys());
 }
 
-/// The door passes no type on yet: a form served for two types would give the second one the records of the first.
+/// The key is (type, form): two types may serve one form key, but an asker that names no type must keep what it got before the
+/// second type was appended, so the profile entry always comes first.
 #[test]
-fn no_form_key_is_served_for_two_types() {
+fn where_two_types_share_a_form_key_the_profile_is_declared_first() {
     let keys = keys();
+    let mut shared = 0;
     for (at, one) in keys.iter().enumerate() {
         for other in &keys[at + 1..] {
-            assert!(!one.same_form(other), "{one:?} and {other:?}");
+            if one.same_form(other) {
+                shared += 1;
+                assert_eq!(one.source_type().as_str(), PROFILE, "{one:?} before {other:?}");
+            }
+        }
+    }
+    assert_eq!(shared, 2, "rows@1.1 and single-record@1.3 are shared with the persons");
+}
+
+/// The two keys the persons once squatted below the profile forms are gone (`tiles@1.0`, `single-record@1.1`).
+#[test]
+fn the_squatted_person_keys_are_gone() {
+    let served = served_forms::<PersonStore<TursoStore>>();
+    for s in served {
+        for gone in ["tiles@1.0.0", "single-record@1.1.0"] {
+            let squat = ServedKey::new(s.key.source_type().clone(), gone).unwrap();
+            assert!(!s.key.same_form(&squat), "{:?}", s.key);
         }
     }
 }
 
-/// A frontend that asks an older minor of a profile form must never get persons: every profile key of a name lies above every
-/// key of another type of that name.
+/// Untyped asker: the profile forms, as before. Typed `Person`: the persons, with the same form key.
 #[test]
-fn no_profile_form_key_is_below_another_types_key_of_the_same_name() {
-    let all = wanted();
-    let split = |form: &str| {
-        let (name, v) = parse_key(form).unwrap();
-        (name.to_owned(), (v.major, v.minor))
-    };
-    for (_, profile) in all.iter().filter(|(t, _)| t == PROFILE) {
-        for (kind, other) in all.iter().filter(|(t, _)| t != PROFILE) {
-            let ((name, mine), (taken, theirs)) = (split(profile), split(other));
-            assert!(
-                name != taken || mine > theirs,
-                "{profile} of a profile is not above {other} of {kind}"
-            );
-        }
+fn an_untyped_ask_of_a_shared_key_is_answered_by_the_profile_a_person_ask_by_the_person() {
+    let forms = served_forms::<PersonStore<TursoStore>>();
+    for form in ["rows@1.1.0", "single-record@1.3.0"] {
+        let mut q = PageQuery::default();
+        form.clone_into(&mut q.form);
+        assert_eq!(served(&forms, &q).unwrap().key.source_type().as_str(), PROFILE);
+        let q = q.of_type(TargetType::parse("Person").unwrap());
+        assert_eq!(served(&forms, &q).unwrap().key.source_type().as_str(), "Person");
     }
 }
 
@@ -81,8 +91,13 @@ fn a_named_type_gets_its_own_form_or_nothing() {
     };
     for (kind, form) in wanted() {
         assert_eq!(ask(&form, Some(&kind)).unwrap(), kind);
-        assert_eq!(ask(&form, None).unwrap(), kind);
+        // an asker without a type keeps the first declared entry of the form: the profile where a key is shared
+        let first = wanted().into_iter().find(|(_, f)| *f == form).unwrap().0;
+        assert_eq!(ask(&form, None).unwrap(), first);
         let other = if kind == PROFILE { "Person" } else { PROFILE };
+        if wanted().iter().any(|(t, f)| t == other && *f == form) {
+            continue; // a shared key: the other type has its own entry
+        }
         let refused = ask(&form, Some(other)).unwrap_err();
         assert_eq!(refused.kind, "unknown-form", "{form} for {other}");
     }

@@ -229,3 +229,24 @@ fn commands() -> Vec<String> {
         .map(|c| c["capability"].as_str().unwrap().to_owned())
         .collect()
 }
+
+/// The persons are drawn by the SAME form keys as the profiles, under the type `Person`, and carry the real channel `mark`
+/// (never as a fact or a field: that would draw the raw key).
+#[test]
+fn the_person_forms_are_the_current_minors_with_the_real_mark_channel() {
+    for (name, key) in [("rows", FORM_ROWS), ("single-record", FORM_RECORD)] {
+        let person = catalog()
+            .into_iter()
+            .find(|f| f["name"] == name && f["type"] == "Person")
+            .unwrap_or_else(|| panic!("no entry {name} of type Person"));
+        assert_eq!(key_of(&person), key);
+        assert_eq!(mapped(&person, "mark"), ["mark"], "{name}");
+        check_entry(&person);
+    }
+    for squatted in ["tiles@1.0.0", "single-record@1.1.0"] {
+        assert!(
+            catalog().iter().all(|f| !(f["type"] == "Person" && key_of(f) == squatted)),
+            "{squatted}"
+        );
+    }
+}

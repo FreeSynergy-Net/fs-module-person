@@ -11,25 +11,20 @@ use fs_interfaces::module::{Refusal, Value};
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
 /// The kind of record this module proves to a neighbour that an asker may see ([`PersonService`](crate::PersonService)); its
-/// record form is [`FORM_PERSON`].
+/// record form is [`FORM_RECORD`], asked with the type `Person`.
 pub(crate) const KIND_PERSON: &str = "Person";
 /// The level of `FormSource` this module says: 1 = page and invoke (the wrapper answers the levels above; nothing here is logged
 /// for taking back, so `command_of` names nothing and `changes` is empty).
 pub const LEVEL: u32 = 1;
 /// The form of the one person, as `name@x.y.z`; `catalog/forms.json` declares it as `1.0`.
 pub const FORM_ME: &str = "me@1.0.0";
-/// The list of the profiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`.
+/// The list of the profiles (type `Profile`, scope `all`) and, under the type `Person`, of the persons (the kind `people`); `catalog/forms.json` declares it as `1.1.0` for both: the key is (type, form).
 pub const FORM_ROWS: &str = "rows@1.1.0";
-/// One profile as a whole (scope = the id of the profile; the fields repeat per item); `catalog/forms.json` declares it as `1.3.0`.
+/// One profile as a whole (scope = the id of the profile; the fields repeat per item) and, under the type `Person`, one person (scope = the account id); `catalog/forms.json` declares it as `1.3.0` for both.
 pub const FORM_RECORD: &str = "single-record@1.3.0";
 /// The same profiles as tiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`. The records are those of `rows`; the
 /// catalog maps the preferred value of four columns as facts (`nicknames` is not mapped, so the host never sees it here).
 pub const FORM_TILES: &str = "tiles@1.1.0";
-/// The persons (type `Person`, scope `all`), the list of the kind `people`. The door passes the type of `FormSource.page` on to nobody yet, so the persons
-/// have form keys of their own that never hold a profile; `catalog/forms.json` declares it as `1.0.0`.
-pub const FORM_PEOPLE: &str = "tiles@1.0.0";
-/// One person (type `Person`, scope = the account id): the record of the kind `people`; `catalog/forms.json` declares it as `1.1.0`.
-pub const FORM_PERSON: &str = "single-record@1.1.0";
 /// The scope of the list: every profile that is a person.
 pub const SCOPE_ALL: &str = "all";
 /// The one command, the capability key of `catalog/commands.json`.

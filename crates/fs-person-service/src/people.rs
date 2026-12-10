@@ -16,9 +16,9 @@ use crate::forms::{SCOPE_ALL, broken, refuse};
 use crate::pages::{ServedForm, limit_of, place_of};
 use crate::viewer::Viewer;
 
-/// The persons (`tiles@1.0`).
+/// The persons (`rows@1.1`, type `Person`).
 pub(crate) struct PeopleForm;
-/// One person, the scope is its account id (`single-record@1.1`).
+/// One person, the scope is its account id (`single-record@1.3`, type `Person`).
 pub(crate) struct PersonForm;
 
 impl<R: PersonRepo> ServedForm<R> for PeopleForm {

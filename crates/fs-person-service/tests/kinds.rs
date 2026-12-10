@@ -7,7 +7,7 @@ mod common;
 
 use std::sync::Arc;
 
-use common::{Row, Shown, field, invoke, page_with, seeded, serve_service};
+use common::{Row, Shown, field, invoke, page_typed, seeded, serve_service};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::function_sets::FunctionSets;
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
@@ -15,7 +15,7 @@ use fs_module::{CommandKind, check_kind_names, check_sets, read_commands, read_k
 use fs_person::{
     PersonRepo, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
 };
-use fs_person_service::{FORM_PEOPLE, FORM_PERSON, Owner, PersonCore, PersonRules, PersonService};
+use fs_person_service::{FORM_RECORD, FORM_ROWS, Owner, PersonCore, PersonRules, PersonService};
 use fs_rpc::{OsUserIsPerson, Ports};
 use tokio::task::LocalSet;
 
@@ -99,9 +99,9 @@ async fn through_the_door<R: PersonRepo + 'static>(
         .unwrap();
     let mut pages = Vec::new();
     for id in ids {
-        pages.push(page_with(&c.client, FORM_PERSON, id, "", 0).await.unwrap());
+        pages.push(page_typed(&c.client, "Person", FORM_RECORD, id, "", 0).await.unwrap());
     }
-    let list = page_with(&c.client, FORM_PEOPLE, "all", "", 0)
+    let list = page_typed(&c.client, "Person", FORM_ROWS, "all", "", 0)
         .await
         .unwrap();
     (pages, list)
@@ -151,6 +151,7 @@ async fn every_id_that_is_not_a_person_for_the_asker_gets_the_same_answer() {
             }
             assert_eq!(list.rows.len(), 3);
             assert_eq!(list.total, None, "a struck record takes the count");
+            assert_eq!(list.answered, "Person", "the echo of the entry that answered");
         })
         .await;
 }
