@@ -90,9 +90,29 @@ impl From<Option<ActorKind>> for AiAnswer {
     }
 }
 
+/// What a record says about its kind: nothing, a kind this version knows, or something it cannot read (a newer word, a damaged value).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Stated {
+    /// The property is not there.
+    Absent,
+    /// A kind of this version.
+    Kind(ActorKind),
+    /// The property is there and is no kind of this version: it answers nothing and nothing may be marked over it.
+    Unreadable,
+}
+
 /// The kind a stored value states; a word this version does not know states nothing (fail closed).
 pub(crate) fn read(value: Option<&serde_json::Value>) -> Option<ActorKind> {
     value?.as_str()?.parse().ok()
+}
+
+/// What the stored property says: absent is not unreadable (a first mark is allowed over the first, never over the second).
+pub(crate) fn state(value: Option<&serde_json::Value>) -> Stated {
+    match (value, read(value)) {
+        (None, _) => Stated::Absent,
+        (Some(_), Some(kind)) => Stated::Kind(kind),
+        (Some(_), None) => Stated::Unreadable,
+    }
 }
 
 #[cfg(test)]

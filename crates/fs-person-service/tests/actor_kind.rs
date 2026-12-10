@@ -158,7 +158,7 @@ async fn the_own_record_is_refused() {
         let mine = describing(&repo, &me, "Me, written down").await;
         for record in [mine, me.clone()] {
             let a = mark(source, &repo, &record, "core.ai", "oops").await;
-            refused(&a, "form-source-forbidden");
+            refused(&a, "form-source-rejected");
         }
         assert_eq!(facts(source, &me).await, "agent=no supervised=unknown");
     });

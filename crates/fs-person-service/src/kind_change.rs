@@ -2,7 +2,7 @@
 //!
 //! Pattern: Command (one function over the port [`PersonRepo`]) – the rule of the change is `ActorKind::becomes` (a first mark, or
 //! `core.human` -> `core.ai`, a deliberate deviation from the actor-kind cut section 5: the mark is a declaration and is corrected only
-//! toward the safe side); this file asks it through the store and adds the one refusal that is the service's: nothing marks itself.
+//! toward the safe side); the store step refuses what is no one's to mark (the own record, a kind it cannot read); this file only reads the arguments.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
@@ -13,7 +13,7 @@ use crate::commands::{
     KIND_CHANGE_ARGS, bad, by_of, chosen, made, no_profile, store_failed, text_args, writable,
 };
 use crate::expect_slot::{conflict, expected};
-use crate::forms::{broken, refuse};
+use crate::forms::refuse;
 
 /// `actor.kind.change`: the chosen record (the actor) says `to` (`core.human` or `core.ai`) for `reason`. The rule of the change is
 /// `ActorKind::becomes` (a first mark, or `human` -> `ai`); the own record of the owner is refused here, because nothing marks itself:
@@ -36,24 +36,6 @@ pub(crate) async fn kind_change<R: PersonRepo + ?Sized>(
         return Err(bad("`reason` is missing or empty: a mark says why"));
     }
     let expected = expected(c)?;
-    let me = repo
-        .me()
-        .await
-        .map_err(|e| broken(&e))?
-        .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
-    let own = me.id == id
-        || repo
-            .get(id)
-            .await
-            .map_err(|e| broken(&e))?
-            .is_some_and(|p| p.describes.as_deref() == Some(me.urn().as_str()));
-    if own {
-        return Err(refuse(
-            "forbidden",
-            403,
-            "the own record of the owner is never marked by a command: \"me\" says core.human from its birth",
-        ));
-    }
     let Some(kinds) = repo.kinds() else {
         return Err(refuse(
             "unsupported",

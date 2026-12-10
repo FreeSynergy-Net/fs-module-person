@@ -53,6 +53,10 @@ pub(crate) async fn mark_me_in<S: Store + ?Sized>(
     let Some(mut object) = store.get(me.id).await? else {
         return Ok(None);
     };
+    // a kind that is there but unreadable is not "nothing yet": it is left as it is
+    if crate::kind::state(object.content.get(KIND_KEY)) != crate::kind::Stated::Absent {
+        return Ok(Some(me));
+    }
     object.content[KIND_KEY] = json!(kind.key());
     let by = By::new(me.urn(), me.person_ref());
     let write = Write::Put {
@@ -80,15 +84,39 @@ pub(crate) async fn mark_profile_in<S: Store + ?Sized>(
     if reason.trim().is_empty() {
         return Err(Error::Invalid("the reason of a mark is empty".into()));
     }
+    // nothing marks itself: the anchor and a profile that describes it are never marked here (one check, canonical compare)
+    let me = crate::store::me_in(store).await?;
+    let own = || {
+        Error::Invalid(
+            "the own record of the owner is never marked by a command: \"me\" says core.human from its birth".into(),
+        )
+    };
+    if me.as_ref().is_some_and(|m| m.id == id) {
+        return Err(own());
+    }
     let Some(mut object) = store.get(id).await? else {
         return Ok(Written::Unknown);
     };
     if object.envelope.object_type != TYPE {
         return Ok(Written::Unknown);
     }
-    let mut card: Card = Profile::from_object(&object)?.card;
-    let from = Profile::from_object(&object)?.kind();
-    ActorKind::becomes(from, to).map_err(|why| Error::Invalid(why.to_owned()))?;
+    let current = Profile::from_object(&object)?;
+    let mine = me.as_ref().map(|m| m.person_ref().id.canonical());
+    let describes_me = current
+        .describes
+        .as_deref()
+        .and_then(|d| Reference::parse(d).ok())
+        .is_some_and(|d| Some(d.canonical()) == mine);
+    if describes_me {
+        return Err(own());
+    }
+    if current.stated() == crate::kind::Stated::Unreadable {
+        return Err(Error::Invalid(
+            "the record states a kind this version does not know: nothing is marked over it".into(),
+        ));
+    }
+    ActorKind::becomes(current.kind(), to).map_err(|why| Error::Invalid(why.to_owned()))?;
+    let mut card: Card = current.card;
     card.extra.insert(KIND_KEY.to_owned(), json!(to.key()));
     card.extra
         .insert(KIND_REASON_KEY.to_owned(), json!(reason.trim()));

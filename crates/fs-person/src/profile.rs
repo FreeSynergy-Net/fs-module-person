@@ -65,6 +65,11 @@ impl Profile {
         crate::kind::read(self.card.extra.get(crate::KIND_KEY))
     }
 
+    /// What the card says about its kind, told apart: absent, a known kind, or present and unreadable.
+    pub(crate) fn stated(&self) -> crate::kind::Stated {
+        crate::kind::state(self.card.extra.get(crate::KIND_KEY))
+    }
+
     /// Whether the list of PEOPLE shows this profile (ENTSCHEID person-frontend section 2): a card of the kind `group`, `org`,
     /// `location` or `device` is not a person (groups have one source, `fs-groups`); `application` (an AI, ADR 0091) and every
     /// other kind, or no kind, is listed. The profile stays readable by its id.
