@@ -83,7 +83,10 @@ async fn a_profile_made_by_a_human_stays_unknown() {
         describing(&repo, OTHER, "Ana").await;
         let made = invoke(source, "person.profile.create", "", &[("name", "Bo")]).await;
         assert!(!made.failed, "{made:?}");
-        assert_eq!(facts(source, OTHER).await, "agent=unknown supervised=unknown");
+        assert_eq!(
+            facts(source, OTHER).await,
+            "agent=unknown supervised=unknown"
+        );
         assert_eq!(
             facts(source, &made.record).await,
             "agent=unknown supervised=unknown"
@@ -96,15 +99,34 @@ async fn a_profile_made_by_a_human_stays_unknown() {
 async fn a_first_mark_is_logged_and_facts_answers_from_it() {
     connected!(source, repo, {
         let profile = describing(&repo, OTHER, "Ana").await;
-        let before = repo.0.activities(&ActivityFilter::default()).await.unwrap().len();
-        let done = mark(source, &repo, &profile, "core.human", "she wrote it herself").await;
+        let before = repo
+            .0
+            .activities(&ActivityFilter::default())
+            .await
+            .unwrap()
+            .len();
+        let done = mark(
+            source,
+            &repo,
+            &profile,
+            "core.human",
+            "she wrote it herself",
+        )
+        .await;
         assert!(!done.failed, "{done:?}");
         assert_eq!(facts(source, OTHER).await, "agent=no supervised=unknown");
         let log = repo.0.activities(&ActivityFilter::default()).await.unwrap();
         assert_eq!(log.len(), before + 1, "the mark is not logged");
         let last = log.last().unwrap();
-        assert_eq!(last.actor, me_urn(&repo).await, "the log names another actor");
-        assert_eq!(last.object.to_string(), profile.trim_start_matches("urn:uuid:"));
+        assert_eq!(
+            last.actor,
+            me_urn(&repo).await,
+            "the log names another actor"
+        );
+        assert_eq!(
+            last.object.to_string(),
+            profile.trim_start_matches("urn:uuid:")
+        );
     });
 }
 
@@ -168,14 +190,29 @@ async fn stale_or_malformed_calls_write_nothing() {
         refused(&stale, "form-source-conflict");
         let now = rev_of(&repo, &profile).await;
         for (args, expect, kind) in [
-            (vec![("to", "core.machine"), ("reason", "x")], now.as_str(), "form-source-bad-arguments"),
-            (vec![("to", "core.ai"), ("reason", " ")], now.as_str(), "form-source-bad-arguments"),
-            (vec![("to", "core.ai"), ("reason", "x")], "", "form-source-bad-arguments"),
+            (
+                vec![("to", "core.machine"), ("reason", "x")],
+                now.as_str(),
+                "form-source-bad-arguments",
+            ),
+            (
+                vec![("to", "core.ai"), ("reason", " ")],
+                now.as_str(),
+                "form-source-bad-arguments",
+            ),
+            (
+                vec![("to", "core.ai"), ("reason", "x")],
+                "",
+                "form-source-bad-arguments",
+            ),
         ] {
             let a = invoke_expect(source, COMMAND_KIND_CHANGE, &profile, &args, expect).await;
             refused(&a, kind);
         }
-        assert_eq!(facts(source, OTHER).await, "agent=unknown supervised=unknown");
+        assert_eq!(
+            facts(source, OTHER).await,
+            "agent=unknown supervised=unknown"
+        );
         assert_eq!(rev_of(&repo, &profile).await, now, "a refused call wrote");
     });
 }
@@ -188,7 +225,10 @@ async fn records_that_disagree_answer_unknown() {
         let _two = describing(&repo, OTHER, "Ana (work)").await;
         let done = mark(source, &repo, &one, "core.human", "known").await;
         assert!(!done.failed, "{done:?}");
-        assert_eq!(facts(source, OTHER).await, "agent=unknown supervised=unknown");
+        assert_eq!(
+            facts(source, OTHER).await,
+            "agent=unknown supervised=unknown"
+        );
     });
 }
 

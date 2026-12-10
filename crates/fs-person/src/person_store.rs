@@ -8,11 +8,12 @@ use async_trait::async_trait;
 use fs_objects::{By, ObjectId, Result, Store};
 use fs_types::{Reference, Revision};
 
+use crate::kind_write::{kind_of_account, mark_me_in, mark_profile_in};
 use crate::profile_ports::profile_ports;
 use crate::store::{create_in, me_in};
-use crate::kind_write::{kind_of_account, mark_me_in, mark_profile_in};
 use crate::{
-    AccountFacts, ActorKind, AiAnswer, Anchor, Created, KindWrite, MeRepo, PersonRepo, Profile, Written,
+    AccountFacts, ActorKind, AiAnswer, Anchor, Created, KindWrite, MeRepo, PersonRepo, Profile,
+    Written,
 };
 
 /// "Me" and the profiles in one store.

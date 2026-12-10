@@ -28,6 +28,7 @@ mod facts_handler;
 mod feed;
 mod forms;
 mod handler;
+mod kind_change;
 #[cfg(feature = "maker")]
 mod maker;
 mod me_create;
@@ -55,8 +56,8 @@ pub use client::{
     no_me_message, service_program,
 };
 pub use commands::{
-    COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, CREATE_ARGS,
-    DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS, KIND_CHANGE_ARGS, UPDATE_ARGS,
+    COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
+    CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS, KIND_CHANGE_ARGS, UPDATE_ARGS,
 };
 pub use core::PersonCore;
 pub use forms::{

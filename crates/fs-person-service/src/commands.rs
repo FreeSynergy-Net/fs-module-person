@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
 use fs_objects::{By, ObjectId};
-use fs_person::{ActorKind, NewProfile, PersonRepo, Profile, ProfilePatch, Written};
+use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
 use fs_types::BasicValue as _;
 
 use crate::expect_slot::{conflict, expected};
@@ -66,7 +66,10 @@ pub(crate) fn bad(why: impl Into<String>) -> Refusal {
 }
 
 /// The text values by path; a path that is not in `allowed` or that comes twice is refused with the reason, never dropped.
-fn text_args(args: &[Value], allowed: &[&str]) -> Result<BTreeMap<String, String>, Refusal> {
+pub(crate) fn text_args(
+    args: &[Value],
+    allowed: &[&str],
+) -> Result<BTreeMap<String, String>, Refusal> {
     let mut got = BTreeMap::new();
     for a in args {
         if !allowed.contains(&a.path.as_str()) {
@@ -118,7 +121,7 @@ fn set_level(c: &Invocation) -> Result<(), Refusal> {
 
 /// The profile `update` and `delete` work on: the record of the context (`Invocation.record`, as `task.edit` takes its card), urn or
 /// bare id. Without one the call is refused: a write never picks its own target, least of all "me".
-fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
+pub(crate) fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
     let record = c.record.as_deref().filter(|r| !r.is_empty());
     let record = record.ok_or_else(|| bad("no record: choose the profile first"))?;
     profile_id(record).ok_or_else(|| bad("the record is the id of a profile (urn:uuid:...)"))
@@ -136,7 +139,7 @@ async fn needs_me<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
     }
 }
 
-fn writable<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
+pub(crate) fn writable<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
     if repo.is_sample() {
         return Err(refuse(
             "forbidden",
@@ -148,22 +151,22 @@ fn writable<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
 }
 
 /// A store that fails is `internal`; a value the card does not take is `rejected` (422), as in planning.
-fn store_failed(e: &fs_objects::Error) -> Refusal {
+pub(crate) fn store_failed(e: &fs_objects::Error) -> Refusal {
     match e {
         fs_objects::Error::Invalid(m) => refuse("rejected", 422, m.clone()),
         other => broken(other),
     }
 }
 
-fn by_of(cx: &Context) -> By {
+pub(crate) fn by_of(cx: &Context) -> By {
     By::new(cx.person().id.canonical(), cx.person().clone())
 }
 
-fn no_profile(id: ObjectId) -> Refusal {
+pub(crate) fn no_profile(id: ObjectId) -> Refusal {
     refuse("unknown-record", 404, format!("no profile urn:uuid:{id}"))
 }
 
-fn made(profile: &Profile, text: &str) -> Applied {
+pub(crate) fn made(profile: &Profile, text: &str) -> Applied {
     let mut done = Applied::default();
     done.record = format!("urn:uuid:{}", profile.id);
     text.clone_into(&mut done.text);
@@ -292,54 +295,4 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
     let mut done = Applied::default();
     "profile-deleted".clone_into(&mut done.text);
     Ok(done)
-}
-
-/// `actor.kind.change`: the chosen record (the actor) says `to` (`core.human` or `core.ai`) for `reason`. The rule of the change is
-/// `ActorKind::becomes` (a first mark, or `human` -> `ai`); the own record of the owner is refused here, because nothing marks itself:
-/// "me" says `core.human` from its birth only.
-pub(crate) async fn kind_change<R: PersonRepo + ?Sized>(
-    repo: &R,
-    cx: &Context,
-    c: &Invocation,
-) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &KIND_CHANGE_ARGS)?;
-    let id = chosen(c)?;
-    writable(repo)?;
-    let to: ActorKind = got
-        .remove("to")
-        .unwrap_or_default()
-        .parse()
-        .map_err(|e: fs_person::NotAKind| bad(e.to_string()))?;
-    let reason = got.remove("reason").unwrap_or_default();
-    if reason.trim().is_empty() {
-        return Err(bad("`reason` is missing or empty: a mark says why"));
-    }
-    let expected = expected(c)?;
-    let me = repo
-        .me()
-        .await
-        .map_err(|e| broken(&e))?
-        .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
-    let own = me.id == id
-        || repo
-            .get(id)
-            .await
-            .map_err(|e| broken(&e))?
-            .is_some_and(|p| p.describes.as_deref() == Some(me.urn().as_str()));
-    if own {
-        return Err(refuse(
-            "forbidden",
-            403,
-            "the own record of the owner is never marked by a command: \"me\" says core.human from its birth",
-        ));
-    }
-    match repo
-        .mark_profile(&by_of(cx), id, expected, to, &reason)
-        .await
-        .map_err(|e| store_failed(&e))?
-    {
-        Written::Done(profile) => Ok(made(&profile, "kind-marked")),
-        Written::Stale(stale) => Err(conflict(&stale)),
-        _ => Err(no_profile(id)),
-    }
 }

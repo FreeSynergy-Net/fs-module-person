@@ -70,11 +70,9 @@ async fn invoke_if(
 
 struct Heard(Rc<RefCell<u32>>);
 
+#[allow(clippy::unused_async_trait_impl)] // the generated server trait is async
 impl change_sink::Server for Heard {
-    async fn changed(
-        self: Rc<Self>,
-        _p: change_sink::ChangedParams,
-    ) -> Result<(), capnp::Error> {
+    async fn changed(self: Rc<Self>, _p: change_sink::ChangedParams) -> Result<(), capnp::Error> {
         *self.0.borrow_mut() += 1;
         Ok(())
     }
@@ -123,7 +121,11 @@ async fn invoke_if_applies_once_and_refuses_stale() {
         let stale = invoke_if(source, &made.record, &rev, "s-2", "Ada M.").await;
         assert!(stale.0, "{stale:?}");
         assert_eq!((stale.1.as_str(), stale.2), ("form-source-conflict", 409));
-        assert_eq!(rev_of(&repo, &made.record).await, moved, "a stale call wrote");
+        assert_eq!(
+            rev_of(&repo, &made.record).await,
+            moved,
+            "a stale call wrote"
+        );
     });
 }
 
@@ -138,7 +140,10 @@ async fn changes_is_served() {
         let mut r = source.changes_request();
         r.get().set_scope("nowhere");
         r.get().set_limit(1);
-        assert!(r.send().promise.await.is_err(), "an unknown scope is served");
+        assert!(
+            r.send().promise.await.is_err(),
+            "an unknown scope is served"
+        );
     });
 }
 
@@ -162,6 +167,9 @@ async fn watch_hears_a_write() {
             }
             tokio::time::sleep(std::time::Duration::from_millis(20)).await;
         }
-        assert!(*heard.borrow() > 0, "the receiver heard nothing of the write");
+        assert!(
+            *heard.borrow() > 0,
+            "the receiver heard nothing of the write"
+        );
     });
 }

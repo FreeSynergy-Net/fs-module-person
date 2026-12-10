@@ -109,7 +109,10 @@ mod tests {
             .filter(|c| c["human_only"] == true)
             .map(|c| c["capability"].as_str().unwrap())
             .collect();
-        assert_eq!(human_only, BTreeSet::from(["actor.kind.change", "me.create", "person.delete"]));
+        assert_eq!(
+            human_only,
+            BTreeSet::from(["actor.kind.change", "me.create", "person.delete"])
+        );
     }
 
     /// The crate embeds its own copy (a published crate has no `../../catalog`): it is the installed file, byte for byte.
