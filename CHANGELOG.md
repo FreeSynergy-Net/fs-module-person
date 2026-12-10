@@ -6,6 +6,8 @@ Version = tag.
 
 Breaking against 0.5.0 in behaviour: the proof covers persons only (no profile id), and a module over a store must be built inside a `LocalSet`.
 
+Saves (`person.update`, `person.delete`) need a forms host that forwards `expect` (fs-kernel-forms 0.7.0 + starter); an older host refuses them (missing expectation, fail closed).
+
 Pin: `fs-interfaces` 0.6.3 (0.6.1 in `fs-person`) -> 0.6.8 in both crates (one source in the lock): `people.get`, `people.list` and `people.search` are `stable` on its capability list. `catalog/commands.json` is the output of `fs-blueprint commands` (fs-tool-release e7f16313, `--check` clean). Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Pin: `fs-interfaces` 0.6.3 (`fs-person`: 0.6.1) -> 0.6.8 in beiden Crates (eine Quelle im Lock): `people.get`, `people.list`, `people.search` sind dort `stable`. `catalog/commands.json` ist die Ausgabe von `fs-blueprint commands` (`--check` sauber). Mit KI-Hilfe geschrieben.
 
