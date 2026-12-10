@@ -58,8 +58,8 @@ pub use commands::{
 };
 pub use core::PersonCore;
 pub use forms::{
-    COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL,
-    PAGE_MAX, PROVIDER, SCOPE_ALL,
+    COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL, PAGE_MAX, PROVIDER,
+    SCOPE_ALL,
 };
 pub use handler::Unit;
 #[cfg(feature = "maker")]

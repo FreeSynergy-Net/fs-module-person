@@ -245,7 +245,9 @@ fn the_person_forms_are_the_current_minors_with_the_real_mark_channel() {
     }
     for squatted in ["tiles@1.0.0", "single-record@1.1.0"] {
         assert!(
-            catalog().iter().all(|f| !(f["type"] == "Person" && key_of(f) == squatted)),
+            catalog()
+                .iter()
+                .all(|f| !(f["type"] == "Person" && key_of(f) == squatted)),
             "{squatted}"
         );
     }

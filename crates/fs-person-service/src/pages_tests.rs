@@ -46,11 +46,18 @@ fn where_two_types_share_a_form_key_the_profile_is_declared_first() {
         for other in &keys[at + 1..] {
             if one.same_form(other) {
                 shared += 1;
-                assert_eq!(one.source_type().as_str(), PROFILE, "{one:?} before {other:?}");
+                assert_eq!(
+                    one.source_type().as_str(),
+                    PROFILE,
+                    "{one:?} before {other:?}"
+                );
             }
         }
     }
-    assert_eq!(shared, 2, "rows@1.1 and single-record@1.3 are shared with the persons");
+    assert_eq!(
+        shared, 2,
+        "rows@1.1 and single-record@1.3 are shared with the persons"
+    );
 }
 
 /// The two keys the persons once squatted below the profile forms are gone (`tiles@1.0`, `single-record@1.1`).
@@ -72,9 +79,15 @@ fn an_untyped_ask_of_a_shared_key_is_answered_by_the_profile_a_person_ask_by_the
     for form in ["rows@1.1.0", "single-record@1.3.0"] {
         let mut q = PageQuery::default();
         form.clone_into(&mut q.form);
-        assert_eq!(served(&forms, &q).unwrap().key.source_type().as_str(), PROFILE);
+        assert_eq!(
+            served(&forms, &q).unwrap().key.source_type().as_str(),
+            PROFILE
+        );
         let q = q.of_type(TargetType::parse("Person").unwrap());
-        assert_eq!(served(&forms, &q).unwrap().key.source_type().as_str(), "Person");
+        assert_eq!(
+            served(&forms, &q).unwrap().key.source_type().as_str(),
+            "Person"
+        );
     }
 }
 

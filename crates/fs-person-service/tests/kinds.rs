@@ -99,7 +99,11 @@ async fn through_the_door<R: PersonRepo + 'static>(
         .unwrap();
     let mut pages = Vec::new();
     for id in ids {
-        pages.push(page_typed(&c.client, "Person", FORM_RECORD, id, "", 0).await.unwrap());
+        pages.push(
+            page_typed(&c.client, "Person", FORM_RECORD, id, "", 0)
+                .await
+                .unwrap(),
+        );
     }
     let list = page_typed(&c.client, "Person", FORM_ROWS, "all", "", 0)
         .await
@@ -151,7 +155,10 @@ async fn every_id_that_is_not_a_person_for_the_asker_gets_the_same_answer() {
             }
             assert_eq!(list.rows.len(), 3);
             assert_eq!(list.total, None, "a struck record takes the count");
-            assert_eq!(list.answered, "Person", "the echo of the entry that answered");
+            assert_eq!(
+                list.answered, "Person",
+                "the echo of the entry that answered"
+            );
         })
         .await;
 }

@@ -20,8 +20,7 @@ use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::forms::{
-    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX,
-    SCOPE_ALL, broken, refuse,
+    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX, SCOPE_ALL, broken, refuse,
 };
 use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
