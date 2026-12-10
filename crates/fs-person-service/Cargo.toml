@@ -29,7 +29,7 @@ fs-person = { path = "../fs-person", version = "0.6.0", registry = "freesynergy"
 fs-rpc = { version = "0.6.4", registry = "freesynergy" }
 # The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", optional = true }
-fs-interfaces = { version = "0.6.8", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.9", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 # The change feed every module service shares.
 fs-kernel-service-kit = { version = "0.6.0", registry = "freesynergy" }
@@ -66,7 +66,7 @@ fs-trusted-path = { version = "0.6.0", registry = "freesynergy", features = ["te
 fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
 fs-components-mf2 = { version = "0.4", registry = "freesynergy", default-features = false }
 fs-components-words = { version = "0.4", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.8", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.6.9", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
 uuid = "1"

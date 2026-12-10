@@ -720,9 +720,9 @@ checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.8"
+version = "0.6.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "7562dea3657e2adc11e1a1f1e9bd24e0c47691bb9cdb4790e5279256a4f7cda7"
+checksum = "69ef97a4c7b615c0e8050da2c33f60df48e0915ac83dbffc9ce1834714b504fe"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -734,9 +734,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.8"
+version = "0.6.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "83afaf624a82c4e78ca230bb1946034e4b18d3232eb3b79c1748b311d5550d69"
+checksum = "3fca3e79172028720b3d2e889ca31de071b58155a027b57aa9dad9557d4e9345"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -744,18 +744,18 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.8"
+version = "0.6.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a8d918dd94eea6139b09b11225d5f6f3fa83e526616fd7c5c292e6214e311ee1"
+checksum = "919410ad8f2a834393a7edd2fd21c0add185710cd101725ac0ba5a89bc9c8e2d"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.8"
+version = "0.6.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "9e0bfac0533f711cc67cb94691bfd8b5c1ec3a4203b06bdaa7784a486e7532e6"
+checksum = "99dbd501a970c912901478d2b5fd6d90d57ce455e3dcdb06b690fd00642b5568"
 
 [[package]]
 name = "fs-kernel-rights"
