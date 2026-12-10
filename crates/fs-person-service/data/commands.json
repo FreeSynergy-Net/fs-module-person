@@ -182,7 +182,6 @@
       "human_only": true,
       "label": "person.cmd.delete",
       "object": "Profile",
-      "params": [],
       "question": "person.ask.delete"
     },
     {
@@ -328,5 +327,5 @@
   ],
   "module": "person",
   "scope": "own-contract",
-  "version": "0.6.1"
+  "version": "0.6.2"
 }

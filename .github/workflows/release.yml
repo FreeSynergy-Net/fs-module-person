@@ -10,7 +10,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@b11171d4e8252ffbd38ffddbd04cc2cdf1ba182a
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@367cde14f19a4e2b8418a3fb54312e7eb4a91bbb
     with:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-person), not the repo name; `binaries` is exactly the one service.

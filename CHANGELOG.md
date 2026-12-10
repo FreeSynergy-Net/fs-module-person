@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.6.2
+
+Release pin bump only (the packager now knows `expect`); no code change. `catalog/commands.json` is now the exact output of `fs-blueprint commands` (an empty `params` list is not written).
+
 ## 0.6.1
 
 Fix: `catalog/commands.json` (and `commands.toml`, the embedded copy) said `form_source_level = 2` while `hello` says 1, so the package asked for more than the service speaks. Both now say 1, and `tests/form_source_level.rs` holds the declaration equal to the level the service says.
