@@ -84,13 +84,16 @@ pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
     }
 }
 
-/// Make the start value of this process and serve what `build` makes of it; a failing birth does not start.
+/// Make the start value of this process and serve what `build` makes of it. The binary NEVER births "me": its start value has
+/// no self caller (`Start::with_serving` would add the user of the process, so only the ending of the serving is taken), and
+/// `build_over` births only for a self caller. "Me" is born by the real account flow (`me.create`), never by a start.
 fn run(socket: &Path, data: PathBuf, sample: bool) -> io::Result<()> {
     let identity = ServerIdentity::new("fs-person-service", env!("CARGO_PKG_VERSION"));
     // The heartbeat (ADR 0104, a duty of every module service) is the one of fs-rpc: started once the socket is bound, before the
     // module is built, ticked every second by the loop that serves, on every system.
     let serving = Serving::new(identity).with_heartbeat();
-    let start = Start::new(data, OsUserIsPerson).with_serving(&serving);
+    let start = Start::new(data, OsUserIsPerson)
+        .with_ending(serving.stop.clone(), serving.underway.clone());
     if sample {
         // fixed test data: no folder, no store, the same rights (`hello` says `fake`)
         run_until_signal_serving(socket, serving, || async move {

@@ -1,4 +1,4 @@
-//! The anchor is born at the first start of the service, by the same birth and the same rules as `me.create`.
+//! The anchor is born at the start of a LINKED module (a root that names a self caller), by the same birth and the same rules as `me.create`.
 //!
 //! Pattern: Lazy Initialization (bootstrap) – the first start makes the one thing every other part needs (the anchor, "me"), every
 //! later start finds it and writes nothing (the repository answers `me-exists`). Deviation: it is not lazy at first use but at first
@@ -8,6 +8,8 @@
 //! exactly as `Guarded` asks for a caller; a refusal ends the start. The birth is `PersonCore::birth`, the same step `me.create`
 //! runs, and the log names the new anchor as the actor of its own birth.
 //! The module makes no id up: the caller is the one of the composition root (`Start::self_caller`); without it nothing is born.
+//! The service BINARY does not use it: its start value has no self caller (`serve.rs`), so it never births "me"; only a linked root
+//! that names a self caller does (F1).
 //! Limit: under `OsUserIsPerson` whatever runs as the same OS user is a person (`rules.rs`).
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`

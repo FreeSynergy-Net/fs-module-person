@@ -33,6 +33,9 @@ Fix: clearing the organization no longer leaves a title pointing at it: its `org
 Fix: `person.update` with the name the forms show (stored, or composed from its parts) no longer replaces it and no longer removes the parts (given name, surname ...). Another name behaves as before. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Wird beim Speichern der angezeigte Name unverändert zurückgeschickt (gespeichert oder aus den Teilen zusammengesetzt), bleiben Name und Teile (Vorname, Nachname ...) erhalten. Ein anderer Name wirkt wie bisher. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
+Fix (F1): the service binary never makes "me". Its start value has no self caller (`serve.rs` takes only the ending of the serving, not the user of the process), so a start on an empty store writes nothing; "me" is born by the real account flow (`me.create`). A linked root that names a self caller still births it as before (`build_over`). The help of `me.create` says so. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Fix (F1): der Dienst-Binary legt nie "me" an. Sein Startwert hat keinen Self-Caller (`serve.rs` nimmt nur das Ende des Serving, nicht den Nutzer des Prozesses): ein Start auf leerem Speicher schreibt nichts; "me" entsteht durch den echten Konto-Ablauf (`me.create`). Ein eingebundener Root, der einen Self-Caller nennt, legt es weiter an. Die Hilfe von `me.create` sagt das. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.5.0
 
 Breaking against 0.4.0: contract 0.6 (fs-interfaces 0.6.1, fs-rpc 0.6.0, fs-objects 0.2, all from the registry `freesynergy`), `person.update` and `person.delete` have no `id` argument any more, `PersonRepo` needs `AccountFacts`. `contract_version` 0.0.4. Written with AI help (Claude Sonnet 5.5, worker).

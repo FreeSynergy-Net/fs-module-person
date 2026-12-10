@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Actor;
-use fs_objects::TursoStore;
+use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::build_over;
 use fs_rpc::{Caller, FixedActor, Made, OsUserIsPerson, Start};
@@ -27,9 +27,10 @@ async fn born_by(start: Start) -> bool {
     stored.is_some()
 }
 
-/// The service binary on an empty folder: its own user is the person, so "me" is there after the start.
+/// The service binary on an empty folder never makes "me" (F1): the anchor is born by the real account flow (`me.create`), so
+/// after a start and a stop the store holds no person and nothing was written.
 #[test]
-fn the_service_binary_births_me_on_an_empty_folder() {
+fn the_service_binary_never_births_me_on_an_empty_folder() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let (socket, data) = (dir.path().join("p.sock"), dir.path().join("data"));
     let mut child = Command::new(env!("CARGO_BIN_EXE_fs-person-service"))
@@ -63,8 +64,13 @@ fn the_service_binary_births_me_on_an_empty_folder() {
     child.wait().unwrap();
     runtime.block_on(async {
         let store = TursoStore::open(data.join("objects.db")).await.unwrap();
+        let writes = store.activities(&ActivityFilter::default()).await.unwrap();
         let me = PersonStore(store).me().await.unwrap();
-        assert!(me.is_some(), "the service made no \"me\"");
+        assert!(
+            me.is_none(),
+            "the service binary made a \"me\" at its start"
+        );
+        assert!(writes.is_empty(), "the start wrote: {writes:?}");
     });
 }
 
