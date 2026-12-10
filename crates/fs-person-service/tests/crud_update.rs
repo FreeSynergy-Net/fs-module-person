@@ -7,8 +7,8 @@ mod common;
 #[macro_use]
 mod crud_common;
 
-use common::{invoke, invoke_expect};
-use crud_common::{create, id_of, refused};
+use common::invoke_expect;
+use crud_common::{create, id_of, refused, update};
 use fs_person::{MeRepo, ProfileRepo};
 use fs_person_service::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 
@@ -49,9 +49,9 @@ async fn update_sets_the_given_fields_and_keeps_the_rest() {
         }
         let before = repo.get(id).await.unwrap().unwrap();
         let count = repo.count().await.unwrap();
-        let done = invoke(
+        let done = update(
             source,
-            COMMAND_UPDATE,
+            &repo,
             &made.record,
             &[
                 ("name", "New Name"),
@@ -76,7 +76,7 @@ async fn update_sets_the_given_fields_and_keeps_the_rest() {
         assert_eq!(after.card.uid, before.card.uid);
         assert_eq!(repo.count().await.unwrap(), count);
         // only the name given: the e-mails stay as they were
-        let only_name = invoke(source, COMMAND_UPDATE, &made.record, &[("name", "Third")]).await;
+        let only_name = update(source, &repo, &made.record, &[("name", "Third")]).await;
         assert!(!only_name.failed, "{only_name:?}");
         let again = repo.get(id).await.unwrap().unwrap();
         assert_eq!(again.card.display_name(), "Third");
@@ -119,13 +119,13 @@ async fn update_refuses_an_empty_patch_and_bad_input() {
             ("no-uuid", vec![("name", "x")], "form-source-bad-arguments"),
             (nobody, vec![("name", "x")], "form-source-unknown-record"),
         ] {
-            refused(&invoke(source, COMMAND_UPDATE, record, &pairs).await, kind);
+            refused(&update(source, &repo, record, &pairs).await, kind);
         }
         // an `id` is no argument: the profile is the record alone
         let other = create(source, &[("name", "Other")]).await;
-        let clash = invoke(
+        let clash = update(
             source,
-            COMMAND_UPDATE,
+            &repo,
             &made.record,
             &[("id", &other.record), ("name", "x")],
         )
@@ -145,7 +145,7 @@ async fn update_takes_the_profile_as_the_record() {
     connected!(source, repo, {
         let made = create(source, &[("name", "By Record")]).await;
         let id = id_of(&made.record);
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &[("name", "Renamed")]).await;
+        let done = update(source, &repo, &made.record, &[("name", "Renamed")]).await;
         assert!(!done.failed, "{done:?}");
         assert_eq!(
             (done.record.as_str(), done.text.as_str()),
@@ -156,7 +156,7 @@ async fn update_takes_the_profile_as_the_record() {
             "Renamed"
         );
         // the record as the bare id
-        let bare = invoke(source, COMMAND_UPDATE, &id.to_string(), &[("phone", "1")]).await;
+        let bare = update(source, &repo, &id.to_string(), &[("phone", "1")]).await;
         assert!(!bare.failed, "{bare:?}");
         assert_eq!(
             repo.get(id)
@@ -169,7 +169,7 @@ async fn update_takes_the_profile_as_the_record() {
         );
         let nobody = "urn:uuid:01900000-0000-7000-8000-0000000000ff";
         refused(
-            &invoke(source, COMMAND_UPDATE, nobody, &[("name", "x")]).await,
+            &update(source, &repo, nobody, &[("name", "x")]).await,
             "form-source-unknown-record",
         );
     });

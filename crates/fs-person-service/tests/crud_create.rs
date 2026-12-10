@@ -8,12 +8,12 @@ mod common;
 mod crud_common;
 
 use common::{invoke, serve};
-use crud_common::{create, id_of, refused};
+use crud_common::{create, id_of, refused, update};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::TursoStore;
 use fs_person::{MeRepo, ProfileRepo};
 use fs_person_service::COMMAND_CREATE;
-use fs_person_service::{COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
+use fs_person_service::COMMAND_PROFILE_CREATE;
 use tokio::task::LocalSet;
 
 /// The first profile in an empty database (only "me" is there): made with name, e-mail and phone; the answer is its id; "me" stays
@@ -100,7 +100,7 @@ async fn update_without_a_record_is_refused_and_my_profile_stays() {
         let anchor = repo.me().await.unwrap().unwrap();
         let p = repo.get(id_of(&mine.record)).await.unwrap().unwrap();
         assert_eq!(p.describes.as_deref(), Some(anchor.urn().as_str()));
-        let lost = invoke(source, COMMAND_UPDATE, "", &[("name", "Meant For Else")]).await;
+        let lost = update(source, &repo, "", &[("name", "Meant For Else")]).await;
         refused(&lost, "form-source-bad-arguments");
         for (made, name) in [(&mine, "Me Myself"), (&other, "Somebody Else")] {
             let p = repo.get(id_of(&made.record)).await.unwrap().unwrap();
@@ -142,24 +142,45 @@ async fn a_second_adapter_of_the_port_does_the_same() {
         ..ProfilePatch::default()
     };
     let changed = repo
-        .update_profile(&by, made.id, patch)
+        .update_profile(&by, made.id, made.rev, patch)
         .await
         .unwrap()
+        .done()
         .unwrap();
     assert_eq!(changed.values("phones").unwrap(), ["555"]);
+    assert!(changed.rev > made.rev, "the revision did not move");
+    assert_eq!(
+        repo.get(made.id).await.unwrap().unwrap().rev,
+        changed.rev,
+        "the answer names the stored revision"
+    );
     assert!(
-        repo.update_profile(&by, made.id, ProfilePatch::default())
+        repo.update_profile(&by, made.id, changed.rev, ProfilePatch::default())
             .await
             .is_err(),
         "an empty patch is no change"
     );
-    assert!(repo.delete_profile(&by, made.id).await.unwrap());
     assert!(
-        !repo.delete_profile(&by, made.id).await.unwrap(),
+        repo.delete_profile(&by, made.id, changed.rev)
+            .await
+            .unwrap()
+            .done()
+            .is_some()
+    );
+    assert!(
+        repo.delete_profile(&by, made.id, changed.rev)
+            .await
+            .unwrap()
+            .done()
+            .is_none(),
         "the second delete found something"
     );
     assert!(
-        !repo.delete_profile(&by, anchor.id).await.unwrap(),
+        repo.delete_profile(&by, anchor.id, made.rev)
+            .await
+            .unwrap()
+            .done()
+            .is_none(),
         "the anchor is no profile and is not deleted"
     );
 }

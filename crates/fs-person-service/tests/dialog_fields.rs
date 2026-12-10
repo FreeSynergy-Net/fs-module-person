@@ -10,8 +10,7 @@ mod crud_common;
 
 use std::collections::BTreeSet;
 
-use common::invoke;
-use crud_common::{create, id_of, rewrite};
+use crud_common::{create, id_of, rewrite, update};
 use fs_module::{CommandKind, DeclaredCommand, read_commands};
 use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
@@ -79,7 +78,7 @@ async fn each_parameter_writes_the_field_it_declares() {
             .map(|p| (p.name.as_str(), format!("value of {}", p.name)))
             .collect();
         let pairs: Vec<(&str, &str)> = values.iter().map(|(n, v)| (*n, v.as_str())).collect();
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &pairs).await;
+        let done = update(source, &repo, &made.record, &pairs).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap();
         for (p, (_, value)) in params.iter().zip(&values) {
@@ -112,7 +111,7 @@ async fn the_shown_address_sent_back_keeps_its_parts() {
         })
         .await;
         let shown = before.values("addresses").unwrap().remove(0);
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &[("address", &shown)]).await;
+        let done = update(source, &repo, &made.record, &[("address", &shown)]).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap();
         assert_eq!(after.card.addresses, before.card.addresses);

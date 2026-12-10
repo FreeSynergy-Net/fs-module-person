@@ -5,7 +5,7 @@
 use fs_interfaces::formsource_capnp::form_source;
 use fs_lib_jscontact::Card;
 use fs_objects::{By, ObjectId, Store, Write};
-use fs_person::{MeRepo, Profile, ProfileRepo};
+use fs_person::{MeRepo, Profile, ProfileRepo, RevisionWire as _};
 use fs_person_service::COMMAND_PROFILE_CREATE;
 
 use crate::common::{Answer, invoke};
@@ -67,4 +67,45 @@ pub fn refused(a: &Answer, kind: &str) {
 
 pub async fn create(source: &form_source::Client, pairs: &[(&str, &str)]) -> Answer {
     invoke(source, COMMAND_PROFILE_CREATE, "", pairs).await
+}
+
+/// The revision the dialog would have read of `record` (`urn:uuid:...`): what is stored now; `0` where there is no such profile.
+pub async fn rev_of(repo: &crate::common::Repo, record: &str) -> String {
+    let id = record
+        .strip_prefix("urn:uuid:")
+        .and_then(|r| r.parse().ok());
+    match id {
+        Some(id) => repo
+            .get(id)
+            .await
+            .unwrap()
+            .map_or_else(|| "0".to_owned(), |p| p.rev.wire()),
+        None => "0".to_owned(),
+    }
+}
+
+/// `person.update` of `record` with the revision stored now, as a dialog that has just read it.
+pub async fn update(
+    source: &form_source::Client,
+    repo: &crate::common::Repo,
+    record: &str,
+    pairs: &[(&str, &str)],
+) -> Answer {
+    let rev = rev_of(repo, record).await;
+    let mut sent = pairs.to_vec();
+    sent.push(("rev", rev.as_str()));
+    invoke(source, fs_person_service::COMMAND_UPDATE, record, &sent).await
+}
+
+/// `person.delete` of `record` with the revision stored now, as a dialog that has just read it.
+pub async fn delete(
+    source: &form_source::Client,
+    repo: &crate::common::Repo,
+    record: &str,
+    pairs: &[(&str, &str)],
+) -> Answer {
+    let rev = rev_of(repo, record).await;
+    let mut sent = pairs.to_vec();
+    sent.push(("rev", rev.as_str()));
+    invoke(source, fs_person_service::COMMAND_DELETE, record, &sent).await
 }

@@ -3,8 +3,8 @@
 
 use fs_objects::{By, Envelope, ObjectId, Store, StoredObject, TursoStore, Write};
 use fs_person::{
-    Anchor, CONTENT_TYPE, MeRepo as _, PROFILE_TYPE, Profile, ProfilePatch, ProfileWrite as _,
-    StoreMe, StoreProfiles,
+    Anchor, CONTENT_TYPE, MeRepo as _, PROFILE_TYPE, Profile, ProfilePatch, ProfileRepo as _,
+    ProfileWrite as _, StoreMe, StoreProfiles,
 };
 use serde_json::{Value, json};
 
@@ -41,7 +41,13 @@ async fn stored(parts: Value, envelope: &[&str]) -> (StoreProfiles<TursoStore>, 
 /// Edits the profile and returns the stored object.
 async fn edited(parts: Value, envelope: &[&str], patch: ProfilePatch) -> (Profile, StoredObject) {
     let (repo, id, by) = stored(parts, envelope).await;
-    let profile = repo.update_profile(&by, id, patch).await.unwrap().unwrap();
+    let rev = repo.get(id).await.unwrap().unwrap().rev;
+    let profile = repo
+        .update_profile(&by, id, rev, patch)
+        .await
+        .unwrap()
+        .done()
+        .unwrap();
     let object = repo.0.get(id).await.unwrap().unwrap();
     (profile, object)
 }

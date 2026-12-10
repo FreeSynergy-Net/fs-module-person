@@ -10,7 +10,8 @@ use std::sync::Arc;
 use fs_interfaces::module::ModuleRead as _;
 use fs_objects::{By, TursoStore};
 use fs_person::{
-    Anchor, MeRepo as _, Naming, NewProfile, Person, PersonStore, ProfilePatch, ProfileWrite as _,
+    Anchor, MeRepo as _, Naming, NewProfile, Person, PersonStore, ProfilePatch, ProfileRepo as _,
+    ProfileWrite as _,
 };
 use fs_person_service::{Owner, PersonCore};
 use tokio::task::LocalSet;
@@ -53,9 +54,11 @@ async fn the_name_follows_the_profile_and_the_feed_says_so() {
                 name: Some("Ada L.".into()),
                 ..ProfilePatch::default()
             };
-            repo.update_profile(&by, made.id, patch).await.unwrap();
+            let at = repo.get(made.id).await.unwrap().unwrap().rev;
+            repo.update_profile(&by, made.id, at, patch).await.unwrap();
             assert_eq!(named(&repo).await.as_deref(), Some("Ada L."));
-            repo.delete_profile(&by, made.id).await.unwrap();
+            let at = repo.get(made.id).await.unwrap().unwrap().rev;
+            repo.delete_profile(&by, made.id, at).await.unwrap();
             assert_eq!(named(&repo).await, None);
             for _ in 0..20 {
                 tokio::task::yield_now().await;

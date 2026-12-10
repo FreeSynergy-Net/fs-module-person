@@ -8,11 +8,11 @@ mod common;
 #[macro_use]
 mod crud_common;
 
-use common::{all, invoke, page_with};
-use crud_common::{create, id_of, rewrite};
+use common::{all, page_with};
+use crud_common::{create, id_of, rewrite, update};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_person::ProfileRepo;
-use fs_person_service::{COMMAND_UPDATE, FORM_RECORD, FORM_ROWS};
+use fs_person_service::{FORM_RECORD, FORM_ROWS};
 use serde_json::json;
 
 /// Two entries per field; where the field has a `pref`, the one with the HIGHER id is the preferred one.
@@ -91,7 +91,7 @@ async fn a_change_touches_only_the_shown_entry() {
         let id = id_of(&made.record);
         let before = rewrite(&repo, id, |c| put(c, &two_of_each())).await;
         let pairs = SHOWN.map(|(param, ..)| (param, "new@example.org"));
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &pairs).await;
+        let done = update(source, &repo, &made.record, &pairs).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap().card.to_value();
         let mut expected = before.card.to_value();
@@ -113,7 +113,7 @@ async fn clearing_removes_only_the_shown_entry() {
         let id = id_of(&made.record);
         let before = rewrite(&repo, id, |c| put(c, &two_of_each())).await;
         let pairs = SHOWN.map(|(param, ..)| (param, ""));
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &pairs).await;
+        let done = update(source, &repo, &made.record, &pairs).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap().card.to_value();
         let mut expected = before.card.to_value();
@@ -154,21 +154,21 @@ async fn an_entry_without_text_is_never_written_over() {
         );
         // the dialog sends what it shows, unchanged: nothing of the card changes
         let same = [("address", "Second Road 3"), ("organization", "Named Ltd")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &same).await;
+        let done = update(source, &repo, &made.record, &same).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap();
         assert_eq!(after.card.addresses, before.card.addresses);
         assert_eq!(after.card.organizations, before.card.organizations);
         // clearing removes the shown ones; the textless stay
         let none = [("address", ""), ("organization", "")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &none).await;
+        let done = update(source, &repo, &made.record, &none).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap().card;
         assert_eq!(after.addresses.keys().collect::<Vec<_>>(), ["a1", "a2"]);
         assert_eq!(after.organizations.keys().collect::<Vec<_>>(), ["o1"]);
         // with nothing shown, a text is a new entry
         let new = [("address", "New Road 4"), ("organization", "New Ltd")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &new).await;
+        let done = update(source, &repo, &made.record, &new).await;
         assert!(!done.failed, "{done:?}");
         let card = repo.get(id).await.unwrap().unwrap().card;
         assert_eq!(card.addresses.len(), 3);
@@ -200,13 +200,13 @@ async fn a_one_line_input_keeps_a_multi_line_address() {
         })
         .await;
         for sent in ["Long Road 1 12345 Town", "Long Road 112345 Town"] {
-            let done = invoke(source, COMMAND_UPDATE, &made.record, &[("address", sent)]).await;
+            let done = update(source, &repo, &made.record, &[("address", sent)]).await;
             assert!(!done.failed, "{done:?}");
             let after = repo.get(id).await.unwrap().unwrap().card;
             assert_eq!(after.addresses, before.card.addresses, "{sent:?}");
         }
         let other = [("address", "Long Road 2 12345 Town")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &other).await;
+        let done = update(source, &repo, &made.record, &other).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap().card.to_value();
         assert_eq!(after["addresses"]["a1"]["full"], "Long Road 2 12345 Town");
@@ -236,18 +236,12 @@ async fn clearing_an_organization_leaves_no_title_pointing_at_it() {
         })
         .await;
         let renamed = [("organization", "Shown GmbH")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &renamed).await;
+        let done = update(source, &repo, &made.record, &renamed).await;
         assert!(!done.failed, "{done:?}");
         let card = repo.get(id).await.unwrap().unwrap().card.to_value();
         assert_eq!(card["titles"]["t1"]["organizationId"], "o1");
 
-        let done = invoke(
-            source,
-            COMMAND_UPDATE,
-            &made.record,
-            &[("organization", "")],
-        )
-        .await;
+        let done = update(source, &repo, &made.record, &[("organization", "")]).await;
         assert!(!done.failed, "{done:?}");
         let card = repo.get(id).await.unwrap().unwrap().card.to_value();
         assert!(card["organizations"].get("o1").is_none());
@@ -284,13 +278,13 @@ async fn an_unchanged_name_keeps_its_parts() {
             let before = rewrite(&repo, id, |c| put(c, &json!({"name": name}))).await;
             let shown = served(source, &made.record, "name").await.remove(0);
             let same = [("name", shown.as_str())];
-            let done = invoke(source, COMMAND_UPDATE, &made.record, &same).await;
+            let done = update(source, &repo, &made.record, &same).await;
             assert!(!done.failed, "{done:?}");
             let after = repo.get(id).await.unwrap().unwrap().card;
             assert_eq!(after.name, before.card.name, "{shown:?}");
         }
         let other = [("name", "John Roe")];
-        let done = invoke(source, COMMAND_UPDATE, &made.record, &other).await;
+        let done = update(source, &repo, &made.record, &other).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap().card.to_value();
         assert_eq!(after["name"]["full"], "John Roe");

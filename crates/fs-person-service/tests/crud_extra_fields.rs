@@ -8,10 +8,8 @@ mod common;
 #[macro_use]
 mod crud_common;
 
-use common::invoke;
-use crud_common::{create, id_of};
+use crud_common::{create, id_of, update};
 use fs_person::ProfileRepo;
-use fs_person_service::COMMAND_UPDATE;
 
 /// A new profile keeps organization, title and address as the first entry of their field; an empty one is no field.
 #[tokio::test(flavor = "current_thread")]
@@ -50,9 +48,9 @@ async fn update_sets_replaces_and_removes_the_new_fields() {
     connected!(source, repo, {
         let made = create(source, &[("name", "Ada"), ("email", "a@example.org")]).await;
         let id = id_of(&made.record);
-        let set = invoke(
+        let set = update(
             source,
-            COMMAND_UPDATE,
+            &repo,
             &made.record,
             &[
                 ("organization", "One"),
@@ -62,9 +60,9 @@ async fn update_sets_replaces_and_removes_the_new_fields() {
         )
         .await;
         assert!(!set.failed, "{set:?}");
-        let again = invoke(
+        let again = update(
             source,
-            COMMAND_UPDATE,
+            &repo,
             &made.record,
             &[("organization", "Two"), ("title", "")],
         )
