@@ -94,7 +94,7 @@ activity = "Update"
 call = "FormSource.invoke"
 label = "person.cmd.update"
 access = "write"
-help = { topic = "person-update", text = { en = "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. At least one field is needed, so send only the fields that changed. The sample data is read only.", de = "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
+help = { topic = "person-update", text = { en = "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision `rev` of the record as it was read (the value `rev` of its answer) is required: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `rev` is refused. At least one field is needed, so send only the fields that changed. The sample data is read only.", de = "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung `rev` des Eintrags, wie sie gelesen wurde (der Wert `rev` seiner Antwort), ist Pflicht: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `rev` wird abgelehnt. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
 
 [[commands.params]]
 path = "name"
@@ -149,6 +149,15 @@ label = "person.param.address"
 hint = "person.hint.update-address"
 order = 6
 
+[[commands.params]]
+path = "rev"
+type = "text"
+required = true
+field = "rev"
+label = "person.param.rev"
+hint = "person.hint.rev"
+order = 7
+
 [[commands]]
 capability = "person.delete"
 object = "Profile"
@@ -158,8 +167,16 @@ call = "FormSource.invoke"
 label = "person.cmd.delete"
 access = "delete"
 question = "person.ask.delete"
-help = { topic = "person-delete", text = { en = "Delete the chosen profile; without a chosen record the call is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", de = "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
-params = []
+help = { topic = "person-delete", text = { en = "Delete the chosen profile; without a chosen record the call is refused. The revision `rev` of the record as it was read is required: a profile that changed since is not deleted (`conflict`, 409). The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", de = "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die Fassung `rev` des Eintrags, wie sie gelesen wurde, ist Pflicht: ein Profil, das sich seither geaendert hat, wird nicht geloescht (`conflict`, 409). Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
+
+[[commands.params]]
+path = "rev"
+type = "text"
+required = true
+field = "rev"
+label = "person.param.rev"
+hint = "person.hint.rev"
+order = 1
 
 
 # A read that is a command of the module (a handler, not a read word): what the module says about a person, for a neighbour that decides on it.
