@@ -33,6 +33,7 @@ mod me_create;
 mod mine;
 mod names;
 mod owner;
+mod expect_slot;
 mod pages;
 mod people;
 #[cfg(test)]
@@ -40,7 +41,6 @@ mod people_search_tests;
 mod profile_handlers;
 #[cfg(all(test, feature = "maker"))]
 mod proofs_tests;
-mod rev_arg;
 mod rows;
 mod rules;
 mod search;

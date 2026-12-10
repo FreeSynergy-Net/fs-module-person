@@ -13,8 +13,9 @@ use fs_types::{CheckedName as _, DescribesType as _};
 /// The picture of a profile (the `preview` channel of both forms).
 pub const MEDIA: &str = "media";
 
-/// The revision of the record as read (`rev`): the text of the existing revision, which `person.update` and `person.delete` send
-/// back as the argument of the same name. Both profile views carry it, the anchor and the persons have none of their own.
+/// The revision of the record as read (`rev`): the text of the existing revision, which a caller of `person.update` and
+/// `person.delete` sends back in the `expect` slot of the invocation. Both profile views carry it, the anchor and the persons have
+/// none of their own.
 pub const REV: &str = "rev";
 
 /// The fields the single record sends that are not the card's own table row: the table minus `uid` and `prodId` (the module's

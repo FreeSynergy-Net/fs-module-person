@@ -20,7 +20,7 @@ use fs_types::BasicValue as _;
 use crate::forms::{broken, refuse};
 use crate::mine::describing_me;
 use crate::pages::profile_id;
-use crate::rev_arg::{conflict, expected};
+use crate::expect_slot::{conflict, expected};
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
 pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
@@ -43,22 +43,17 @@ pub const CREATE_ARGS: [&str; 7] = [
     "describes",
 ];
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
-pub const UPDATE_ARGS: [&str; 7] = [
+pub const UPDATE_ARGS: [&str; 6] = [
     "name",
     "email",
     "phone",
     "organization",
     "title",
     "address",
-    REV_ARG,
 ];
-/// The arguments `person.delete` takes: only the revision the dialog read; the profile is the record.
-pub const DELETE_ARGS: [&str; 1] = [REV_ARG];
-
-/// The argument that names the revision of the record the caller READ (`rev` of the answers of `single-record` and `rows`): the
-/// text of an existing revision, taken once into a `Revision`. `person.update` and `person.delete` need it; a missing or
-/// malformed one is `bad-arguments`, and a record that moved on since answers `conflict` (409) and is not written.
-pub const REV_ARG: &str = crate::rows::REV;
+/// The arguments `person.delete` takes: none, the profile is the record. (The revision the caller saw is not an argument but the
+/// `expect` of the invocation, see `expect_slot`.)
+pub const DELETE_ARGS: [&str; 0] = [];
 
 /// The arguments `person.facts` takes: none, the person is the record.
 pub const FACTS_ARGS: [&str; 0] = [];
@@ -94,14 +89,15 @@ pub(crate) fn no_args(c: &Invocation, allowed: &[&str]) -> Result<(), Refusal> {
     no_expect(c)
 }
 
-/// None of the commands knows a compare-and-set yet: an `expect` is refused, never silently dropped.
+/// Only `person.update` and `person.delete` know a compare-and-set: for every other command an `expect` is refused, never
+/// silently dropped.
 pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
     if c.expect.is_some() {
         return Err(refuse(
             "unsupported",
             501,
             format!(
-                "{} has no compare-and-set yet: `expect` is not taken",
+                "{} takes no `expect` (only person.update and person.delete do)",
                 c.command
             ),
         ));
@@ -123,7 +119,6 @@ fn set_level(c: &Invocation) -> Result<(), Refusal> {
 /// The profile `update` and `delete` work on: the record of the context (`Invocation.record`, as `task.edit` takes its card), urn or
 /// bare id. Without one the call is refused: a write never picks its own target, least of all "me".
 fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
-    no_expect(c)?;
     let record = c.record.as_deref().filter(|r| !r.is_empty());
     let record = record.ok_or_else(|| bad("no record: choose the profile first"))?;
     profile_id(record).ok_or_else(|| bad("the record is the id of a profile (urn:uuid:...)"))
@@ -238,7 +233,7 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
     let mut got = text_args(&c.args, &UPDATE_ARGS)?;
     let id = chosen(c)?;
     writable(repo)?;
-    let expected = expected(&mut got)?;
+    let expected = expected(c)?;
     let patch = ProfilePatch {
         name: got.remove("name"),
         email: got.remove("email"),
@@ -272,10 +267,10 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
     cx: &Context,
     c: &Invocation,
 ) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &DELETE_ARGS)?;
+    text_args(&c.args, &DELETE_ARGS)?;
     let id = chosen(c)?;
     writable(repo)?;
-    let expected = expected(&mut got)?;
+    let expected = expected(c)?;
     if let Some(me) = repo.me().await.map_err(|e| broken(&e))?
         && me.id == id
     {
