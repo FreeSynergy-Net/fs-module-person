@@ -115,9 +115,24 @@ fn only_what_the_service_does_is_declared() {
     for key in ["person.update", "person.delete"] {
         assert!(!names(&command(key)).iter().any(|n| n == "id"), "{key}");
     }
-    // the revision the caller saw is the `expect` of the invocation, never a parameter
+    // the revision the caller saw is the expected revision of the invocation, never a parameter
     for key in ["person.update", "person.delete"] {
         assert!(!names(&command(key)).iter().any(|n| n == "rev"), "{key}");
+    }
+}
+
+/// `person.update` and `person.delete` (the commands on one profile) declare `expect: required`, and no other command does: the
+/// host refuses a call without the revision before it is sent, and the rows serve it (conformance rule 11c).
+#[test]
+fn only_the_record_commands_declare_expect_required() {
+    for c in commands() {
+        let key = c["capability"].as_str().unwrap();
+        let declared = c.get("expect").and_then(|e| e.as_str());
+        if key == "person.update" || key == "person.delete" {
+            assert_eq!(declared, Some("required"), "{key}");
+        } else {
+            assert_eq!(declared, None, "{key} declares no expect");
+        }
     }
 }
 

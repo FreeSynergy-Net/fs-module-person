@@ -6,17 +6,12 @@
 //! (one `Value` per item, the same path repeated). Nothing is stored, and a row is a profile, never a second person.
 
 use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
-use fs_interfaces::module::{RecordView, Value};
+use fs_interfaces::module::{RecordView, RevisionToken, Value};
 use fs_person::{Anchor, Profile, ProfileType, RevisionWire as _, Row, State};
 use fs_types::{CheckedName as _, DescribesType as _};
 
 /// The picture of a profile (the `preview` channel of both forms).
 pub const MEDIA: &str = "media";
-
-/// The revision of the record as read (`rev`): the text of the existing revision, which a caller of `person.update` and
-/// `person.delete` sends back in the `expect` slot of the invocation. Both profile views carry it, the anchor and the persons have
-/// none of their own.
-pub const REV: &str = "rev";
 
 /// The fields the single record sends that are not the card's own table row: the table minus `uid` and `prodId` (the module's
 /// bookkeeping, ENTSCHEID person-frontend section 1) and minus the picture (it is the `preview`), plus `describes`.
@@ -69,8 +64,10 @@ fn head(row: &Row, profile: &Profile) -> RecordView {
     view.values = vec![
         Value::new("label", &row.label),
         Value::new("state", state_word(row.state)),
-        Value::new(REV, &profile.rev.wire()),
     ];
+    // The revision of the record as the store has it: the token a caller of `person.update` / `person.delete` (both declare
+    // `expect: required`) sends back as the expected revision of its invocation. Both profile views carry it.
+    view.revision = Some(RevisionToken::from_wire(profile.rev.wire()));
     if let Some(p) = &row.preview {
         view.values.push(Value::new(MEDIA, p));
     }

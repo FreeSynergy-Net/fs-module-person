@@ -45,7 +45,7 @@ pub const CREATE_ARGS: [&str; 7] = [
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
 pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
 /// The arguments `person.delete` takes: none, the profile is the record. (The revision the caller saw is not an argument but the
-/// `expect` of the invocation, see `expect_slot`.)
+/// expected revision of the invocation, see `expect_slot`.)
 pub const DELETE_ARGS: [&str; 0] = [];
 
 /// The arguments `person.facts` takes: none, the person is the record.
@@ -85,7 +85,7 @@ pub(crate) fn no_args(c: &Invocation, allowed: &[&str]) -> Result<(), Refusal> {
 /// Only `person.update` and `person.delete` know a compare-and-set: for every other command an `expect` is refused, never
 /// silently dropped.
 pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
-    if c.expect.is_some() {
+    if c.expected_revision().is_some() {
         return Err(refuse(
             "unsupported",
             501,

@@ -1,6 +1,6 @@
-//! The revision the caller saw: `person.update` and `person.delete` take it in the `expect` slot of the invocation (the `rev` value
-//! of the answer of `single-record` and `rows` is what the caller sends back); the store's compare-and-set is the guard, so a
-//! record that moved on is never overwritten or deleted. Each test names what a wrong implementation would get wrong.
+//! The revision the caller saw: `person.update` and `person.delete` declare `expect: required` and take it as the expected revision
+//! of the invocation (the `revision` of the row of `single-record`, `rows` and `tiles` is what the caller sends back); the store's
+//! compare-and-set is the guard, so a record that moved on is never overwritten or deleted. Each test names what a wrong implementation would get wrong.
 //!
 //! Pattern: Scenario test (given a stored profile and the revision a dialog read, when the record moves on or not, then the call
 //! is a conflict or it is applied).
@@ -15,20 +15,29 @@ use crud_common::{create, id_of, refused, rev_of, rewrite};
 use fs_person::ProfileRepo;
 use fs_person_service::{
     COMMAND_DELETE, COMMAND_FACTS, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS,
+    FORM_TILES,
 };
 
-/// What the dialog read: the `rev` of the single record.
+/// What the dialog read: the `revision` of the single record (never a value of the row).
 async fn read_rev(
     source: &fs_interfaces::formsource_capnp::form_source::Client,
     record: &str,
 ) -> String {
     let shown = page_with(source, FORM_RECORD, record, "", 1).await.unwrap();
-    let revs = all(&shown.rows[0], "rev");
-    assert_eq!(revs.len(), 1, "the record carries exactly one rev");
-    revs[0].to_owned()
+    assert!(
+        all(&shown.rows[0], "rev").is_empty(),
+        "rev is no value any more"
+    );
+    assert_eq!(shown.revisions.len(), 1);
+    assert!(
+        !shown.revisions[0].is_empty(),
+        "the record carries no revision"
+    );
+    shown.revisions[0].clone()
 }
 
-/// `single-record` and `rows` hand out the stored revision, and it is the one the store has; a missing rev is no empty text.
+/// `single-record`, `rows` and `tiles` hand out the stored revision as `RecordView.revision`, and it is the one the store has;
+/// a row never carries an empty one (conformance rule 11c) and never a value `rev`.
 #[tokio::test(flavor = "current_thread")]
 async fn the_reads_hand_out_the_stored_revision() {
     connected!(source, repo, {
@@ -36,8 +45,27 @@ async fn the_reads_hand_out_the_stored_revision() {
         let stored = rev_of(&repo, &made.record).await;
         assert_eq!(read_rev(source, &made.record).await, stored);
         let list = page_with(source, FORM_ROWS, "", "", 10).await.unwrap();
-        let row = list.rows.iter().find(|r| r.0 == made.record).unwrap();
-        assert_eq!(all(row, "rev"), [stored.as_str()]);
+        let at = list.rows.iter().position(|r| r.0 == made.record).unwrap();
+        assert_eq!(list.revisions[at], stored);
+        assert!(
+            all(&list.rows[at], "rev").is_empty(),
+            "rev is no value any more"
+        );
+        // every row of every list form that offers update or delete carries one
+        for form in [FORM_ROWS, FORM_TILES] {
+            let shown = page_with(source, form, "", "", 10).await.unwrap();
+            for (row, revision) in shown.rows.iter().zip(&shown.revisions) {
+                let may_write = row
+                    .1
+                    .iter()
+                    .any(|m| m == COMMAND_UPDATE || m == COMMAND_DELETE);
+                assert!(
+                    !may_write || !revision.is_empty(),
+                    "{form}: {} has no revision",
+                    row.0
+                );
+            }
+        }
         // a change moves it, and the reads follow
         let done = crud_common::update(source, &repo, &made.record, &[("name", "Ada L.")]).await;
         assert!(!done.failed, "{done:?}");
@@ -171,6 +199,7 @@ async fn a_missing_or_malformed_expect_is_bad_arguments() {
             "form-source-bad-arguments",
         );
         for bad in [
+            "",
             " 1",
             "1 ",
             "-1",

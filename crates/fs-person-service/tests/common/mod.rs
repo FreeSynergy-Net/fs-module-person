@@ -43,6 +43,8 @@ pub type Row = (String, Vec<String>, Vec<(String, String)>);
 
 pub struct Page {
     pub rows: Vec<Row>,
+    /// The `revision` of each row (same order as `rows`; empty text = the row carries none).
+    pub revisions: Vec<String>,
     pub may: Vec<String>,
 }
 
@@ -62,7 +64,9 @@ pub async fn page(source: &form_source::Client, form: &str) -> Result<Page, capn
             .collect::<capnp::Result<Vec<_>>>()
     };
     let mut rows = Vec::new();
+    let mut revisions = Vec::new();
     for r in page.get_records()? {
+        revisions.push(r.get_revision()?.to_string()?);
         let values = r
             .get_values()?
             .iter()
@@ -72,6 +76,7 @@ pub async fn page(source: &form_source::Client, form: &str) -> Result<Page, capn
     }
     Ok(Page {
         rows,
+        revisions,
         may: texts(page.get_may()?)?,
     })
 }
@@ -150,6 +155,8 @@ pub fn field<'a>(row: &'a Row, name: &str) -> &'a str {
 /// One page with scope, cursor and limit; what the wire says of it.
 pub struct Shown {
     pub rows: Vec<Row>,
+    /// The `revision` of each row (same order as `rows`; empty text = the row carries none).
+    pub revisions: Vec<String>,
     pub may: Vec<String>,
     pub total: Option<u64>,
     pub next: String,
@@ -195,7 +202,9 @@ pub async fn page_typed(
             .collect::<capnp::Result<Vec<_>>>()
     };
     let mut rows = Vec::new();
+    let mut revisions = Vec::new();
     for r in page.get_records()? {
+        revisions.push(r.get_revision()?.to_string()?);
         let values = r
             .get_values()?
             .iter()
@@ -205,6 +214,7 @@ pub async fn page_typed(
     }
     Ok(Shown {
         rows,
+        revisions,
         may: texts(page.get_may()?)?,
         total: page.get_has_total().then(|| page.get_total()),
         next,

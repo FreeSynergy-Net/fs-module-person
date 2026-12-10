@@ -28,8 +28,9 @@ use fs_rpc::Underway;
 use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
+use crate::commands::COMMAND_PROFILE_CREATE;
 use crate::feed::Written;
-use crate::forms::{LEVEL, PROVIDER, refuse};
+use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, refuse};
 use crate::handler::{Unit, handlers};
 use crate::owner::Owner;
 use crate::pages::{ServedForms, refused, served, served_forms};
@@ -52,9 +53,15 @@ pub struct PersonCore<R> {
 
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
 fn declared() -> Declaration {
-    // `declaration` reads the key, kind, activity and the two flags; record or set plays no part in it
-    let commands = read_commands(include_str!("../data/commands.json"), |_| CommandKind::Set)
-        .expect("the embedded commands.json reads");
+    // the commands on the whole set (the two creates) are `Set`, every other one works on one record: `expect: required` is for a record only
+    let commands = read_commands(include_str!("../data/commands.json"), |key| {
+        if key == COMMAND_CREATE || key == COMMAND_PROFILE_CREATE {
+            CommandKind::Set
+        } else {
+            CommandKind::Record
+        }
+    })
+    .expect("the embedded commands.json reads");
     declaration(&commands).expect("the embedded commands.json declares every command completely")
 }
 

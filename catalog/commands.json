@@ -100,10 +100,11 @@
       "activity": "Update",
       "call": "FormSource.invoke",
       "capability": "person.update",
+      "expect": "required",
       "help": {
         "text": {
-          "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung, die der Aufrufer sah (der Wert `rev` der Antwort, die den Eintrag zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `expect` wird abgelehnt, ebenso ein Argument namens `rev`. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar.",
-          "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision the caller saw (the value `rev` of the answer that showed the record) is required, carried in the `expect` slot of the invocation: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `expect` is refused, and so is any argument named `rev`. At least one field is needed, so send only the fields that changed. The sample data is read only."
+          "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `expect` wird abgelehnt. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar.",
+          "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `expect` is refused. At least one field is needed, so send only the fields that changed. The sample data is read only."
         },
         "topic": "person-update"
       },
@@ -170,10 +171,11 @@
       "activity": "Delete",
       "call": "FormSource.invoke",
       "capability": "person.delete",
+      "expect": "required",
       "help": {
         "text": {
-          "de": "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die Fassung, die der Aufrufer sah (der Wert `rev` der Antwort, die den Eintrag zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: ein Profil, das sich seither geaendert hat, wird nicht geloescht (`conflict`, 409); ein fehlendes oder falsches `expect` wird abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar.",
-          "en": "Delete the chosen profile; without a chosen record the call is refused. The revision the caller saw (the value `rev` of the answer that showed the record) is required, carried in the `expect` slot of the invocation: a profile that changed since is not deleted (`conflict`, 409); a missing or malformed `expect` is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only."
+          "de": "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: ein Profil, das sich seither geaendert hat, wird nicht geloescht (`conflict`, 409); ein fehlendes oder falsches `expect` wird abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar.",
+          "en": "Delete the chosen profile; without a chosen record the call is refused. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: a profile that changed since is not deleted (`conflict`, 409); a missing or malformed `expect` is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only."
         },
         "topic": "person-delete"
       },
