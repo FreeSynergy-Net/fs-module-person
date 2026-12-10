@@ -56,11 +56,14 @@ impl<R: PersonRepo + 'static> Unit<R> {
         let anchor = if made.new || made.anchor.kind.is_some() {
             made.anchor
         } else {
-            let marked = self
-                .repo
-                .mark_me(ActorKind::Human)
-                .await
-                .map_err(|e| broken(&e))?;
+            // the sample data has no store to mark: it keeps what it says
+            let marked = match self.repo.kinds() {
+                Some(kinds) => kinds
+                    .mark_me(ActorKind::Human)
+                    .await
+                    .map_err(|e| broken(&e))?,
+                None => None,
+            };
             marked.unwrap_or(made.anchor)
         };
         // another handle may have been first: new connections act for the stored anchor

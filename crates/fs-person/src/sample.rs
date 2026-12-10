@@ -94,25 +94,6 @@ impl AccountFacts for SampleRepo {
     }
 }
 
-/// The sample data states what it states and is never marked.
-#[async_trait]
-impl crate::KindWrite for SampleRepo {
-    async fn mark_me(&self, _: crate::ActorKind) -> Result<Option<Anchor>> {
-        Ok(Some(self.anchor.clone()))
-    }
-
-    async fn mark_profile(
-        &self,
-        _: &fs_objects::By,
-        _: ObjectId,
-        _: fs_types::Revision,
-        _: crate::ActorKind,
-        _: &str,
-    ) -> Result<crate::Written<Profile>> {
-        Err(read_only())
-    }
-}
-
 impl PersonRepo for SampleRepo {
     fn is_sample(&self) -> bool {
         true

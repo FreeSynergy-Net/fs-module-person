@@ -60,6 +60,10 @@ impl<S: Store> KindWrite for PersonStore<S> {
 }
 
 impl<S: Store> PersonRepo for PersonStore<S> {
+    fn kinds(&self) -> Option<&dyn KindWrite> {
+        Some(self)
+    }
+
     fn written(&self) -> Option<tokio::sync::broadcast::Receiver<fs_objects::Activity>> {
         Some(self.0.subscribe())
     }

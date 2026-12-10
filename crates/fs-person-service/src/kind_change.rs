@@ -54,7 +54,14 @@ pub(crate) async fn kind_change<R: PersonRepo + ?Sized>(
             "the own record of the owner is never marked by a command: \"me\" says core.human from its birth",
         ));
     }
-    match repo
+    let Some(kinds) = repo.kinds() else {
+        return Err(refuse(
+            "unsupported",
+            501,
+            "this repository cannot mark a record with its kind",
+        ));
+    };
+    match kinds
         .mark_profile(&by_of(cx), id, expected, to, &reason)
         .await
         .map_err(|e| store_failed(&e))?
