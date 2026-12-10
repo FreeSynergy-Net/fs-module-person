@@ -4,7 +4,7 @@ module = "person"
 contract = "person"
 contract_version = "0.0.5"
 scope = "own-contract"
-form_source_level = 2
+form_source_level = 1
 
 [[commands]]
 capability = "me.create"

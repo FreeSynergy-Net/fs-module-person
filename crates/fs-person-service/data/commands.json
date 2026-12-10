@@ -278,7 +278,7 @@
   ],
   "contract": "person",
   "contract_version": "0.0.5",
-  "form_source_level": 2,
+  "form_source_level": 1,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {

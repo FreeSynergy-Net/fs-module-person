@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.6.1
+
+Fix: `catalog/commands.json` (and `commands.toml`, the embedded copy) said `form_source_level = 2` while `hello` says 1, so the package asked for more than the service speaks. Both now say 1, and `tests/form_source_level.rs` holds the declaration equal to the level the service says.
+
+At level 1 person serves `invokeIf` for its commands that declare `expect` (`person.update`, `person.delete`: the right revision applies, a stale one is a conflict 409, the same step is never applied twice), also `introduce` and `watch` (a write reaches the receiver through the feed). `changes` is an empty page and `revert` is refused 422 `not-revertible` because the module keeps no change log yet; level 2 comes only with that log (cards in CHECKLIST.md). New test `tests/level1_invoke_if.rs`. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.6.0
 
 Breaking against 0.5.0 in behaviour: the proof covers persons only (no profile id), and a module over a store must be built inside a `LocalSet`.

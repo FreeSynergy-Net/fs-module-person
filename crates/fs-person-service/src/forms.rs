@@ -13,8 +13,11 @@ pub const PROVIDER: &str = "person";
 /// The kind of record this module proves to a neighbour that an asker may see ([`PersonService`](crate::PersonService)); its
 /// record form is [`FORM_RECORD`], asked with the type `Person`.
 pub(crate) const KIND_PERSON: &str = "Person";
-/// The level of `FormSource` this module says: 1 = page and invoke (the wrapper answers the levels above; nothing here is logged
-/// for taking back, so `command_of` names nothing and `changes` is empty).
+/// The level of `FormSource` this module says in `hello`: 1 = page and invoke. Person also serves `invokeIf` for its commands that
+/// declare `expect` (compare-and-set on the revision; a source below level 2 may), `introduce` and `watch` (the feed of the store),
+/// but it keeps no change log: `changes` is an empty page and `revert` is refused 422 `not-revertible`. Level 2 only comes with the
+/// change log (card in CHECKLIST.md). `catalog/commands.json` declares the same number as `form_source_level`
+/// (`tests/form_source_level.rs` holds both).
 pub const LEVEL: u32 = 1;
 /// The form of the one person, as `name@x.y.z`; `catalog/forms.json` declares it as `1.0`.
 pub const FORM_ME: &str = "me@1.0.0";
