@@ -186,6 +186,22 @@
     {
       "access": "read",
       "activity": "View",
+      "call": "FormSource.invoke",
+      "capability": "person.facts",
+      "help": {
+        "text": {
+          "de": "Sagt, was das Modul ueber eine Person weiss (der Eintrag ist ihre Konto-Id): `agent=<yes|no|unknown> supervised=<yes|no|unknown>`. `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine. `supervised` ist vorerst immer unknown: hier steht nicht, wer wen beaufsichtigt. Eine unbekannte Person, ein leerer Eintrag und eine kaputte Id antworten `agent=unknown supervised=unknown`, nie `no`. Nur lesen, fuer den Eigentuemer wie jedes Lesen der Personen.",
+          "en": "Say what the module knows about a person (the record is its account id): `agent=<yes|no|unknown> supervised=<yes|no|unknown>`. `agent` is yes for an account that says it is an AI, no for one that says it is not. `supervised` is always unknown for now: nothing here says who watches whom. A person this module does not know, an empty record and a malformed id all answer `agent=unknown supervised=unknown`, never `no`. Read only, for the owner like every read of the persons."
+        },
+        "topic": "person-facts"
+      },
+      "label": "person.cmd.facts",
+      "object": "Person",
+      "params": []
+    },
+    {
+      "access": "read",
+      "activity": "View",
       "capability": "people.get",
       "help": {
         "text": {

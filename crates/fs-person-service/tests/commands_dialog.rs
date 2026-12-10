@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
-use fs_person_service::{CREATE_ARGS, DELETE_ARGS, UPDATE_ARGS};
+use fs_person_service::{CREATE_ARGS, DELETE_ARGS, FACTS_ARGS, UPDATE_ARGS};
 use serde_json::Value;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
@@ -48,6 +48,7 @@ fn every_command_has_a_title_and_an_access() {
         ("person.profile.create", "write"),
         ("person.update", "write"),
         ("person.delete", "delete"),
+        ("person.facts", "read"),
         ("people.get", "read"),
         ("people.list", "read"),
         ("people.search", "read"),
@@ -69,6 +70,7 @@ fn the_parameters_are_exactly_the_arguments_the_service_takes() {
     assert_eq!(names(&command("person.profile.create")), CREATE_ARGS);
     assert_eq!(names(&command("person.update")), UPDATE_ARGS);
     assert_eq!(names(&command("person.delete")), DELETE_ARGS);
+    assert_eq!(names(&command("person.facts")), FACTS_ARGS);
     // the read words of the door (fs-rpc): `get` is about the chosen record
     assert_eq!(names(&command("people.get")), Vec::<String>::new());
     assert_eq!(names(&command("people.list")), ["limit"]);
@@ -193,6 +195,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "person.profile.create",
             "person.update",
             "person.delete",
+            "person.facts",
             "people.get",
             "people.list",
             "people.search"
@@ -202,7 +205,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         assert!(c.label.as_deref().unwrap().starts_with("person.cmd."));
         assert_eq!(c.revert, None, "{}", c.key);
         assert_eq!(c.kind, kind_of(&c.key), "{}", c.key);
-        let want = if c.key.starts_with("people.") {
+        let want = if c.key.starts_with("people.") || c.key == "person.facts" {
             Access::Read
         } else if c.key == "person.delete" {
             Access::Delete

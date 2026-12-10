@@ -46,6 +46,7 @@ person.describes = Describes
 
 # Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
 person.cmd.me-create = Create me
+person.cmd.facts = Read facts of a person
 person.cmd.people-get = Read person
 person.cmd.people-list = List people
 person.cmd.people-search = Search people

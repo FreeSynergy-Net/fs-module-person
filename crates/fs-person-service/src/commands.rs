@@ -1,4 +1,4 @@
-//! The three write commands on profiles: `person.profile.create`, `person.update`, `person.delete`.
+//! The three write commands on profiles (and the name and arguments of the read `person.facts`): `person.profile.create`, `person.update`, `person.delete`.
 //!
 //! Pattern: Command (one function per command over the port [`PersonRepo`]) + Adapter (the text values of the wire as a checked map,
 //! a failure of the store as a `Refusal`). Every value is text; an argument that is not named in `catalog/commands.json` or that comes
@@ -28,6 +28,9 @@ pub const COMMAND_UPDATE: &str = "person.update";
 /// `person.delete`: delete the chosen profile, never "me".
 pub const COMMAND_DELETE: &str = "person.delete";
 
+/// `person.facts`: what the module says about a person (`agent=<yes|no|unknown> supervised=<yes|no|unknown>`); a read.
+pub const COMMAND_FACTS: &str = "person.facts";
+
 /// The arguments `person.profile.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
 pub const CREATE_ARGS: [&str; 7] = [
     "name",
@@ -42,6 +45,9 @@ pub const CREATE_ARGS: [&str; 7] = [
 pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
 /// The arguments `person.delete` takes: none, the profile is the record.
 pub const DELETE_ARGS: [&str; 0] = [];
+
+/// The arguments `person.facts` takes: none, the person is the record.
+pub const FACTS_ARGS: [&str; 0] = [];
 
 /// The only value of `describes` that is taken: the profile then describes the one person of this installation.
 pub const DESCRIBES_ME: &str = "me";
@@ -66,6 +72,12 @@ fn text_args(args: &[Value], allowed: &[&str]) -> Result<BTreeMap<String, String
         }
     }
     Ok(got)
+}
+
+/// A command that takes no argument and no compare-and-set: anything of the kind is refused, never dropped.
+pub(crate) fn no_args(c: &Invocation, allowed: &[&str]) -> Result<(), Refusal> {
+    text_args(&c.args, allowed)?;
+    no_expect(c)
 }
 
 /// None of the commands knows a compare-and-set yet: an `expect` is refused, never silently dropped.

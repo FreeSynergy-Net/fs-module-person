@@ -10,6 +10,8 @@ Current version: 0.6.0 (depends on `fs-interfaces`, `fs-module`, `fs-person-dire
 **Status: `fs-person` and `fs-person-service` exist.** The anchor (`Anchor`), the port `MeRepo`, its adapter `StoreMe` over fs-objects and `StoreOwner`
 (a `LocalOwner` of fs-interfaces) are in. The service serves the form source as `Guarded<PersonCore>` (rights: `PersonRules`, only the owner as a person): the command `me.create` and the forms `me`, `rows` (the people as a list), `tiles` (the same people as tiles), `single-record` (one profile as a whole), all read only except `me.create`; `fs-person-service --sample` serves fixed test data (hello says `fake`); nobody names an actor (no `--actor`, no argument); the connection only admits the same user, and the log names the anchor as the actor of its own birth. The feature `client` of `fs-person-service` gives other modules `PersonServiceOwner` (a `LocalOwner`: gets or starts the service, reads the form `me`, never creates it).
 
+**Facts about a person:** the read command `person.facts` (the person id as the record; answer `agent=<yes|no|unknown> supervised=<yes|no|unknown>`; `supervised` is always `unknown` for now, an unknown person is `unknown`, never `no`) is in the service and in `catalog/commands.json`; type `PersonFacts` in `fs-person`.
+
 **Writing profiles:** the commands `person.profile.create` (`name`, optional `email`, `phone`, `organization`, `title`, `address`, `describes=me`), `person.update` (on the chosen record, refused without one; `name`, `email`, `phone`, `organization`, `title`, `address`) and `person.delete` (on the chosen record; "me" is never deleted) are in the service and in `catalog/commands.json`; port `ProfileWrite`. The sample data is read only.
 
 ## Crates

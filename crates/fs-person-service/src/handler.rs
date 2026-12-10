@@ -14,6 +14,7 @@ use fs_interfaces::object::{Handler, Handlers};
 use fs_person::PersonRepo;
 use fs_rpc::Underway;
 
+use crate::facts_handler::Facts;
 use crate::forms::refuse;
 use crate::me_create::MeCreate;
 use crate::owner::Owner;
@@ -52,11 +53,12 @@ impl<R> Unit<R> {
 
 /// Every command of the module: the ONE place of registration.
 pub(crate) fn handlers<R: PersonRepo + 'static>() -> Handlers<Unit<R>> {
-    let all: [Box<dyn Handler<Unit<R>>>; 4] = [
+    let all: [Box<dyn Handler<Unit<R>>>; 5] = [
         Box::new(MeCreate),
         Box::new(ProfileCreate),
         Box::new(Update),
         Box::new(Delete),
+        Box::new(Facts),
     ];
     let mut handlers = Handlers::new();
     for one in all {
