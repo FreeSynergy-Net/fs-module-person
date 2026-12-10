@@ -49,8 +49,7 @@ fn every_parameter_of_a_profile_command_names_a_field_the_record_form_serves() {
     for key in ["person.profile.create", "person.update"] {
         let command = read.iter().find(|c| c.key == key).unwrap();
         assert!(!command.params.is_empty(), "{key}");
-        // `rev` is no field of the card: the host sends back the value `rev` of the record (see crud_rev.rs), it declares no `field`
-        for p in command.params.iter().filter(|p| p.name != "rev") {
+        for p in command.params.iter() {
             assert!(
                 served.contains(fact(p)),
                 "{key}: {} sets {:?}, which {name}@{version} does not serve",
@@ -76,14 +75,13 @@ async fn each_parameter_writes_the_field_it_declares() {
         let id = id_of(&made.record);
         let values: Vec<(&str, String)> = params
             .iter()
-            .filter(|p| p.name != "rev")
             .map(|p| (p.name.as_str(), format!("value of {}", p.name)))
             .collect();
         let pairs: Vec<(&str, &str)> = values.iter().map(|(n, v)| (*n, v.as_str())).collect();
         let done = update(source, &repo, &made.record, &pairs).await;
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap();
-        for (p, (_, value)) in params.iter().filter(|p| p.name != "rev").zip(&values) {
+        for (p, (_, value)) in params.iter().zip(&values) {
             let field = fact(p);
             assert_eq!(
                 after.values(field).unwrap_or_default(),

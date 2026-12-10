@@ -115,14 +115,10 @@ fn only_what_the_service_does_is_declared() {
     for key in ["person.update", "person.delete"] {
         assert!(!names(&command(key)).iter().any(|n| n == "id"), "{key}");
     }
-    let needed: Vec<_> = command("person.update")["params"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|p| p.get("required").is_some())
-        .map(|p| p["path"].as_str().unwrap().to_owned())
-        .collect();
-    assert_eq!(needed, ["rev"]);
+    // the revision the caller saw is the `expect` of the invocation, never a parameter
+    for key in ["person.update", "person.delete"] {
+        assert!(!names(&command(key)).iter().any(|n| n == "rev"), "{key}");
+    }
 }
 
 #[test]
@@ -238,7 +234,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
     }
     let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
     let taken: Vec<_> = delete.params.iter().map(|p| p.name.as_str()).collect();
-    assert_eq!(taken, ["rev"], "delete takes the revision only");
+    assert!(taken.is_empty(), "delete takes no argument: {taken:?}");
     let create = read
         .iter()
         .find(|c| c.key == "person.profile.create")
