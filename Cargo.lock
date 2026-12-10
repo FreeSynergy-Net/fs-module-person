@@ -54,7 +54,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -783,9 +782,9 @@ checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.12"
+version = "0.6.14"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "bea8a8e055d2a25cdc025283b9e87f185e499fe083fe20e65b6a9a2b1f7b56f8"
+checksum = "e33db67916d508a77c819081cba2da03854d7b3a43714062092ad8f1cb2be7fa"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -814,9 +813,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.12"
+version = "0.6.14"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "200ccd936d4fe3b1528eb82ed4d09dde062d194f2af337e4bf9c8368aadf02bb"
+checksum = "8370582a8ee2530bd0cef302134074949e7cd1c9290cd30be6a27843b76b8b4c"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -824,18 +823,18 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.12"
+version = "0.6.14"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "efe009b0dbfb51db8687c1d9b252f9fbdd9f7085dd73481969495765f78d7037"
+checksum = "c8c120ef746ad4125836269455b078eb0f83d8d8d8fa28340367d53cc288766a"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.12"
+version = "0.6.14"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "933f3619eb290a7cb1371328432edda5bf2ad846fad4cbdf7f4c44b79c18e2f9"
+checksum = "0a23f5d7cff4a67b0eef1ae44624694972e77a8e5b47c9bce566b596ca0ec2df"
 
 [[package]]
 name = "fs-kernel-rights"
@@ -875,9 +874,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.6.12"
+version = "0.6.14"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "df0ec8faf6feb50f6f77807fd794e927f46936e3554b21a8c86ef3310e5e5a56"
+checksum = "faa6223cc76932b4d724d2aa6d6397a508915e0d2a19526a316eed005a7ebf1c"
 dependencies = [
  "capnp",
  "capnp-rpc",

@@ -6,10 +6,6 @@
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use serde_json::Value;
 
-/// Keys the module declares that the pinned fs-interfaces (0.6.12) does not list yet: the line comes with fs-interfaces 0.6.14 (card in
-/// CHECKLIST.md). The list may only get shorter; a key that is listed leaves it (the test below says so).
-const AWAITING_INTERFACES: [&str; 1] = ["actor.kind.change"];
-
 fn keys() -> Vec<String> {
     let file: Value = serde_json::from_str(include_str!("../../../catalog/commands.json"))
         .expect("catalog/commands.json is not valid JSON");
@@ -35,16 +31,15 @@ fn every_command_key_is_on_the_capability_list() {
             is_well_formed(key),
             "`{key}` is not a well-formed capability name"
         );
-        if AWAITING_INTERFACES.contains(&key.as_str()) {
-            assert!(
-                !is_known(key),
-                "`{key}` is on the capability list now: take it out of AWAITING_INTERFACES"
-            );
-            continue;
-        }
         assert!(
             is_known(key),
             "`{key}` is not on the capability list of fs-interfaces"
         );
     }
+}
+
+/// The kind change is on the list of the pinned fs-interfaces (0.6.14): a host that reads the list knows the key.
+#[test]
+fn the_kind_change_is_known() {
+    assert!(is_known("actor.kind.change"));
 }
