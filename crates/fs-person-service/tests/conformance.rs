@@ -125,7 +125,7 @@ async fn the_suite_of_module_v1_passes_on_the_person_service() {
 }
 
 /// The suite is not vacuous for rule 11c: a fixture whose commands say `expect: required` on the commands of a row is the case, and
-/// the declared file says so for exactly update and delete (a mutation of the file would make the rule skip).
+/// the declared file says so for exactly update, delete and the kind change (a mutation of the file would make the rule skip).
 #[test]
 fn the_declared_commands_make_rule_11c_run() {
     let required: Vec<String> = read_commands(commands_json(), |_| CommandKind::Record)
@@ -134,5 +134,8 @@ fn the_declared_commands_make_rule_11c_run() {
         .filter(|c| c.expect.is_required())
         .map(|c| c.key)
         .collect();
-    assert_eq!(required, ["person.update", "person.delete"]);
+    assert_eq!(
+        required,
+        ["person.update", "person.delete", "actor.kind.change"]
+    );
 }

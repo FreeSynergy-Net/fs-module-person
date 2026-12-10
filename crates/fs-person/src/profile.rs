@@ -59,6 +59,12 @@ impl Profile {
         })
     }
 
+    /// What the card states it is (`actorKind`), or `None` when it says nothing (the default of every written-down profile).
+    #[must_use]
+    pub fn kind(&self) -> Option<crate::ActorKind> {
+        crate::kind::read(self.card.extra.get(crate::KIND_KEY))
+    }
+
     /// Whether the list of PEOPLE shows this profile (ENTSCHEID person-frontend section 2): a card of the kind `group`, `org`,
     /// `location` or `device` is not a person (groups have one source, `fs-groups`); `application` (an AI, ADR 0091) and every
     /// other kind, or no kind, is listed. The profile stays readable by its id.

@@ -48,6 +48,7 @@ fn every_command_has_a_title_and_an_access() {
         ("person.profile.create", "write"),
         ("person.update", "write"),
         ("person.delete", "delete"),
+        ("actor.kind.change", "write"),
         ("person.facts", "read"),
         ("people.get", "read"),
         ("people.list", "read"),
@@ -68,6 +69,10 @@ fn every_command_has_a_title_and_an_access() {
 fn the_parameters_are_exactly_the_arguments_the_service_takes() {
     assert_eq!(names(&command("me.create")), Vec::<String>::new());
     assert_eq!(names(&command("person.profile.create")), CREATE_ARGS);
+    assert_eq!(
+        names(&command("actor.kind.change")),
+        fs_person_service::KIND_CHANGE_ARGS
+    );
     assert_eq!(names(&command("person.update")), UPDATE_ARGS);
     assert_eq!(names(&command("person.delete")), DELETE_ARGS);
     assert_eq!(names(&command("person.facts")), FACTS_ARGS);
@@ -191,6 +196,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "person.profile.create",
             "person.update",
             "person.delete",
+            "actor.kind.change",
             "person.facts",
             "people.get",
             "people.list",

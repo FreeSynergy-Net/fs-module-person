@@ -82,7 +82,8 @@ async fn the_second_start_finds_the_same_person_and_writes_nothing() {
     assert_eq!(writes(&repo).await, 1, "no second birth, no second entry");
 }
 
-/// A folder that has "me": the start changes nothing, and `ensure_me` says `me-exists`.
+/// A folder that has "me" (a legacy one: born without a kind): the start says `me-exists` and marks it `core.human` once (one more
+/// entry), a second start writes nothing.
 #[tokio::test(flavor = "local")]
 async fn an_existing_anchor_is_left_alone() {
     let repo = memory().await;
@@ -98,7 +99,18 @@ async fn an_existing_anchor_is_left_alone() {
         ("me-exists", born.anchor.urn())
     );
     assert_eq!(repo.me().await.unwrap().unwrap().urn(), born.anchor.urn());
-    assert_eq!(writes(&repo).await, 1);
+    assert_eq!(born.anchor.kind, None, "the legacy anchor says nothing");
+    assert_eq!(
+        repo.me().await.unwrap().unwrap().kind,
+        Some(fs_person::ActorKind::Human)
+    );
+    assert_eq!(writes(&repo).await, 2, "the birth and the one mark");
+    let owner = Owner::read(&*repo).await.unwrap();
+    PersonCore::new(repo.clone(), owner)
+        .ensure_me(&common::me(), Actor::Person, at())
+        .await
+        .unwrap();
+    assert_eq!(writes(&repo).await, 2, "the mark is made once");
 }
 
 /// `me.create` stays and says `me-exists` after the autostart (over a real socket).

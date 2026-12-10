@@ -163,6 +163,32 @@ question = "person.ask.delete"
 help = { topic = "person-delete", text = { en = "Delete the chosen profile; without a chosen record the call is refused. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: a profile that changed since is not deleted (`conflict`, 409); a missing or malformed `expect` is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only.", de = "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: ein Profil, das sich seither geaendert hat, wird nicht geloescht (`conflict`, 409); ein fehlendes oder falsches `expect` wird abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar." } }
 
 
+# Who says what an actor is: a first mark, or core.human -> core.ai, on ANOTHER record (the chosen profile is the actor); the own record is never marked by a command.
+[[commands]]
+capability = "actor.kind.change"
+object = "Profile"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.kind-change"
+access = "write"
+expect = "required"
+help = { topic = "person-kind-change", text = { en = "Say what the chosen record is: `to` is `core.human` or `core.ai`, `reason` says why (required). Allowed: a first mark on a record that says nothing yet, and `core.human` -> `core.ai` (it corrects a wrong human mark toward the safe side). Refused: `core.ai` -> `core.human`, the same kind again, and the own record of the owner (nothing marks itself: me says `core.human` from its birth). Only the owner, a person, may call it; a bot or a run is refused. The revision the caller saw is required, carried in the `expect` slot of the invocation; a record that changed since is a `conflict` (409). The mark is logged with who and when. `person.facts` answers `agent` from it: `core.human` is no, `core.ai` is yes, a record that says nothing stays unknown. The sample data is read only." } }
+
+[[commands.params]]
+path = "to"
+type = "text"
+label = "person.param.kind-to"
+hint = "person.hint.kind-to"
+order = 1
+
+[[commands.params]]
+path = "reason"
+type = "text"
+label = "person.param.kind-reason"
+hint = "person.hint.kind-reason"
+order = 2
+
 # A read that is a command of the module (a handler, not a read word): what the module says about a person, for a neighbour that decides on it.
 [[commands]]
 capability = "person.facts"

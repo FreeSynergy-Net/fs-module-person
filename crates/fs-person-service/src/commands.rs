@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
 use fs_objects::{By, ObjectId};
-use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
+use fs_person::{ActorKind, NewProfile, PersonRepo, Profile, ProfilePatch, Written};
 use fs_types::BasicValue as _;
 
 use crate::expect_slot::{conflict, expected};
@@ -28,6 +28,10 @@ pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
 pub const COMMAND_UPDATE: &str = "person.update";
 /// `person.delete`: delete the chosen profile, never "me".
 pub const COMMAND_DELETE: &str = "person.delete";
+
+/// `actor.kind.change`: mark ANOTHER record (the chosen profile, the actor) as `core.human` or `core.ai`, for a reason; a first mark, or
+/// `core.human` -> `core.ai` (the safe side); never on the own record, never `core.ai` -> `core.human`.
+pub const COMMAND_KIND_CHANGE: &str = "actor.kind.change";
 
 /// `person.facts`: what the module says about a person (`agent=<yes|no|unknown> supervised=<yes|no|unknown>`); a read.
 pub const COMMAND_FACTS: &str = "person.facts";
@@ -47,6 +51,9 @@ pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "t
 /// The arguments `person.delete` takes: none, the profile is the record. (The revision the caller saw is not an argument but the
 /// expected revision of the invocation, see `expect_slot`.)
 pub const DELETE_ARGS: [&str; 0] = [];
+
+/// The arguments `actor.kind.change` takes besides the record (the actor): the kind it becomes and why.
+pub const KIND_CHANGE_ARGS: [&str; 2] = ["to", "reason"];
 
 /// The arguments `person.facts` takes: none, the person is the record.
 pub const FACTS_ARGS: [&str; 0] = [];
@@ -285,4 +292,54 @@ pub(crate) async fn delete<R: PersonRepo + ?Sized>(
     let mut done = Applied::default();
     "profile-deleted".clone_into(&mut done.text);
     Ok(done)
+}
+
+/// `actor.kind.change`: the chosen record (the actor) says `to` (`core.human` or `core.ai`) for `reason`. The rule of the change is
+/// `ActorKind::becomes` (a first mark, or `human` -> `ai`); the own record of the owner is refused here, because nothing marks itself:
+/// "me" says `core.human` from its birth only.
+pub(crate) async fn kind_change<R: PersonRepo + ?Sized>(
+    repo: &R,
+    cx: &Context,
+    c: &Invocation,
+) -> Result<Applied, Refusal> {
+    let mut got = text_args(&c.args, &KIND_CHANGE_ARGS)?;
+    let id = chosen(c)?;
+    writable(repo)?;
+    let to: ActorKind = got
+        .remove("to")
+        .unwrap_or_default()
+        .parse()
+        .map_err(|e: fs_person::NotAKind| bad(e.to_string()))?;
+    let reason = got.remove("reason").unwrap_or_default();
+    if reason.trim().is_empty() {
+        return Err(bad("`reason` is missing or empty: a mark says why"));
+    }
+    let expected = expected(c)?;
+    let me = repo
+        .me()
+        .await
+        .map_err(|e| broken(&e))?
+        .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
+    let own = me.id == id
+        || repo
+            .get(id)
+            .await
+            .map_err(|e| broken(&e))?
+            .is_some_and(|p| p.describes.as_deref() == Some(me.urn().as_str()));
+    if own {
+        return Err(refuse(
+            "forbidden",
+            403,
+            "the own record of the owner is never marked by a command: \"me\" says core.human from its birth",
+        ));
+    }
+    match repo
+        .mark_profile(&by_of(cx), id, expected, to, &reason)
+        .await
+        .map_err(|e| store_failed(&e))?
+    {
+        Written::Done(profile) => Ok(made(&profile, "kind-marked")),
+        Written::Stale(stale) => Err(conflict(&stale)),
+        _ => Err(no_profile(id)),
+    }
 }

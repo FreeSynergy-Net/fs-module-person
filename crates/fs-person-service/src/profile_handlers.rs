@@ -7,7 +7,8 @@ use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::PersonRepo;
 
 use crate::commands::{
-    COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, create, delete, update,
+    COMMAND_DELETE, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, create, delete,
+    kind_change, update,
 };
 use crate::handler::Unit;
 
@@ -59,5 +60,22 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for Delete {
         let (repo, who) = (unit.repo.clone(), sent.who().clone());
         let what = sent.command().what.clone();
         Box::pin(unit.to_end(async move { delete(&*repo, &who, &what).await }))
+    }
+}
+
+/// The handler of `actor.kind.change`.
+pub(crate) struct KindChange;
+
+impl Keyed for KindChange {
+    fn key(&self) -> &str {
+        COMMAND_KIND_CHANGE
+    }
+}
+
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for KindChange {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
+        let (repo, who) = (unit.repo.clone(), sent.who().clone());
+        let what = sent.command().what.clone();
+        Box::pin(unit.to_end(async move { kind_change(&*repo, &who, &what).await }))
     }
 }

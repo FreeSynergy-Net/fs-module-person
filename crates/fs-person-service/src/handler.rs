@@ -18,7 +18,7 @@ use crate::facts_handler::Facts;
 use crate::forms::refuse;
 use crate::me_create::MeCreate;
 use crate::owner::Owner;
-use crate::profile_handlers::{Delete, ProfileCreate, Update};
+use crate::profile_handlers::{Delete, KindChange, ProfileCreate, Update};
 
 /// What a command works on: the repository, the owner of this installation (for the birth) and where a write runs to its end.
 pub struct Unit<R> {
@@ -53,12 +53,13 @@ impl<R> Unit<R> {
 
 /// Every command of the module: the ONE place of registration.
 pub(crate) fn handlers<R: PersonRepo + 'static>() -> Handlers<Unit<R>> {
-    let all: [Box<dyn Handler<Unit<R>>>; 5] = [
+    let all: [Box<dyn Handler<Unit<R>>>; 6] = [
         Box::new(MeCreate),
         Box::new(ProfileCreate),
         Box::new(Update),
         Box::new(Delete),
         Box::new(Facts),
+        Box::new(KindChange),
     ];
     let mut handlers = Handlers::new();
     for one in all {
@@ -96,9 +97,9 @@ mod tests {
         assert_eq!(served, declared);
     }
 
-    /// What cannot be taken back (the one birth, a delete) is declared as a person's own act, and nothing else is.
+    /// What cannot be taken back (the one birth, a delete) and who says what an actor is (the kind change) is declared as a person's own act, and nothing else is.
     #[test]
-    fn exactly_the_birth_and_the_delete_are_declared_human_only() {
+    fn exactly_the_birth_the_delete_and_the_kind_change_are_declared_human_only() {
         let file: Value =
             serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
         let human_only: BTreeSet<&str> = file["commands"]
@@ -108,7 +109,7 @@ mod tests {
             .filter(|c| c["human_only"] == true)
             .map(|c| c["capability"].as_str().unwrap())
             .collect();
-        assert_eq!(human_only, BTreeSet::from(["me.create", "person.delete"]));
+        assert_eq!(human_only, BTreeSet::from(["actor.kind.change", "me.create", "person.delete"]));
     }
 
     /// The crate embeds its own copy (a published crate has no `../../catalog`): it is the installed file, byte for byte.

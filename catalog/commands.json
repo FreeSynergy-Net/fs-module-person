@@ -186,6 +186,38 @@
       "question": "person.ask.delete"
     },
     {
+      "access": "write",
+      "activity": "Update",
+      "call": "FormSource.invoke",
+      "capability": "actor.kind.change",
+      "expect": "required",
+      "help": {
+        "text": {
+          "en": "Say what the chosen record is: `to` is `core.human` or `core.ai`, `reason` says why (required). Allowed: a first mark on a record that says nothing yet, and `core.human` -> `core.ai` (it corrects a wrong human mark toward the safe side). Refused: `core.ai` -> `core.human`, the same kind again, and the own record of the owner (nothing marks itself: me says `core.human` from its birth). Only the owner, a person, may call it; a bot or a run is refused. The revision the caller saw is required, carried in the `expect` slot of the invocation; a record that changed since is a `conflict` (409). The mark is logged with who and when. `person.facts` answers `agent` from it: `core.human` is no, `core.ai` is yes, a record that says nothing stays unknown. The sample data is read only."
+        },
+        "topic": "person-kind-change"
+      },
+      "human_only": true,
+      "label": "person.cmd.kind-change",
+      "object": "Profile",
+      "params": [
+        {
+          "hint": "person.hint.kind-to",
+          "label": "person.param.kind-to",
+          "order": 1,
+          "path": "to",
+          "type": "text"
+        },
+        {
+          "hint": "person.hint.kind-reason",
+          "label": "person.param.kind-reason",
+          "order": 2,
+          "path": "reason",
+          "type": "text"
+        }
+      ]
+    },
+    {
       "access": "read",
       "activity": "View",
       "call": "FormSource.invoke",

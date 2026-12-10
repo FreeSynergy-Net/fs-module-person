@@ -17,6 +17,8 @@ mod facts;
 mod fields;
 mod list;
 mod marks;
+mod kind;
+mod kind_write;
 mod owner;
 mod person_repo;
 mod person_store;
@@ -42,6 +44,8 @@ mod written;
 
 pub use account::{AccountFacts, AiAnswer};
 pub use anchor::Anchor;
+pub use kind::{ActorKind, KIND_KEY, KIND_REASON_KEY, NotAKind};
+pub use kind_write::KindWrite;
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use describe::{DESCRIBES, PROFILE, PROGRAM, ProfileType};
 pub use facts::{Fact, NotAFact, PersonFacts};

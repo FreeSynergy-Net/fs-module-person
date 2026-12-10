@@ -1,0 +1,159 @@
+//! Marking a record with its kind, and what the stored kinds answer about an account.
+//!
+//! Pattern: Repository (write side, [`KindWrite`]) + Query (`kind_of_account`) – the free steps over `&S` are shared by every adapter over
+//! an fs-objects store, as `profile_write` is. Only this module writes the kind; a first mark is `Put` with the revision the caller
+//! read (`expect`), so a record that moved on is never marked over; every write is logged by the store with who and when.
+//! The rule of a change is [`ActorKind::becomes`]; this file only asks it.
+
+use async_trait::async_trait;
+use fs_lib_jscontact::Card;
+use fs_objects::{By, Error, ObjectId, Outcome, Result, Store, Write};
+use fs_types::{BasicValue as _, Reference, Revision};
+use serde_json::json;
+
+use crate::profile::TYPE;
+use crate::written::{Stale, Written};
+use crate::{ActorKind, Anchor, KIND_KEY, KIND_REASON_KEY, Profile};
+
+/// Pattern: Repository (write side) – marks the anchor and the profiles with their kind.
+#[async_trait]
+pub trait KindWrite: Send + Sync {
+    /// The anchor says `kind` if it says nothing yet (the birth of "me", and a legacy anchor once); one that states a kind is left
+    /// as it is and nothing is written. `None` where "me" is not there.
+    ///
+    /// # Errors
+    /// The store fails.
+    async fn mark_me(&self, kind: ActorKind) -> Result<Option<Anchor>>;
+
+    /// Mark the profile `id`, which the caller read at revision `expected`, as `to` for `reason`: [`Written::Unknown`] where there is
+    /// no profile with that id, [`Written::Stale`] where it moved on.
+    ///
+    /// # Errors
+    /// `Invalid` where the change is refused (`ActorKind::becomes`) or the reason is empty; the store fails.
+    async fn mark_profile(
+        &self,
+        by: &By,
+        id: ObjectId,
+        expected: Revision,
+        to: ActorKind,
+        reason: &str,
+    ) -> Result<Written<Profile>>;
+}
+
+pub(crate) async fn mark_me_in<S: Store + ?Sized>(
+    store: &S,
+    kind: ActorKind,
+) -> Result<Option<Anchor>> {
+    let Some(me) = crate::store::me_in(store).await? else {
+        return Ok(None);
+    };
+    if me.kind.is_some() {
+        return Ok(Some(me));
+    }
+    let Some(mut object) = store.get(me.id).await? else {
+        return Ok(None);
+    };
+    object.content[KIND_KEY] = json!(kind.key());
+    let by = By::new(me.urn(), me.person_ref());
+    let write = Write::Put {
+        expect: Some(object.rev),
+        object,
+    };
+    match store.write_by(&by, vec![write]).await? {
+        Outcome::Done(_) => Ok(Some(me.stating(kind))),
+        // another handle was first: what it wrote is the answer
+        Outcome::Conflict { .. } => crate::store::me_in(store).await,
+        other => Err(Error::Invalid(format!(
+            "the mark of the anchor did not complete: {other:?}"
+        ))),
+    }
+}
+
+pub(crate) async fn mark_profile_in<S: Store + ?Sized>(
+    store: &S,
+    by: &By,
+    id: ObjectId,
+    expected: Revision,
+    to: ActorKind,
+    reason: &str,
+) -> Result<Written<Profile>> {
+    if reason.trim().is_empty() {
+        return Err(Error::Invalid("the reason of a mark is empty".into()));
+    }
+    let Some(mut object) = store.get(id).await? else {
+        return Ok(Written::Unknown);
+    };
+    if object.envelope.object_type != TYPE {
+        return Ok(Written::Unknown);
+    }
+    let mut card: Card = Profile::from_object(&object)?.card;
+    let from = Profile::from_object(&object)?.kind();
+    ActorKind::becomes(from, to).map_err(|why| Error::Invalid(why.to_owned()))?;
+    card.extra.insert(KIND_KEY.to_owned(), json!(to.key()));
+    card.extra
+        .insert(KIND_REASON_KEY.to_owned(), json!(reason.trim()));
+    object.content = card.to_value();
+    let changed = Profile::from_object(&object)?;
+    let write = Write::Put {
+        expect: Some(expected.0),
+        object,
+    };
+    match store.write_by(by, vec![write]).await? {
+        Outcome::Conflict { by: head, fields } => {
+            let current = match store.get(id).await? {
+                Some(o) if o.envelope.object_type == TYPE => Profile::from_object(&o)?,
+                _ => return Ok(Written::Unknown),
+            };
+            Ok(Written::Stale(Box::new(Stale {
+                current,
+                by: head,
+                paths: fields.into_iter().map(|f| f.path).collect(),
+            })))
+        }
+        Outcome::Done(recorded) => Ok(Written::Done(Profile {
+            rev: Revision(recorded.head.revision),
+            ..changed
+        })),
+        other => Err(Error::Invalid(format!(
+            "the mark did not complete: {other:?}"
+        ))),
+    }
+}
+
+/// What the stored records say the account is: the kind of the anchor where the account is "me"; else the kind every listed profile
+/// that describes the account agrees on. A record that states nothing, a disagreement and an unknown account state nothing.
+pub(crate) async fn kind_of_account<S: Store + ?Sized>(
+    store: &S,
+    account: &Reference,
+) -> Result<Option<ActorKind>> {
+    if let Some(me) = crate::store::me_in(store).await?
+        && me.person_ref().id.canonical() == account.canonical()
+    {
+        return Ok(me.kind);
+    }
+    let mut stated: Vec<Option<ActorKind>> = Vec::new();
+    let mut at = 0;
+    loop {
+        let batch = crate::profile_store::page_in(store, at, 100).await?;
+        at += batch.len();
+        stated.extend(
+            batch
+                .iter()
+                .filter(|p| p.listed())
+                .filter(|p| {
+                    p.describes
+                        .as_deref()
+                        .and_then(|d| Reference::parse(d).ok())
+                        .is_some_and(|d| d.canonical() == account.canonical())
+                })
+                .map(Profile::kind),
+        );
+        if batch.len() < 100 {
+            break;
+        }
+    }
+    Ok(match stated.as_slice() {
+        [first, rest @ ..] if rest.iter().all(|k| k == first) => *first,
+        _ => None,
+    })
+}

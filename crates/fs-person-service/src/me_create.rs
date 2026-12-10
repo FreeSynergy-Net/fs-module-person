@@ -7,7 +7,7 @@
 
 use fs_interfaces::module::{Applied, Refusal};
 use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
-use fs_person::PersonRepo;
+use fs_person::{ActorKind, PersonRepo};
 
 use crate::commands::no_expect;
 use crate::forms::{COMMAND_CREATE, broken, no_args, refuse};
@@ -45,15 +45,28 @@ impl<R: PersonRepo + 'static> Unit<R> {
     /// The one birth, shared by `me.create` and the start of the service (`PersonCore::ensure_me`): the repository births the
     /// reserved anchor once (the anchor is the actor of its own birth), and says `me-exists` where "me" was there already.
     pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
+        // Both callers (`me.create`, human only, and the start of a linked root, which the rules let through only for a person) run on
+        // the authenticated session of that same account, so the anchor says `core.human`: the one place a kind is written by itself.
         let made = self
             .repo
-            .create_me_as(self.owner.reserved())
+            .create_me_as(self.owner.reserved().stating(ActorKind::Human))
             .await
             .map_err(|e| broken(&e))?;
+        // a legacy anchor without the property gets it the same way, once; one that states a kind is left as it is
+        let anchor = if made.new || made.anchor.kind.is_some() {
+            made.anchor
+        } else {
+            let marked = self
+                .repo
+                .mark_me(ActorKind::Human)
+                .await
+                .map_err(|e| broken(&e))?;
+            marked.unwrap_or(made.anchor)
+        };
         // another handle may have been first: new connections act for the stored anchor
-        self.owner.settle(&made.anchor);
+        self.owner.settle(&anchor);
         let mut done = Applied::default();
-        done.record = made.anchor.urn();
+        done.record = anchor.urn();
         (if made.new { "me-created" } else { "me-exists" }).clone_into(&mut done.text);
         Ok(done)
     }
