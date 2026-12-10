@@ -23,6 +23,7 @@ mod build;
 mod client;
 mod commands;
 mod core;
+mod expect_slot;
 mod facts_handler;
 mod feed;
 mod forms;
@@ -33,7 +34,6 @@ mod me_create;
 mod mine;
 mod names;
 mod owner;
-mod expect_slot;
 mod pages;
 mod people;
 #[cfg(test)]

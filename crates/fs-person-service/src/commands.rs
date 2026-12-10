@@ -17,10 +17,10 @@ use fs_objects::{By, ObjectId};
 use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
 use fs_types::BasicValue as _;
 
+use crate::expect_slot::{conflict, expected};
 use crate::forms::{broken, refuse};
 use crate::mine::describing_me;
 use crate::pages::profile_id;
-use crate::expect_slot::{conflict, expected};
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
 pub const COMMAND_PROFILE_CREATE: &str = "person.profile.create";
@@ -43,14 +43,7 @@ pub const CREATE_ARGS: [&str; 7] = [
     "describes",
 ];
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
-pub const UPDATE_ARGS: [&str; 6] = [
-    "name",
-    "email",
-    "phone",
-    "organization",
-    "title",
-    "address",
-];
+pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
 /// The arguments `person.delete` takes: none, the profile is the record. (The revision the caller saw is not an argument but the
 /// `expect` of the invocation, see `expect_slot`.)
 pub const DELETE_ARGS: [&str; 0] = [];

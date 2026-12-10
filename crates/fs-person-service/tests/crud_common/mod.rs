@@ -8,7 +8,7 @@ use fs_objects::{By, ObjectId, Store, Write};
 use fs_person::{MeRepo, Profile, ProfileRepo, RevisionWire as _};
 use fs_person_service::COMMAND_PROFILE_CREATE;
 
-use crate::common::{Answer, invoke};
+use crate::common::{Answer, invoke, invoke_expect};
 
 macro_rules! connected {
     ($source:ident, $repo:ident, $body:block) => {{
@@ -86,7 +86,7 @@ pub async fn rev_of(repo: &crate::common::Repo, record: &str) -> String {
     }
 }
 
-/// `person.update` of `record` with the revision stored now, as a dialog that has just read it.
+/// `person.update` of `record` with the `expect` stored now, as a caller that has just read it.
 pub async fn update(
     source: &form_source::Client,
     repo: &crate::common::Repo,
@@ -94,12 +94,17 @@ pub async fn update(
     pairs: &[(&str, &str)],
 ) -> Answer {
     let rev = rev_of(repo, record).await;
-    let mut sent = pairs.to_vec();
-    sent.push(("rev", rev.as_str()));
-    invoke(source, fs_person_service::COMMAND_UPDATE, record, &sent).await
+    invoke_expect(
+        source,
+        fs_person_service::COMMAND_UPDATE,
+        record,
+        pairs,
+        &rev,
+    )
+    .await
 }
 
-/// `person.delete` of `record` with the revision stored now, as a dialog that has just read it.
+/// `person.delete` of `record` with the `expect` stored now, as a caller that has just read it.
 pub async fn delete(
     source: &form_source::Client,
     repo: &crate::common::Repo,
@@ -107,7 +112,12 @@ pub async fn delete(
     pairs: &[(&str, &str)],
 ) -> Answer {
     let rev = rev_of(repo, record).await;
-    let mut sent = pairs.to_vec();
-    sent.push(("rev", rev.as_str()));
-    invoke(source, fs_person_service::COMMAND_DELETE, record, &sent).await
+    invoke_expect(
+        source,
+        fs_person_service::COMMAND_DELETE,
+        record,
+        pairs,
+        &rev,
+    )
+    .await
 }

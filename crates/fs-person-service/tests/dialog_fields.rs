@@ -49,7 +49,7 @@ fn every_parameter_of_a_profile_command_names_a_field_the_record_form_serves() {
     for key in ["person.profile.create", "person.update"] {
         let command = read.iter().find(|c| c.key == key).unwrap();
         assert!(!command.params.is_empty(), "{key}");
-        for p in command.params.iter() {
+        for p in &command.params {
             assert!(
                 served.contains(fact(p)),
                 "{key}: {} sets {:?}, which {name}@{version} does not serve",

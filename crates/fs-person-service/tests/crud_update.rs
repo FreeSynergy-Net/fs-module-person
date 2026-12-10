@@ -1,4 +1,4 @@
-//! Change a profile at the service: `person.update` (and the `expect` of all three write commands) through a real socket in a temporary folder. Each test names what a wrong implementation would get wrong.
+//! Change a profile at the service: `person.update` through a real socket in a temporary folder. Each test names what a wrong implementation would get wrong.
 //!
 //! Pattern: Scenario test (given a store, when the owner calls, then the store shows exactly that).
 #![cfg(unix)]
@@ -7,10 +7,8 @@ mod common;
 #[macro_use]
 mod crud_common;
 
-use common::invoke_expect;
 use crud_common::{create, id_of, refused, update};
 use fs_person::{MeRepo, ProfileRepo};
-use fs_person_service::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 
 /// A change sets the fields given and keeps the rest: the id stays, an empty phone removes it, the second e-mail stays, the name and
 /// the first e-mail are replaced, `updated` of the card moves on, the count does not change.
@@ -172,36 +170,5 @@ async fn update_takes_the_profile_as_the_record() {
             &update(source, &repo, nobody, &[("name", "x")]).await,
             "form-source-unknown-record",
         );
-    });
-}
-
-/// None of the three commands knows a compare-and-set: an `expect` is refused with 501 (`unsupported`), never silently dropped, and
-/// nothing is written.
-#[tokio::test(flavor = "current_thread")]
-async fn an_expect_is_refused_at_all_three_commands() {
-    connected!(source, repo, {
-        let made = create(source, &[("name", "Stay")]).await;
-        let id = id_of(&made.record);
-        let before = repo.get(id).await.unwrap().unwrap();
-        let count = repo.count().await.unwrap();
-        let calls = [
-            (COMMAND_PROFILE_CREATE, "", vec![("name", "New")]),
-            (
-                COMMAND_UPDATE,
-                made.record.as_str(),
-                vec![("name", "Changed")],
-            ),
-            (COMMAND_DELETE, made.record.as_str(), vec![]),
-        ];
-        for (command, record, pairs) in calls {
-            let a = invoke_expect(source, command, record, &pairs, "1").await;
-            refused(&a, "form-source-unsupported");
-        }
-        assert_eq!(
-            repo.get(id).await.unwrap().unwrap(),
-            before,
-            "a refused call wrote"
-        );
-        assert_eq!(repo.count().await.unwrap(), count);
     });
 }
