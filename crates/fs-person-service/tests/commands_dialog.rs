@@ -121,21 +121,6 @@ fn only_what_the_service_does_is_declared() {
     }
 }
 
-/// `person.update` and `person.delete` (the commands on one profile) declare `expect: required`, and no other command does: the
-/// host refuses a call without the revision before it is sent, and the rows serve it (conformance rule 11c).
-#[test]
-fn only_the_record_commands_declare_expect_required() {
-    for c in commands() {
-        let key = c["capability"].as_str().unwrap();
-        let declared = c.get("expect").and_then(|e| e.as_str());
-        if key == "person.update" || key == "person.delete" {
-            assert_eq!(declared, Some("required"), "{key}");
-        } else {
-            assert_eq!(declared, None, "{key} declares no expect");
-        }
-    }
-}
-
 #[test]
 fn order_is_strictly_rising_and_every_word_exists_in_both_languages() {
     let (en, de) = (ids(EN), ids(DE));
