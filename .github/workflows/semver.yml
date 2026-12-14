@@ -20,16 +20,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@75d96558f59120bd64f752a2d91952bf788032cd
         with:
           cache-key: semver
       - name: semver fs-person
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@75d96558f59120bd64f752a2d91952bf788032cd
         with:
           package: fs-person
           version: "0.6.3"
       - name: semver fs-person-service
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@75d96558f59120bd64f752a2d91952bf788032cd
         with:
           package: fs-person-service
           version: "0.6.3"
