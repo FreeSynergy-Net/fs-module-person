@@ -9,3 +9,20 @@ repository = "https://github.com/FreeSynergy-Net/fs-modules-person"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# DEV-ONLY (CLAUDE.md 4b, integration-070): git revs of fs-kernel-interfaces next/0.7.0 e80b8b1c and fs-kernel-rpc next/0.7.0 cd78f154, same as fs-module-group; never released with this table.
+[patch.freesynergy]
+fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-fixture-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-kernel-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "e80b8b1ce446cea4ccc481cb44329e99185fec6e" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
+fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
+fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
+fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
+fs-kernel-service-shell = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
