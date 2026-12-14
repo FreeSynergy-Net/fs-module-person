@@ -10,12 +10,14 @@ use std::sync::Arc;
 
 use fs_interfaces::module::{Actor, Page, PageQuery, Refusal};
 use fs_interfaces::object::{Dispatch, Link};
+use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_objects::{By, TursoStore};
-use fs_person::{NewProfile, PersonStore, ProfileWrite as _, SampleRepo};
-use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, Start};
+use fs_person::{NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo};
+use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
 use fs_types::{BasicValue as _, CheckedName as _, KindName, PersonRef};
 use tokio::task::LocalSet;
 
+use crate::published::{Accounts, PersonKinds};
 use crate::{FORM_RECORD, FORM_ROWS, PersonService, build_over};
 
 const GROUP: &str = "group";
@@ -213,6 +215,50 @@ async fn the_link_of_a_neighbour_changes_nothing() {
                 .send(Order::new("Person", "Create", "me.create"))
                 .await;
             assert!(sent.is_err());
+        })
+        .await;
+}
+
+/// The conformance kit of `RecordKinds` over the records of a seeded store: every account is a `Person`, its `facts:` id is
+/// `PersonFacts`, every profile id (a card of Ben, and a card that describes the id of another card) is `Profile`; the kit says
+/// one id is never two kinds and `kind_of` never says another kind than the one kept.
+#[tokio::test(flavor = "current_thread")]
+async fn the_record_kinds_pass_the_conformance_kit() {
+    use fs_types::BasicValue as _;
+    LocalSet::new()
+        .run_until(async {
+            let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+            let service = build_over(repo.clone(), &started()).await.unwrap();
+            let owner = service.me().expect("born");
+            let by = By::new(owner.id.canonical(), owner.clone());
+            let mut ben = NewProfile::named("Ben");
+            ben.describes = Some(BEN.to_owned());
+            let ben = repo.create_profile(&by, ben).await.unwrap();
+            // a card that describes the id of a profile: the one real way for an account to collide with a profile id
+            let mut odd = NewProfile::named("Odd");
+            odd.describes = Some(format!("urn:uuid:{}", ben.id));
+            repo.create_profile(&by, odd).await.unwrap();
+            let kinds = PersonKinds::new(Accounts::default());
+            kinds.accounts().refresh(&*repo).await.unwrap();
+            let kind = |k: &str| KindName::parse(k).unwrap();
+            let mut kept = Vec::new();
+            for profile in repo.page(0, 50).await.unwrap() {
+                let id = format!("urn:uuid:{}", profile.id);
+                kept.push(KeptRecord::new(&id, kind("Profile")));
+            }
+            let accounts = [owner.id.canonical(), BEN.to_owned()];
+            for account in accounts {
+                kept.push(KeptRecord::new(
+                    &format!("facts:{account}"),
+                    kind("PersonFacts"),
+                ));
+                kept.push(KeptRecord::new(&account, kind("Person")));
+            }
+            assert_eq!(check_record_kinds(&kinds, &kept), Ok(()));
+            // the account spelled like a profile id is no person and has no facts
+            let clash = format!("urn:uuid:{}", ben.id);
+            assert_eq!(kinds.kind_of(&clash), None);
+            assert_eq!(kinds.kind_of(&format!("facts:{clash}")), None);
         })
         .await;
 }

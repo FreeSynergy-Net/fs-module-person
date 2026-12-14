@@ -17,6 +17,9 @@ use fs_types::{BasicValue as _, CheckedName as _, KindName};
 
 use crate::forms::{FACTS_ID_PREFIX, KIND_PERSON, KIND_PERSON_FACTS};
 
+/// How many profiles one read of the store takes.
+const BATCH: usize = 100;
+
 /// The accounts of the persons the module knows, as the last [`refresh`](Self::refresh) saw them. Cloning shares the snapshot.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Accounts(Arc<RwLock<BTreeSet<String>>>);
@@ -28,7 +31,22 @@ impl Accounts {
     /// The store fails: the snapshot stays as it was.
     pub(crate) async fn refresh<R: PersonRepo + ?Sized>(&self, repo: &R) -> fs_objects::Result<()> {
         let known = Person::known(repo).await?;
-        let accounts = known.iter().map(|p| p.account().canonical()).collect();
+        // One id names ONE record across the kinds: an account that is spelled like the id of a profile is no person here
+        // (fail closed), whatever a card says it describes.
+        let mut profiles = BTreeSet::new();
+        loop {
+            let batch = repo.page(profiles.len(), BATCH).await?;
+            let read = batch.len();
+            profiles.extend(batch.iter().map(|p| format!("urn:uuid:{}", p.id)));
+            if read < BATCH {
+                break;
+            }
+        }
+        let accounts = known
+            .iter()
+            .map(|p| p.account().canonical())
+            .filter(|a| !profiles.contains(a))
+            .collect();
         // A poisoned lock still holds a set; it is replaced whole.
         *self
             .0
