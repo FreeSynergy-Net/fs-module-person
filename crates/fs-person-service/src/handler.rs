@@ -12,8 +12,10 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Handlers};
 use fs_person::PersonRepo;
+use fs_person_ai::AiCatalogs;
 use fs_rpc::Underway;
 
+use crate::ai_handlers::{AiCreate, AiRename, AiSetModel, AiSetRole, AiSetTransport};
 use crate::facts_handler::Facts;
 use crate::forms::refuse;
 use crate::me_create::MeCreate;
@@ -27,6 +29,7 @@ pub struct Unit<R> {
     pub(crate) repo: Arc<R>,
     pub(crate) owner: Owner,
     pub(crate) underway: Underway,
+    pub(crate) catalogs: Arc<AiCatalogs>,
 }
 
 impl<R> Clone for Unit<R> {
@@ -35,6 +38,7 @@ impl<R> Clone for Unit<R> {
             repo: self.repo.clone(),
             owner: self.owner.clone(),
             underway: self.underway.clone(),
+            catalogs: self.catalogs.clone(),
         }
     }
 }
@@ -55,7 +59,7 @@ impl<R> Unit<R> {
 
 /// Every command of the module: the ONE place of registration.
 pub(crate) fn handlers<R: PersonRepo + 'static>() -> Handlers<Unit<R>> {
-    let all: [Box<dyn Handler<Unit<R>>>; 8] = [
+    let all: [Box<dyn Handler<Unit<R>>>; 13] = [
         Box::new(MeCreate),
         Box::new(ProfileCreate),
         Box::new(Update),
@@ -64,6 +68,11 @@ pub(crate) fn handlers<R: PersonRepo + 'static>() -> Handlers<Unit<R>> {
         Box::new(KindChange),
         Box::new(NamesGet),
         Box::new(NamesFind),
+        Box::new(AiCreate),
+        Box::new(AiRename),
+        Box::new(AiSetTransport),
+        Box::new(AiSetModel),
+        Box::new(AiSetRole),
     ];
     let mut handlers = Handlers::new();
     for one in all {
@@ -103,7 +112,7 @@ mod tests {
 
     /// What cannot be taken back (the one birth, a delete) and who says what an actor is (the kind change) is declared as a person's own act, and nothing else is.
     #[test]
-    fn exactly_the_birth_the_delete_and_the_kind_change_are_declared_human_only() {
+    fn exactly_the_birth_the_delete_the_kind_change_and_the_ai_commands_are_declared_human_only() {
         let file: Value =
             serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
         let human_only: BTreeSet<&str> = file["commands"]
@@ -115,7 +124,16 @@ mod tests {
             .collect();
         assert_eq!(
             human_only,
-            BTreeSet::from(["actor.kind.change", "me.create", "person.delete"])
+            BTreeSet::from([
+                "actor.kind.change",
+                "me.create",
+                "person.ai.create",
+                "person.ai.rename",
+                "person.ai.set-model",
+                "person.ai.set-role",
+                "person.ai.set-transport",
+                "person.delete",
+            ])
         );
     }
 

@@ -24,10 +24,12 @@ use fs_kernel_interfaces::object::{ConditionMaker, Handlers, Registry};
 use fs_kernel_module::{CommandKind, declaration, read_commands};
 use fs_kernel_service_kit::feed::Feeds;
 use fs_person::PersonRepo;
+use fs_person_ai::AiCatalogs;
 use fs_rpc::Underway;
 use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
+use crate::ai_create::COMMAND_AI_CREATE;
 use crate::commands::COMMAND_PROFILE_CREATE;
 use crate::feed::Written;
 use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, broken, refuse};
@@ -51,6 +53,7 @@ pub struct PersonCore<R> {
     forms: ServedForms<R>,
     underway: Underway,
     feeds: Feeds,
+    catalogs: Arc<AiCatalogs>,
     search: Registry<dyn ConditionMaker>,
 }
 
@@ -58,7 +61,7 @@ pub struct PersonCore<R> {
 fn declared() -> Declaration {
     // the commands on the whole set (the two creates) are `Set`, every other one works on one record: `expect: required` is for a record only
     let commands = read_commands(include_str!("../data/commands.json"), |key| {
-        if key == COMMAND_CREATE || key == COMMAND_PROFILE_CREATE {
+        if key == COMMAND_CREATE || key == COMMAND_PROFILE_CREATE || key == COMMAND_AI_CREATE {
             CommandKind::Set
         } else {
             CommandKind::Record
@@ -78,6 +81,9 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
 
     /// The module with other rules (a test that shows what the rules are for). A neighbour's read link is let read the published
     /// kinds besides ([`ToNeighbours`]), whatever these rules say; every other asker is asked by `rules` alone.
+    ///
+    /// # Panics
+    /// Never in practice: the AI catalogs the package ships read (a test holds it).
     #[must_use]
     pub fn with_rules(repo: Arc<R>, owner: Owner, rules: Box<dyn RightsRules>) -> Self {
         let kinds = PersonKinds::new(Accounts::default());
@@ -91,6 +97,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             forms: served_forms(),
             underway: Underway::new(),
             feeds: Feeds::default(),
+            catalogs: Arc::new(AiCatalogs::shipped().expect("the shipped AI catalogs read")),
             search: name_search(),
         }
     }
@@ -113,6 +120,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             repo: self.repo.clone(),
             owner: self.owner.clone(),
             underway: self.underway.clone(),
+            catalogs: self.catalogs.clone(),
         }
     }
 
