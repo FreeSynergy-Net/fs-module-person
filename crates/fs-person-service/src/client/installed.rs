@@ -8,7 +8,7 @@ use std::path::Path;
 use fs_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_types::PersonRef;
 
-use super::{PersonServiceOwner, Waiting};
+use super::{Pending, PersonServiceOwner, Waiting};
 
 /// The source [`installation_owner`] builds: the module person, or the answer that its place is unknown.
 pub struct InstalledOwner(Box<dyn LocalOwner>);
@@ -23,12 +23,23 @@ impl LocalOwner for InstalledOwner {
 /// socket, started if none runs (never found on `PATH`), asked again while there is no "me" yet.
 #[must_use]
 pub fn installation_owner(running: &Path) -> Waiting<InstalledOwner> {
-    Waiting::new(InstalledOwner(
-        match PersonServiceOwner::standard(running) {
+    Waiting::new(InstalledOwner::at(running))
+}
+
+/// The same place, but LATE: never blocks and never gives up; each call asks again, so a module can stay up showing
+/// "not set up yet" and find "me" when the person has done the first act (no restart). Swap `installation_owner` for this.
+#[must_use]
+pub fn installation_owner_late(running: &Path) -> Pending<InstalledOwner> {
+    Pending::new(InstalledOwner::at(running))
+}
+
+impl InstalledOwner {
+    fn at(running: &Path) -> Self {
+        Self(match PersonServiceOwner::standard(running) {
             Some(owner) => Box::new(owner),
             None => Box::new(NoPlace),
-        },
-    ))
+        })
+    }
 }
 
 /// The program knows neither its own place nor a place for the socket: the module person cannot be asked.
@@ -60,5 +71,21 @@ mod tests {
             panic!("{got:?}");
         };
         assert!(reason.contains("module person"), "{reason}");
+    }
+
+    /// The late owner of a program without a place asks again at every call and answers at once (never blocks).
+    #[test]
+    fn the_late_owner_answers_at_once_and_every_time() {
+        let late = installation_owner_late(Path::new("some-service"));
+        let start = std::time::Instant::now();
+        assert!(matches!(
+            late.owner(),
+            Err(OwnerProblem::Unreachable { .. })
+        ));
+        assert!(matches!(
+            late.owner(),
+            Err(OwnerProblem::Unreachable { .. })
+        ));
+        assert!(start.elapsed() < Duration::from_millis(500));
     }
 }
