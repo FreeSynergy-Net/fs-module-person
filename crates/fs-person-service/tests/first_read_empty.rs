@@ -58,7 +58,8 @@ async fn with_me_a_scope_that_is_no_id_stays_unknown() {
             assert!(refused.is_err(), "a scope that is no id was served");
             let ai = page_typed(&c.client, "Profile", FORM_AI_SETTINGS, "not an id", "", 10).await;
             assert!(ai.is_err(), "an AI scope that is no id was served");
-            let choices = page_typed(&c.client, "AiChoice", FORM_AI_CHOICES, "colour", "", 10).await;
+            let choices =
+                page_typed(&c.client, "AiChoice", FORM_AI_CHOICES, "colour", "", 10).await;
             assert!(choices.is_err(), "an unknown sort was served");
         })
         .await;

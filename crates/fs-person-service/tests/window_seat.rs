@@ -9,10 +9,10 @@ mod common;
 
 use std::sync::Arc;
 
+use fs_kernel_interfaces::module::ProgramName;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
 use fs_rpc::{Attested, Made};
-use fs_kernel_interfaces::module::ProgramName;
 use tokio::task::LocalSet;
 
 /// An attested program gets a connection to the person door; the default of `Made::window` would answer `None`.
@@ -26,7 +26,10 @@ async fn the_window_of_an_attested_program_gets_a_connection() {
                 &common::me(),
                 Attested::Program(ProgramName::of_installed("people").expect("a program name")),
             );
-            assert!(window.is_some(), "no window connection: the default refused");
+            assert!(
+                window.is_some(),
+                "no window connection: the default refused"
+            );
         })
         .await;
 }
