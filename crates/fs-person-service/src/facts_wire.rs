@@ -7,18 +7,18 @@
 
 use std::fmt::Write as _;
 
-use fs_interfaces::people_capnp::{FactState, person_facts_answer};
-use fs_person_directory::PersonFactsAnswer;
+use fs_interfaces::people_capnp::person_facts_answer;
+use fs_person_directory::{PersonFactsAnswer, facts_wire};
 
 /// The answer as the text a command answer or a record value carries.
 #[must_use]
 pub fn encode(answer: &PersonFactsAnswer) -> String {
-    let (agent, supervised) = answer.to_wire();
     let mut message = capnp::message::Builder::new_default();
-    let mut root = message.init_root::<person_facts_answer::Builder<'_>>();
-    // the ordinals of `FactState` are the words `to_wire` gives; a word out of range cannot come from the typed value
-    root.set_agent(FactState::try_from(agent).unwrap_or(FactState::Open));
-    root.set_supervised(FactState::try_from(supervised).unwrap_or(FactState::Open));
+    // the one adapter beside the type writes the struct (`supervised` always `open`)
+    facts_wire::encode(
+        answer,
+        message.init_root::<person_facts_answer::Builder<'_>>(),
+    );
     let bytes = capnp::serialize::write_message_to_words(&message);
     bytes.iter().fold(String::new(), |mut hex, b| {
         // writing into a String cannot fail
@@ -44,9 +44,7 @@ pub fn decode(text: &str) -> Option<PersonFactsAnswer> {
     )
     .ok()?;
     let root = message.get_root::<person_facts_answer::Reader<'_>>().ok()?;
-    let agent = u16::from(root.get_agent().ok()?);
-    let supervised = u16::from(root.get_supervised().ok()?);
-    PersonFactsAnswer::from_wire(agent, supervised).ok()
+    facts_wire::decode(root).ok()
 }
 
 #[cfg(test)]
