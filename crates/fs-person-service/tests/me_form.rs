@@ -2,7 +2,7 @@
 //!
 //! Pattern: Scenario test (against the real service) + Contract test (the catalog copies). The service never births "me" at its
 //! start (`serve.rs`); the form bound to `me.create` is the way ("made by the person's first act").
-//! Limit: the in_person stamp is the actor of the context (`OsUserIsPerson` today, card C-1): the rules refuse every actor that is
+//! Limit: the `in_person` stamp is the actor of the context (`OsUserIsPerson` today, card C-1): the rules refuse every actor that is
 //! not `Person`, a context for another person, and (through the door) a bot, even one whose run permits the command.
 #![cfg(unix)]
 
@@ -106,7 +106,7 @@ async fn the_first_act_of_a_person_births_me_as_human_and_only_once() {
             "a fresh store has no me"
         );
         let shown = page(source, FORM_ME).await.unwrap();
-        assert!(shown.rows.is_empty());
+        assert_eq!(shown.rows.len(), 0);
         assert_eq!(
             shown.may,
             vec![COMMAND_CREATE.to_owned()],
@@ -127,7 +127,7 @@ async fn the_first_act_of_a_person_births_me_as_human_and_only_once() {
         );
         let log = repo.0.activities(&ActivityFilter::default()).await.unwrap();
         assert_eq!(log.len(), 1, "{log:?}");
-        assert!(page(source, FORM_ME).await.unwrap().may.is_empty());
+        assert_eq!(page(source, FORM_ME).await.unwrap().may.len(), 0);
     });
 }
 
