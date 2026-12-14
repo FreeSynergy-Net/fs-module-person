@@ -55,6 +55,11 @@ fn every_command_has_a_title_and_an_access() {
         ("people.get", "read"),
         ("people.list", "read"),
         ("people.search", "read"),
+        ("person.ai.create", "write"),
+        ("person.ai.rename", "write"),
+        ("person.ai.set-transport", "write"),
+        ("person.ai.set-model", "write"),
+        ("person.ai.set-role", "write"),
     ];
     assert_eq!(commands().len(), want.len());
     for (key, access) in want {
@@ -204,7 +209,12 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "people.names.find",
             "people.get",
             "people.list",
-            "people.search"
+            "people.search",
+            "person.ai.create",
+            "person.ai.rename",
+            "person.ai.set-transport",
+            "person.ai.set-model",
+            "person.ai.set-role"
         ]
     );
     for c in &read {
