@@ -2,6 +2,16 @@
 
 Version = tag.
 
+## 0.6.7
+
+Additive (two new read commands; nothing existing changes). The group module (`fs-module-group`, in socket mode) uses them to resolve names without `person.facts`; without them an installed group refuses every write.
+
+- New commands `people.names.get` (param `ref` = account id; answers `person=`, `name=`, `agent=<yes|no|unknown>`, one `key=value` per line) and `people.names.find` (params `text`, `limit`, `cursor`; records of `person=` and `name=` separated by one blank line, a last `cursor=<opaque>` block while more pages follow, an empty result is empty text). `agent` comes from the stored actor kind under the human-mark rules: yes an AI, no a human, unknown for a missing or unreadable kind, never a human by a gap. Nothing else of a person leaves: no facts, supervision, contacts, notes or counts; `find` has no `agent`. A name is always one line. A person that is not known or has no name is refused (`unknown-record`) on `get`, skipped on `find`.
+- Rights: a per-key exception in `PersonRules` (`is_names_read`) lets any caller the door lets in, a service without a run too, call exactly these two keys; every other key (`person.facts`, `people.get`, the writes) stays the owner's.
+- Needs `fs-person-directory` and the two capability keys of `fs-kernel-interfaces` 0.6.19 (value objects `PersonNamesAnswer`, `PersonNamesPage`, one grammar). Files: `names_read.rs`, `names_get_handler.rs`, `names_find_handler.rs`; declared in `commands.toml` (generated `catalog/commands.json`, embedded copy, packed texts renewed).
+- Tests `tests/names.rs`: name and mark, a stranger refused, paging with a cursor, a stranger (and the rules for a bot without a run) may read names and nothing else with a counter-proof, a name is one line, an unknown kind is `unknown`.
+- Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.6.6
 
 Additive (one new function) plus deprecations. The module kit (fs-kernel-service-shell 0.6.7, `serve_late`) now keeps a module up while there is no "me", asks on its own thread and keeps asking after "me" to see a drift, which `Pending` (keeps "me" forever) cannot. So the person side only supplies a source.
