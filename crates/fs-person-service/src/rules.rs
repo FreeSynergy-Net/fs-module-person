@@ -6,11 +6,14 @@
 //! reading `me` are the same right (the owner's); a command that is not a command of this module is NOT refused here, no right is
 //! asked for what does not exist: the core answers `unknown-command` 404 (as in planning). That also lets `change.revert` and
 //! `change.watch` through to the core, which answers them (`unknown-change`, an empty feed).
+//! The one exception is per key: the two names reads (`people.names.get`, `people.names.find`, see `names_read.rs`) are allowed to any
+//! caller the door lets in, a service without a run too; every other key stays the owner's.
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 
 use fs_interfaces::module::{Actor, Ask, Caller, Context, HiddenReason, RightsRules, Verdict};
 
+use crate::names_read::is_names_read;
 use crate::owner::Owner;
 
 /// The reason when the caller is not proven a person (fail closed: every actor that is not `Person`).
@@ -47,6 +50,11 @@ impl PersonRules {
 
 impl RightsRules for PersonRules {
     fn may(&self, ask: &Ask<'_>) -> Verdict {
+        // The ONE per-key exception: the two names reads are open to any caller the door lets in (a service without a run too).
+        // Everything else of the module, `person.facts` and `people.get` included, stays the owner's.
+        if is_names_read(ask.command) {
+            return Verdict::Allow;
+        }
         self.refusal(ask.who).map_or(Verdict::Allow, Verdict::deny)
     }
 

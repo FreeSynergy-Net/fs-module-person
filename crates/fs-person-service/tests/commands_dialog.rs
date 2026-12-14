@@ -50,6 +50,8 @@ fn every_command_has_a_title_and_an_access() {
         ("person.delete", "delete"),
         ("actor.kind.change", "write"),
         ("person.facts", "read"),
+        ("people.names.get", "read"),
+        ("people.names.find", "read"),
         ("people.get", "read"),
         ("people.list", "read"),
         ("people.search", "read"),
@@ -76,6 +78,14 @@ fn the_parameters_are_exactly_the_arguments_the_service_takes() {
     assert_eq!(names(&command("person.update")), UPDATE_ARGS);
     assert_eq!(names(&command("person.delete")), DELETE_ARGS);
     assert_eq!(names(&command("person.facts")), FACTS_ARGS);
+    assert_eq!(
+        names(&command("people.names.get")),
+        fs_person_service::NAMES_GET_ARGS
+    );
+    assert_eq!(
+        names(&command("people.names.find")),
+        fs_person_service::NAMES_FIND_ARGS
+    );
     // the read words of the door (fs-rpc): `get` is about the chosen record
     assert_eq!(names(&command("people.get")), Vec::<String>::new());
     assert_eq!(names(&command("people.list")), ["limit"]);
@@ -198,6 +208,8 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "person.delete",
             "actor.kind.change",
             "person.facts",
+            "people.names.get",
+            "people.names.find",
             "people.get",
             "people.list",
             "people.search"

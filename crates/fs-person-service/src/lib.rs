@@ -35,6 +35,9 @@ mod maker;
 mod me_create;
 mod mine;
 mod names;
+mod names_find_handler;
+mod names_get_handler;
+mod names_read;
 #[cfg(all(test, feature = "maker"))]
 mod neighbour_tests;
 mod neighbours;
@@ -77,6 +80,9 @@ pub use handler::Unit;
 #[cfg(feature = "maker")]
 pub use maker::{PersonMaker, maker};
 pub use names::{PROGRAM, SAMPLE_PROGRAM, socket_program};
+pub use names_read::{
+    COMMAND_NAMES_FIND, COMMAND_NAMES_GET, NAMES_FIND_ARGS, NAMES_GET_ARGS, is_names_read,
+};
 pub use owner::Owner;
 pub use readers::{ReadersProblem, readers_from_toml, shipped_readers};
 pub use rows::{MEDIA, me_record, profile_record, profile_records, record_fields, state_word};
