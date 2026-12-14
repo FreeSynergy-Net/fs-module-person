@@ -6,7 +6,7 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_person::{ActorKind, PersonRepo, Written};
 
 use crate::commands::{

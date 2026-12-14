@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Repo, all, page_with, seeded, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_person::{preferred, sample_profiles};
 use fs_person_service::{FORM_ROWS, FORM_TILES};
 use tokio::task::LocalSet;

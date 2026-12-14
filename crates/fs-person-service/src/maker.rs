@@ -8,7 +8,7 @@
 use std::io;
 use std::pin::Pin;
 
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::object::Keyed;
 use fs_rpc::{CatalogFile, Made, Maker, Readable, ReaderList, Redeemable, Start};
 use fs_types::PersonRef;
 

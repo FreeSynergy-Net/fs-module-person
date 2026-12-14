@@ -16,8 +16,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::decision::{Ruling, Why};
-use fs_interfaces::module::{Actor, Applied, Ask, Caller, Context, ModuleRead, Refusal};
+use fs_kernel_interfaces::decision::{Ruling, Why};
+use fs_kernel_interfaces::module::{Actor, Applied, Ask, Caller, Context, ModuleRead, Refusal};
 use fs_person::PersonRepo;
 use fs_types::Utc;
 

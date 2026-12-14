@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
 use fs_person_service::{Owner, PersonCore, PersonService};

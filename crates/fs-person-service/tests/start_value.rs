@@ -11,8 +11,8 @@ mod common;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::Keyed;
 use fs_objects::Store as _;
 use fs_person::{MeRepo, SampleRepo, sample_anchor};
 use fs_person_service::{PROVIDER, PersonMaker, build_over};

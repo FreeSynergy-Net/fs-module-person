@@ -6,7 +6,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_kernel_service_shell::{DoorStart, Words, serve_late};
 use fs_person_service::installation_source;
 

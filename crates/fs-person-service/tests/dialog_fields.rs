@@ -11,7 +11,7 @@ mod crud_common;
 use std::collections::BTreeSet;
 
 use crud_common::{create, id_of, rewrite, update};
-use fs_module::{CommandKind, DeclaredCommand, read_commands};
+use fs_kernel_module::{CommandKind, DeclaredCommand, read_commands};
 use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
 use fs_types::CheckedName as _;
@@ -26,7 +26,7 @@ fn declared() -> Vec<DeclaredCommand> {
 }
 
 /// The field of the record a parameter sets, as the host reads it: the declared `field`, else its own name.
-fn fact(p: &fs_module::Param) -> &str {
+fn fact(p: &fs_kernel_module::Param) -> &str {
     p.field.as_deref().unwrap_or(&p.name)
 }
 

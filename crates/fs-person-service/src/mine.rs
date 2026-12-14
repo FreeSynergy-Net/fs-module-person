@@ -5,7 +5,7 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::Refusal;
 use fs_objects::ObjectId;
 use fs_person::PersonRepo;
 

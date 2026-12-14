@@ -10,7 +10,7 @@ mod crud_common;
 
 use common::{all, page_with};
 use crud_common::{create, id_of, rewrite, update};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_person::ProfileRepo;
 use fs_person_service::{FORM_RECORD, FORM_ROWS};
 use serde_json::json;

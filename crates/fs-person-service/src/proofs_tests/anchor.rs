@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{Actor, Context, ModuleRead as _, PageQuery, TargetType};
-use fs_interfaces::object::{Dispatch, Redeem};
+use fs_kernel_interfaces::module::{Actor, Context, ModuleRead as _, PageQuery, TargetType};
+use fs_kernel_interfaces::object::{Dispatch, Redeem};
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
 use fs_rpc::{AllBots, Caller, Start};

@@ -5,9 +5,9 @@
 //! not the JSContact `kind` (`application` is software, not always an AI). No account, or no answer, is no mark.
 
 use async_trait::async_trait;
-use fs_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_person_directory::PersonView;
 use fs_objects::Result;
-use fs_person_directory::PersonView;
 use fs_types::{BasicValue as _, Reference};
 
 use crate::Profile;

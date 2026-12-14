@@ -13,9 +13,11 @@ mod common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, page, refused_at_the_door, serve_service};
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
 use fs_objects::TursoStore;
 use fs_person::{Anchor, MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, FORM_ME, Owner, PersonCore, PersonRules, PersonService};
@@ -192,7 +194,7 @@ async fn the_reserved_anchor_is_the_one_that_is_born() {
 /// `PersonRules` on their own: a bot, a connection-less context and another person are refused, the owner is not; `hidden` agrees.
 #[test]
 fn the_rules_know_the_owner_and_nobody_else() {
-    use fs_interfaces::module::{Actor, Caller};
+    use fs_kernel_interfaces::module::{Actor, Caller};
     use fs_types::Utc;
 
     let rt = tokio::runtime::Builder::new_current_thread()

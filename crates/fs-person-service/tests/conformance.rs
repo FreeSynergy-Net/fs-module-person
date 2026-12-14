@@ -9,9 +9,9 @@
 mod common;
 
 use common::{seeded, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_module::conformance::run_conformance;
-use fs_module::{
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_module::conformance::run_conformance;
+use fs_kernel_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify, read_commands,
 };
 use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ROWS, PROVIDER};

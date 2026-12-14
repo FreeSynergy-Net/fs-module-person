@@ -2,7 +2,7 @@
 //!
 //! Pattern: Scenario test over the sample data and over a real store.
 
-use fs_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::forms::MarkKey;
 use fs_objects::TursoStore;
 use fs_person::{PersonStore, Profile, SampleRepo, sample_profiles};
 

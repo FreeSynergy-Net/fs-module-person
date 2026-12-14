@@ -12,13 +12,13 @@ mod common;
 use std::sync::Arc;
 
 use common::{invoke, seeded, serve_service};
-use fs_interfaces::decision::{Answer, Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Answer, Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Allowed, Ask, Context, Denied, HiddenReason, ProgramName, RightsRules, Verdict,
 };
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_person::{Anchor, SampleRepo, sample_anchor, sample_profiles};
-use fs_person_directory::PersonFactsAnswer;
 use fs_person_service::facts_wire::decode;
 use fs_person_service::{COMMAND_FACTS, Owner, PersonCore, PersonService, shipped_seats};
 use fs_rpc::{AllBots, Attested, FixedPerson, OsUserIsPerson, Ports, ProviderName};

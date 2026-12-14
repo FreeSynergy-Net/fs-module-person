@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::decision::Decide;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::Decide;
+use fs_kernel_interfaces::module::{
     Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
 use fs_kernel_rights::PublishedRead;

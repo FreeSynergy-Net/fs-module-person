@@ -5,8 +5,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::module::{Refusal, kinds};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Refusal, kinds};
+use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, Dispatch, Keyed, Makers, Registry,
 };
 use fs_types::Utc;

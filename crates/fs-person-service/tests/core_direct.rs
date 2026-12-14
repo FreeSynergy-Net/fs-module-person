@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, admit_revert,
 };
-use fs_interfaces::object::{Command, Keyed as _, Stamped};
+use fs_kernel_interfaces::object::{Command, Keyed as _, Stamped};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};

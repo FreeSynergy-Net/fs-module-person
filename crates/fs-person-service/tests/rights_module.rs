@@ -18,13 +18,15 @@ mod crud_common;
 
 use common::{Repo, invoke, page, page_with, seeded, serve_service};
 use crud_common::create;
-use fs_interfaces::decision::{Decide, Ruling, Why as _};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide, Ruling, Why as _};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Actor, Allowed, Ask, Caller, Connection, Context, Denied, HiddenReason, ModuleRead, PageQuery,
     RightsRules, Verdict,
 };
-use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
+use fs_kernel_interfaces::object::{
+    Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS,
+};
 use fs_person::{Anchor, ProfileRepo};
 use fs_person_service::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_RECORD,

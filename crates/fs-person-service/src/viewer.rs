@@ -6,7 +6,7 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use fs_interfaces::module::{Ask, Context, READ_COMMAND, RightsRules};
+use fs_kernel_interfaces::module::{Ask, Context, READ_COMMAND, RightsRules};
 use fs_person::{NAME, Profile};
 use fs_types::Utc;
 

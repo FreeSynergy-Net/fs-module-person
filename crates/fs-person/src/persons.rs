@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::forms::MarkKey;
 use fs_objects::Result;
 use fs_types::{BasicValue as _, Reference};
 

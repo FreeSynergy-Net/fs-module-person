@@ -12,7 +12,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
 use fs_objects::{By, ObjectId};
 use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
 use fs_types::BasicValue as _;

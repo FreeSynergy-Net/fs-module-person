@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use common::{Repo, invoke_expect};
 use crud_common::{refused, rev_of};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::{By, Store};
 use fs_person::{KIND_KEY, MeRepo, NewProfile, PersonStore, ProfileWrite};
 use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore};
@@ -123,7 +123,7 @@ async fn the_start_leaves_an_unreadable_kind_of_me_alone() {
     PersonCore::new(repo.clone(), owner)
         .ensure_me(
             &common::me(),
-            fs_interfaces::module::Actor::Person,
+            fs_kernel_interfaces::module::Actor::Person,
             fs_types::Utc::from_millis(0),
         )
         .await

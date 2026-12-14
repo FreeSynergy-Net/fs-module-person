@@ -12,16 +12,16 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crud_common::{create, rev_of};
-use fs_interfaces::formsource_capnp::{change_sink, form_source};
+use fs_kernel_interfaces::formsource_capnp::{change_sink, form_source};
 use fs_person_service::{COMMAND_UPDATE, FORM_ROWS, LEVEL};
 
 /// `(failed, problem type, status, has change, activity of the change)` of an `invokeIf` or `revert` answer.
 type Outcome = (bool, String, u16, bool, (u64, u64));
 
 fn outcome(
-    a: &fs_interfaces::formsource_capnp::write_result::Reader<'_>,
+    a: &fs_kernel_interfaces::formsource_capnp::write_result::Reader<'_>,
     failed: bool,
-    p: &fs_interfaces::common_capnp::problem::Reader<'_>,
+    p: &fs_kernel_interfaces::common_capnp::problem::Reader<'_>,
 ) -> Outcome {
     let act = if a.has_change() {
         let u = a.get_change().unwrap().get_activity().unwrap();

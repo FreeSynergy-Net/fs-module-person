@@ -8,8 +8,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
-use fs_interfaces::object::Reply;
+use fs_kernel_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
+use fs_kernel_interfaces::object::Reply;
 use fs_person::{Person, PersonRepo, facts_about};
 use fs_types::{BasicValue as _, Reference};
 

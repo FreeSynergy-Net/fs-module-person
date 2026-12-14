@@ -5,7 +5,7 @@
 
 use std::time::{Duration, Instant};
 
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_types::PersonRef;
 
 /// Pattern: Value Object - how often a source is asked, and for how long at most.

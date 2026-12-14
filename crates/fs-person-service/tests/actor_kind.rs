@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use common::{Repo, invoke, invoke_expect, serve_service};
 use crud_common::{refused, rev_of};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Store};
 use fs_person::{ActorKind, MeRepo, NewProfile, PersonStore, ProfileRepo, ProfileWrite};
 use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore, PersonService};

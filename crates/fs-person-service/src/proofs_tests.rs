@@ -7,9 +7,9 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Actor, PageQuery, Refusal, TargetType};
-use fs_interfaces::object::Keyed as _;
-use fs_interfaces::object::{Dispatch, Link, ObjectRef, Proof, ProofAsk, Redeem, Sight};
+use fs_kernel_interfaces::module::{Actor, PageQuery, Refusal, TargetType};
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::{Dispatch, Link, ObjectRef, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
 use fs_person::{
     NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,

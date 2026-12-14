@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::ModuleRead as _;
+use fs_kernel_interfaces::module::ModuleRead as _;
 use fs_objects::{By, TursoStore};
 use fs_person::{
     Anchor, MeRepo as _, Naming, NewProfile, Person, PersonStore, ProfilePatch, ProfileRepo as _,

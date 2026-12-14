@@ -13,9 +13,11 @@ use std::sync::Arc;
 
 use common::{Answer, Repo, invoke, seeded, serve_service};
 use crud_common::{create, refused};
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
 use fs_person::{Anchor, ProfileRepo, SampleRepo};
 use fs_person_service::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_UPDATE, Owner, PersonCore, PersonService,

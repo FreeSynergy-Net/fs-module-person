@@ -8,14 +8,14 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::decision::Answer;
-use fs_interfaces::module::{Actor, Page, PageQuery, Refusal};
-use fs_interfaces::object::Keyed as _;
-use fs_interfaces::object::{Dispatch, Link};
+use fs_kernel_interfaces::decision::Answer;
+use fs_kernel_interfaces::module::{Actor, Page, PageQuery, Refusal};
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::{Dispatch, Link};
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_objects::{By, TursoStore};
 use fs_person::{NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo};
-use fs_person_directory::PersonFactsAnswer;
 use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
 use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
@@ -77,7 +77,7 @@ async fn read(link: &Reader, kind: &str, form: &str, scope: &str) -> Result<Page
 }
 
 fn facts_of(page: &Page) -> Vec<(String, String)> {
-    let one = |r: &fs_interfaces::module::RecordView| {
+    let one = |r: &fs_kernel_interfaces::module::RecordView| {
         let value = r.values.iter().find(|v| v.path == "facts");
         (
             r.id.clone(),
@@ -223,7 +223,7 @@ async fn a_holder_gets_the_kinds_it_reads_only() {
 /// A link of a module that is read only: it sends nothing.
 #[tokio::test(flavor = "current_thread")]
 async fn the_link_of_a_neighbour_changes_nothing() {
-    use fs_interfaces::object::Command as Order;
+    use fs_kernel_interfaces::object::Command as Order;
     LocalSet::new()
         .run_until(async {
             let (service, _) = built().await;

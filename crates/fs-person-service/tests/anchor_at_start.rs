@@ -10,12 +10,12 @@ mod common;
 use std::sync::Arc;
 
 use common::{invoke, serve_service};
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService, build_over};

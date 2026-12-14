@@ -1,7 +1,7 @@
 //! The group module's view of the person module: `person.facts` through a door whose peer is attested as a module seat.
 #![allow(dead_code)]
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_person_service::{Owner, PersonCore, PersonService};
 use fs_rpc::{OsUserIsPerson, Ports};
 
@@ -11,7 +11,7 @@ use super::{Repo, invoke, serve_service};
 /// only connection is attested as the seat of the module `group`, as the starter will attest it. The answer in the words of the
 /// two facts, `agent=<yes|no|open> supervised=<yes|no|open>`, for a test to compare (these words are the test's, not the wire).
 pub async fn facts_as_group(repo: &Repo, account: &str) -> String {
-    use fs_interfaces::decision::Answer;
+    use fs_kernel_interfaces::decision::Answer;
     use fs_types::CheckedName as _;
     let word = |a: Answer| match a {
         Answer::Yes => "yes",

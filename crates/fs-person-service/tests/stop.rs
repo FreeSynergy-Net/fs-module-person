@@ -7,7 +7,7 @@ mod common;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use tokio::task::LocalSet;
 
 const BIN: &str = env!("CARGO_BIN_EXE_fs-person-service");

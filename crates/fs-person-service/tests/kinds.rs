@@ -8,11 +8,13 @@ mod common;
 use std::sync::Arc;
 
 use common::{Row, Shown, field, invoke, page_typed, seeded, serve_service};
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
-use fs_module::{CommandKind, check_kind_names, check_sets, read_commands, read_kinds};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
+use fs_kernel_module::{CommandKind, check_kind_names, check_sets, read_commands, read_kinds};
 use fs_person::{
     PersonRepo, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
 };

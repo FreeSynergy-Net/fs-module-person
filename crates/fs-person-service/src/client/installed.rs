@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_types::PersonRef;
 
 #[allow(

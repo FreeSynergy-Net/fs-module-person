@@ -1,14 +1,14 @@
 //! The wire form of the answer of `person.facts`: the schema struct `PersonFactsAnswer` (`people.capnp`), as one capnp message.
 //!
-//! Pattern: Adapter (the typed `fs_person_directory::PersonFactsAnswer` <-> the generated schema struct), at the outer edge only.
+//! Pattern: Adapter (the typed `fs_kernel_person_directory::PersonFactsAnswer` <-> the generated schema struct), at the outer edge only.
 //! Deviation: the answer of a command carries text (`WriteResult.text`) and the contract has no typed answer slot yet, so the
 //! message travels as lowercase hex of its bytes. This is a stand-in for that slot (card in CHECKLIST.md); it is NOT the old
 //! `agent=.. supervised=..` text, and `decode` refuses a word the contract does not know (fails closed).
 
 use std::fmt::Write as _;
 
-use fs_interfaces::people_capnp::person_facts_answer;
-use fs_person_directory::{PersonFactsAnswer, facts_wire};
+use fs_kernel_interfaces::people_capnp::person_facts_answer;
+use fs_kernel_person_directory::{PersonFactsAnswer, facts_wire};
 
 /// The answer as the text a command answer or a record value carries.
 #[must_use]
@@ -49,7 +49,7 @@ pub fn decode(text: &str) -> Option<PersonFactsAnswer> {
 
 #[cfg(test)]
 mod tests {
-    use fs_interfaces::decision::Answer;
+    use fs_kernel_interfaces::decision::Answer;
 
     use super::*;
 

@@ -1,12 +1,12 @@
 //! M3: `catalog/forms.json` says what `schema/forms.txt` of fs-interfaces says about the forms it names (a red test where they
 //! drift apart), and what the service draws is what the catalog declares.
 //!
-//! Pattern: Contract test – the file is the declaration, `fs_interfaces::forms::catalog()` (the reader of forms.txt) is the
+//! Pattern: Contract test – the file is the declaration, `fs_kernel_interfaces::forms::catalog()` (the reader of forms.txt) is the
 //! contract. Every channel the module maps exists, a required one is mapped, the count and the art of every field fit.
 
 use std::collections::BTreeSet;
 
-use fs_interfaces::forms::{Art, Channel, find_key};
+use fs_kernel_interfaces::forms::{Art, Channel, find_key};
 use fs_person::{DESCRIBES, ProfileType};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, FORM_TILES, record_fields};
 use fs_types::{BasicType, DescribesType as _};

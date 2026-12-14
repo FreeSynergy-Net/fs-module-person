@@ -2,9 +2,9 @@
 //!
 //! Pattern: Decorator over a [`ServedForm`]. Deviation: none.
 
-use fs_interfaces::forms::MARK_CHANNEL;
-use fs_interfaces::module::{Page, PageQuery};
-use fs_interfaces::object::Reply;
+use fs_kernel_interfaces::forms::MARK_CHANNEL;
+use fs_kernel_interfaces::module::{Page, PageQuery};
+use fs_kernel_interfaces::object::Reply;
 use fs_person::PersonRepo;
 
 use crate::pages::ServedForm;

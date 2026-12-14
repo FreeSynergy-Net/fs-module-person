@@ -6,9 +6,9 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::forms::MARK_CHANNEL;
-use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
-use fs_interfaces::object::{ConditionMaker, Registry, Reply};
+use fs_kernel_interfaces::forms::MARK_CHANNEL;
+use fs_kernel_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
+use fs_kernel_interfaces::object::{ConditionMaker, Registry, Reply};
 use fs_person::{NAME, Naming, Person, PersonRepo};
 use fs_types::{BasicValue as _, CheckedName as _};
 

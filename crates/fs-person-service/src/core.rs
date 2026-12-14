@@ -15,14 +15,14 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     AnsweredType, Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context,
     Declaration, FeedBreak, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER,
     StepRef,
 };
-use fs_interfaces::object::{ConditionMaker, Handlers, Registry};
+use fs_kernel_interfaces::object::{ConditionMaker, Handlers, Registry};
+use fs_kernel_module::{CommandKind, declaration, read_commands};
 use fs_kernel_service_kit::feed::Feeds;
-use fs_module::{CommandKind, declaration, read_commands};
 use fs_person::PersonRepo;
 use fs_rpc::Underway;
 use fs_rpc::handled::Parts;

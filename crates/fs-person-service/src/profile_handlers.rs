@@ -2,8 +2,8 @@
 //!
 //! Pattern: Command (handler, `handler.rs`) - each object names its key and runs the one function of `commands.rs`. Deviation: none.
 
-use fs_interfaces::module::Applied;
-use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
+use fs_kernel_interfaces::module::Applied;
+use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::PersonRepo;
 
 use crate::commands::{

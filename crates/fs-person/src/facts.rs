@@ -1,15 +1,15 @@
 //! What the module says about a person to a neighbour that has to decide on it: is it an agent, is it supervised.
 //!
-//! Pattern: Null Object over a Value Object – the answer is the typed `fs_person_directory::PersonFactsAnswer` (two three-way
+//! Pattern: Null Object over a Value Object – the answer is the typed `fs_kernel_person_directory::PersonFactsAnswer` (two three-way
 //! [`Answer`]s, the producer's contract, parsed and printed at the outer edge only). A person this module does not know, and
 //! everything that nobody has said, is `Open`, NEVER `No` (fail closed: a neighbour that gates on "no" must not be let through by
 //! a gap). Deviation: none. `supervised` is always `Open` until the seat rule is in force (the contract's HARD gate): the answer
 //! is made only through `PersonFactsAnswer::until_seat_rule`, so this module has no way to carry a value for it.
 //! [`facts_about`] is the ONE function that makes the answer; the command `person.facts` and the form `PersonFacts` both call it.
 
-use fs_interfaces::decision::Answer;
+use fs_kernel_interfaces::decision::Answer;
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_objects::Result;
-use fs_person_directory::PersonFactsAnswer;
 use fs_types::Reference;
 
 use crate::{AccountFacts, AiAnswer, Person, PersonRepo};

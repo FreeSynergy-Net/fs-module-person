@@ -19,7 +19,7 @@ pub fn shipped_seats() -> Result<SeatProfiles, BadSeatProfiles> {
 
 #[cfg(test)]
 mod tests {
-    use fs_interfaces::object::ProfileRef;
+    use fs_kernel_interfaces::object::ProfileRef;
 
     use super::*;
 

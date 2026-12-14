@@ -8,8 +8,10 @@
 //! id of a card OF a person (the directory entry of a person is the person itself; the module splits it into the anchor and its
 //! cards, so a card of it needs its own id, `card_id`).
 
+use fs_kernel_person_directory::{
+    ExcerptValue, sample_address, sample_card, sample_name, sample_ref,
+};
 use fs_objects::{Envelope, ObjectId, StoredObject};
-use fs_person_directory::{ExcerptValue, sample_address, sample_card, sample_name, sample_ref};
 use fs_types::{BasicValue as _, ContactValue as _};
 use serde_json::{Map, Value, json};
 

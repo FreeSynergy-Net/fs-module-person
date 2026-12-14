@@ -19,7 +19,7 @@ fn declared_form_source_level_is_the_level_hello_says() {
     let declared = declared_level();
     assert!(declared >= 1, "the level must be >= 1");
     assert_eq!(declared, u64::from(fs_person_service::LEVEL));
-    assert!(declared <= u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL));
+    assert!(declared <= u64::from(fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL));
 }
 
 /// The embedded copy and `commands.toml` say the same (a drift would ship another level than the package asks).

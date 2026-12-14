@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use common::invoke;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::owner::fake::check;
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::owner::fake::check;
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_person_service::{COMMAND_CREATE, PersonServiceOwner};
 use fs_rpc::{RestartTimes, SingleTimes};
 use fs_types::BasicValue as _;

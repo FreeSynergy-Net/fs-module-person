@@ -2,7 +2,7 @@
 //! behind the service.
 #![allow(dead_code, unused_macros)]
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_lib_jscontact::Card;
 use fs_objects::{By, ObjectId, Store, Write};
 use fs_person::{MeRepo, Profile, ProfileRepo, RevisionWire as _};
@@ -17,7 +17,7 @@ macro_rules! connected {
             .run_until(async {
                 let (socket, $repo, _stop) = crate::common::serve(dir.path()).await;
                 let connection = fs_rpc::connect::<
-                    fs_interfaces::formsource_capnp::form_source::Client,
+                    fs_kernel_interfaces::formsource_capnp::form_source::Client,
                 >(&socket)
                 .await
                 .unwrap();

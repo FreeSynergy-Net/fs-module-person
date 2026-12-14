@@ -10,8 +10,8 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_rpc::{CommandStarter, Expected, SingleTimes, ensure_single};
 use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
 

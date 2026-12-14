@@ -2,8 +2,8 @@
 //!
 //! Pattern: Contract test – `catalog/forms.json` is the declaration, the registry must agree with it.
 
-use fs_interfaces::module::{PageQuery, ServedKey, TargetType};
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::module::{PageQuery, ServedKey, TargetType};
+use fs_kernel_interfaces::object::Keyed as _;
 use fs_objects::TursoStore;
 use fs_person::{PROFILE, PersonStore};
 use serde_json::Value;

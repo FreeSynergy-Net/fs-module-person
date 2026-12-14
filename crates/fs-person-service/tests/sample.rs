@@ -11,8 +11,8 @@ mod common;
 use std::sync::Arc;
 
 use common::{all, field, invoke, page_with, refused_at_the_door, seeded, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::SAMPLE_PROVIDER;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::SAMPLE_PROVIDER;
 use fs_person::{Anchor, SampleRepo, sample_anchor};
 use fs_person_service::{
     COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, Owner, PersonCore, PersonService,

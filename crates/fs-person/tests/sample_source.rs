@@ -1,16 +1,16 @@
-//! The sample profiles against their one source, `fs_person_directory::sample`: ids, names, addresses, the links to the person
+//! The sample profiles against their one source, `fs_kernel_person_directory::sample`: ids, names, addresses, the links to the person
 //! and the contact fields of the cards are those of the directory, so there is ONE Amara for calendar, tasks and people. The
 //! test is red as soon as one sample row differs (shown with deliberately diverging copies).
 //!
 //! Pattern: Oracle (the directory sample is the oracle for the ids, names and addresses of the module sample).
 //! Written against the public data only (`sample_profiles`, `sample_anchor`), so a copy of a literal cannot slip through.
 
-use fs_lib_jscontact::Card;
-use fs_person::{Profile, sample_anchor, sample_profiles};
-use fs_person_directory::{
+use fs_kernel_person_directory::{
     ExcerptValue, PersonArt, PersonDirectory as _, Resolved, sample, sample_address, sample_card,
     sample_name, sample_ref,
 };
+use fs_lib_jscontact::Card;
+use fs_person::{Profile, sample_anchor, sample_profiles};
 use fs_types::{BasicValue as _, ContactValue as _};
 
 fn iri(n: u8) -> String {

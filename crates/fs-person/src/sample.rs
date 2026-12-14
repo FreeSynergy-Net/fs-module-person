@@ -6,8 +6,8 @@
 //! only the DATA that differs: the rights are not here, the service puts the same `PersonRules` before it as before a store.
 
 use async_trait::async_trait;
+use fs_kernel_person_directory::{FakeDirectory, PersonDirectory as _, Resolved};
 use fs_objects::{ObjectId, Result};
-use fs_person_directory::{FakeDirectory, PersonDirectory as _, Resolved};
 use fs_types::{PersonArt, PersonRef, Reference};
 
 use crate::sample_data::{sample_anchor, sample_profiles};
@@ -31,7 +31,7 @@ impl SampleRepo {
         Self {
             anchor: sample_anchor(),
             profiles,
-            accounts: fs_person_directory::sample(),
+            accounts: fs_kernel_person_directory::sample(),
         }
     }
 }

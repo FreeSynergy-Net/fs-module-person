@@ -13,10 +13,14 @@ mod common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, seeded, serve_service};
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
-use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
+use fs_kernel_interfaces::object::{
+    Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS,
+};
 use fs_person::{Anchor, sample_anchor, sample_profiles};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore};
 use fs_rpc::handled::{Handled, ReadForms};

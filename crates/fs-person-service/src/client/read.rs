@@ -4,9 +4,9 @@
 //! but its id, which the caller then checks. Before it, `hello`: a service that says `fake` serves sample data, and its
 //! "me" is never taken as the real person (the answer is a refusal, not a guess).
 
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::SAMPLE_PROVIDER;
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::SAMPLE_PROVIDER;
 
 use crate::FORM_ME;
 

@@ -11,10 +11,10 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Context, HiddenReason, Page, PageQuery, RecordView, Refusal, RightsRules, ServedKey, TargetType,
 };
-use fs_interfaces::object::{ConditionMaker, Registry, Reply};
+use fs_kernel_interfaces::object::{ConditionMaker, Registry, Reply};
 use fs_objects::ObjectId;
 use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 

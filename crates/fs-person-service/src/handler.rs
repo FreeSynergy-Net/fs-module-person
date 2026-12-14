@@ -1,7 +1,7 @@
 //! The commands of the person module as objects, and the ONE place where they are registered.
 //!
 //! Pattern: Command (handler) in a Registry, "Replace Conditional with Polymorphism" - each command is an object of the contract
-//! `fs_interfaces::object::Handler` over [`Unit`]; `fs_rpc::handled::Handled` looks it up by the key of the stamp. A new command
+//! `fs_kernel_interfaces::object::Handler` over [`Unit`]; `fs_rpc::handled::Handled` looks it up by the key of the stamp. A new command
 //! is a new object and one line of [`handlers`] (plus its line in `commands.toml`). Deviation: none.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
@@ -9,8 +9,8 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Applied, Refusal};
-use fs_interfaces::object::{Handler, Handlers};
+use fs_kernel_interfaces::module::{Applied, Refusal};
+use fs_kernel_interfaces::object::{Handler, Handlers};
 use fs_person::PersonRepo;
 use fs_rpc::Underway;
 

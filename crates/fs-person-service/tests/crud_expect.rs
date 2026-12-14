@@ -20,7 +20,7 @@ use fs_person_service::{
 
 /// What the dialog read: the `revision` of the single record (never a value of the row).
 async fn read_rev(
-    source: &fs_interfaces::formsource_capnp::form_source::Client,
+    source: &fs_kernel_interfaces::formsource_capnp::form_source::Client,
     record: &str,
 ) -> String {
     let shown = page_with(source, FORM_RECORD, record, "", 1).await.unwrap();

@@ -9,8 +9,8 @@ use std::io;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
-use fs_interfaces::module::{Actor, PageQuery};
-use fs_interfaces::object::{Dispatch as _, Keyed, Registry};
+use fs_kernel_interfaces::module::{Actor, PageQuery};
+use fs_kernel_interfaces::object::{Dispatch as _, Keyed, Registry};
 use fs_person::SampleRepo;
 use fs_person_service::{FORM_ROWS, PROVIDER, build_over, maker};
 use fs_rpc::{

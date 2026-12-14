@@ -7,7 +7,7 @@
 mod common;
 
 use common::{Repo, Shown, all, field, page_with, seeded, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::{Query, Store};
 use fs_person::{MeRepo, sample_anchor, sample_profiles};
 use fs_person_service::{

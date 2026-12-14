@@ -8,11 +8,11 @@
 //! not private, a store that fails or a birth that is refused make no module.
 //! Deviation: the owner of the start value ([`Start::owner`]) is never read, because this module IS the source of persons.
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 use std::io;
 use std::sync::Arc;
 
-use fs_interfaces::module::Actor;
+use fs_kernel_interfaces::module::Actor;
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore};
 use fs_rpc::{NeighbourRead, NoPermits, Start, prepare_data_dir};

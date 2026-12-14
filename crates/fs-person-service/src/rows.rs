@@ -5,8 +5,8 @@
 //! state `me`/`account`/`contact`, the first picture, one value per column), the field table of the type for the single record
 //! (one `Value` per item, the same path repeated). Nothing is stored, and a row is a profile, never a second person.
 
-use fs_interfaces::forms::{MARK_CHANNEL, MarkKey};
-use fs_interfaces::module::{RecordView, RevisionToken, Value};
+use fs_kernel_interfaces::forms::{MARK_CHANNEL, MarkKey};
+use fs_kernel_interfaces::module::{RecordView, RevisionToken, Value};
 use fs_person::{Anchor, Profile, ProfileType, RevisionWire as _, Row, State};
 use fs_types::{CheckedName as _, DescribesType as _};
 

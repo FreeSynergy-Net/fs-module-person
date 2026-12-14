@@ -9,7 +9,7 @@ mod crud_common;
 
 use common::{invoke, serve};
 use crud_common::{create, id_of, refused, update};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::TursoStore;
 use fs_person::{MeRepo, ProfileRepo};
 use fs_person_service::COMMAND_CREATE;

@@ -5,8 +5,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Applied, Refusal};
-use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
+use fs_kernel_interfaces::module::{Applied, Refusal};
+use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::{ActorKind, PersonRepo};
 
 use crate::commands::no_expect;

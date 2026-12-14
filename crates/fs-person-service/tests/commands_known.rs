@@ -1,9 +1,9 @@
 //! Every command key of `catalog/commands.json` is on the capability list of fs-interfaces.
 //!
-//! Pattern: Contract test – the file is the declaration, `fs_interfaces::capabilities` (the list the host reads) is the
+//! Pattern: Contract test – the file is the declaration, `fs_kernel_interfaces::capabilities` (the list the host reads) is the
 //! contract. A key the list does not know makes the host refuse the module, so it turns red here, not at install time.
 
-use fs_interfaces::capabilities::{is_known, is_well_formed};
+use fs_kernel_interfaces::capabilities::{is_known, is_well_formed};
 use serde_json::Value;
 
 fn keys() -> Vec<String> {
