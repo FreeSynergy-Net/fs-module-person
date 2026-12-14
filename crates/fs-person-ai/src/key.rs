@@ -146,6 +146,11 @@ impl<T: KeyKind> Catalog<T> {
         }
     }
 
+    /// The keys the catalog lists, in order: what a field offers as its options.
+    pub fn keys(&self) -> impl Iterator<Item = &str> {
+        self.keys.iter().map(String::as_str)
+    }
+
     /// How many keys the catalog lists.
     #[must_use]
     pub fn len(&self) -> usize {
