@@ -32,7 +32,8 @@ pub async fn facts_as_group(repo: &Repo, account: &str) -> String {
         .unwrap();
     let said = invoke(&c.client, fs_person_service::COMMAND_FACTS, account, &[]).await;
     assert!(!said.failed, "{said:?}");
-    let facts = fs_person_service::facts_wire::decode(&said.text).expect("a PersonFactsAnswer");
+    let facts =
+        fs_kernel_person_directory::facts_wire::from_text(&said.text).expect("a PersonFactsAnswer");
     format!(
         "agent={} supervised={}",
         word(facts.agent()),

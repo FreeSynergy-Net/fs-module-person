@@ -20,9 +20,9 @@ use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKind
 use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
 
-use crate::facts_wire::encode;
 use crate::published::{Accounts, PersonKinds};
 use crate::{FORM_RECORD, FORM_ROWS, PersonService, build_over};
+use fs_kernel_person_directory::facts_wire::to_text;
 
 const GROUP: &str = "group";
 const BEN: &str = "urn:uuid:01900000-0000-7000-8000-0000000000bb";
@@ -136,7 +136,7 @@ async fn a_listed_holder_reads_the_persons_and_their_facts() {
                 facts_of(&mine.unwrap()),
                 [(
                     format!("facts:{me}"),
-                    encode(&PersonFactsAnswer::until_seat_rule(Answer::No))
+                    to_text(&PersonFactsAnswer::until_seat_rule(Answer::No))
                 )]
             );
             let bens = read(&group, "PersonFacts", FORM_RECORD, &format!("facts:{BEN}")).await;
@@ -144,7 +144,7 @@ async fn a_listed_holder_reads_the_persons_and_their_facts() {
                 facts_of(&bens.unwrap()),
                 [(
                     format!("facts:{BEN}"),
-                    encode(&PersonFactsAnswer::unknown())
+                    to_text(&PersonFactsAnswer::unknown())
                 )]
             );
         })

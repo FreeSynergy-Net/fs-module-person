@@ -18,8 +18,8 @@ use fs_kernel_interfaces::module::{
     Allowed, Ask, Context, Denied, HiddenReason, ProgramName, RightsRules, Verdict,
 };
 use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_person_directory::facts_wire::from_text;
 use fs_person::{Anchor, SampleRepo, sample_anchor, sample_profiles};
-use fs_person_service::facts_wire::decode;
 use fs_person_service::{COMMAND_FACTS, Owner, PersonCore, PersonService, shipped_seats};
 use fs_rpc::{AllBots, Attested, FixedPerson, OsUserIsPerson, Ports, ProviderName};
 use fs_types::CheckedName as _;
@@ -77,8 +77,8 @@ fn read(a: &common::Answer) -> Said {
         assert_eq!(a.text, "", "a refusal carries no answer");
         return Err(a.detail.clone());
     }
-    Ok(decode(&a.text)
-        .unwrap_or_else(|| panic!("the answer is no PersonFactsAnswer: {:?}", a.text)))
+    Ok(from_text(&a.text)
+        .unwrap_or_else(|e| panic!("the answer is no PersonFactsAnswer ({e}): {:?}", a.text)))
 }
 
 fn provider(name: &str) -> ProviderName {

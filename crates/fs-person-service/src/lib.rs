@@ -30,7 +30,6 @@ mod core;
 mod expect_slot;
 mod facts_form;
 mod facts_handler;
-pub mod facts_wire;
 mod feed;
 mod forms;
 mod handler;

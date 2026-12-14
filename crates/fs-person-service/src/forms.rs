@@ -20,7 +20,7 @@ pub(crate) const KIND_PERSON_FACTS: &str = "PersonFacts";
 /// What the id of a `PersonFacts` record starts with, followed by the account of the person: the ids of the kinds of one module
 /// must differ (the door tells a record's kind by its id alone).
 pub(crate) const FACTS_ID_PREFIX: &str = "facts:";
-/// The value of a `PersonFacts` record that holds the answer, as the wire struct `PersonFactsAnswer` ([`crate::facts_wire`]).
+/// The value of a `PersonFacts` record that holds the answer, as the wire struct `PersonFactsAnswer` ([`fs_kernel_person_directory::facts_wire`]).
 pub(crate) const FACTS_VALUE: &str = "facts";
 /// The level of `FormSource` this module says in `hello`: 1 = page and invoke. Person also serves `invokeIf` for its commands that
 /// declare `expect` (compare-and-set on the revision; a source below level 2 may), `introduce` and `watch` (the feed of the store),

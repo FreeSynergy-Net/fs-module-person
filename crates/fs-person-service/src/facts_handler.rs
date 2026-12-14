@@ -15,9 +15,9 @@ use fs_person::{PersonRepo, facts_about};
 use fs_types::{BasicValue as _, Reference};
 
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
-use crate::facts_wire::encode;
 use crate::forms::broken;
 use crate::handler::Unit;
+use fs_kernel_person_directory::facts_wire::to_text;
 
 /// The handler of `person.facts`.
 pub(crate) struct Facts;
@@ -45,7 +45,7 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for Facts {
                 None => PersonFactsAnswer::unknown(),
             };
             let mut done = Applied::default();
-            done.text = encode(&facts);
+            done.text = to_text(&facts);
             Ok::<_, Refusal>(done)
         })
     }
