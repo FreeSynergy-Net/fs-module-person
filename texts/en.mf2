@@ -45,7 +45,7 @@ person.personal-info = Personal details
 person.describes = Describes
 
 # Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
-person.cmd.me-create = This is you
+person.cmd.me-create = Set up this installation: who are you?
 person.cmd.facts = Read facts of a person
 person.cmd.people-get = Read person
 person.cmd.people-list = List people
@@ -80,6 +80,7 @@ person.param.search-text = Name contains
 person.param.limit = At most
 person.hint.search-text = Part of the name that is shown
 person.hint.limit = The most persons in the answer
+person.ask.me-create = "me" is the person this installation belongs to. Cancel opens the program without creating it.
 person.ask.delete = Delete the contact “{$name}”?
 person.cmd.kind-change = Mark what a record is
 person.param.kind-to = Kind (core.human or core.ai)
