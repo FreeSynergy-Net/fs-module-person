@@ -53,7 +53,7 @@ impl Maker for Holder {
         Box::pin(async move {
             let mut query = PageQuery::default();
             FORM_ROWS.clone_into(&mut query.form);
-            query.scope = "all".to_owned();
+            "all".clone_into(&mut query.scope);
             let seen = start.neighbours().page("Person", query).await;
             let seen = seen.map(|p| p.records.len()).map_err(|no| no.kind);
             self.answers
