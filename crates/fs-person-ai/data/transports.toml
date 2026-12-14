@@ -1,0 +1,13 @@
+# The transports an AI actor may use (decision D1 of the cut "AI actors"): one name each. A new transport is a new line here,
+# never a change of code. The adapter behind a name is a lib of its own (fs-lib-llm-*).
+[[entry]]
+key = "anthropic-api"
+
+[[entry]]
+key = "claude-code"
+
+[[entry]]
+key = "openai-api"
+
+[[entry]]
+key = "local"

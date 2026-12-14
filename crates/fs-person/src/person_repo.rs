@@ -22,6 +22,11 @@ pub trait PersonRepo: MeRepo + ProfileRepo + ProfileWrite + AccountFacts {
         None
     }
 
+    /// Where the AI settings of the AI actors are kept: `None` = never (the sample data). A real store answers itself.
+    fn ai(&self) -> Option<&dyn fs_person_ai::AiRepo> {
+        None
+    }
+
     /// Pattern: Observer – every change written from now on; `None` = nothing is ever written here (the sample data).
     fn written(&self) -> Option<Receiver<Activity>> {
         None

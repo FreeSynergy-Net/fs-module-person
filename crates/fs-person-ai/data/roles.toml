@@ -1,0 +1,19 @@
+# The roles an AI actor may have (the levels of CLAUDE.md section 13 and the helper roles). The profile of a role (what it may
+# do) lives in the profile store; this file only names the roles an instance can be given.
+[[entry]]
+key = "strategy"
+
+[[entry]]
+key = "controller"
+
+[[entry]]
+key = "advisor"
+
+[[entry]]
+key = "worker"
+
+[[entry]]
+key = "reviewer"
+
+[[entry]]
+key = "helper"

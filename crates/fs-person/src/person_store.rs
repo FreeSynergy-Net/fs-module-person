@@ -59,7 +59,37 @@ impl<S: Store> KindWrite for PersonStore<S> {
     }
 }
 
+/// The AI settings of the AI actors live in the same store, as objects of their own (`fs-person-ai`).
+#[async_trait]
+impl<S: Store> fs_person_ai::AiRepo for PersonStore<S> {
+    async fn make(
+        &self,
+        by: &By,
+        actor: ObjectId,
+        settings: fs_person_ai::AiSettings,
+    ) -> Result<fs_person_ai::AiRecord> {
+        fs_person_ai::make_in(&self.0, by, actor, settings).await
+    }
+
+    async fn of(&self, actor: ObjectId) -> Result<Option<fs_person_ai::AiRecord>> {
+        fs_person_ai::of_in(&self.0, actor).await
+    }
+
+    async fn replace(
+        &self,
+        by: &By,
+        held: &fs_person_ai::AiRecord,
+        settings: fs_person_ai::AiSettings,
+    ) -> Result<fs_person_ai::Replaced> {
+        fs_person_ai::replace_in(&self.0, by, held, settings).await
+    }
+}
+
 impl<S: Store> PersonRepo for PersonStore<S> {
+    fn ai(&self) -> Option<&dyn fs_person_ai::AiRepo> {
+        Some(self)
+    }
+
     fn kinds(&self) -> Option<&dyn KindWrite> {
         Some(self)
     }

@@ -1,0 +1,57 @@
+# Our own AI instances as seed data (import format TOML). Each row is sent through the command `person.ai.create`, no back door:
+# every check of the command applies. `holder = "me"` is the one person of this installation (the user).
+[[ai]]
+name = "strategy"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "strategy"
+
+[[ai]]
+name = "controller-1"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "controller"
+
+[[ai]]
+name = "controller-2"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "controller"
+
+[[ai]]
+name = "controller-3"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "controller"
+
+[[ai]]
+name = "controller-4"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "controller"
+
+[[ai]]
+name = "controller-5"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-sonnet-5-5"
+role = "controller"
+
+[[ai]]
+name = "advisor1"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-opus-5"
+role = "advisor"
+
+[[ai]]
+name = "advisor2"
+holder = "me"
+transport = "claude-code"
+model = "anthropic/claude-opus-5"
+role = "advisor"

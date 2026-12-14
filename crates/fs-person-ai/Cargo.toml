@@ -1,0 +1,27 @@
+[package]
+name = "fs-person-ai"
+description = "The AI section of a person-kind actor of the person module: AI settings (holder, transport, model, role) as their own objects, and the catalogs that check them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+rust-version.workspace = true
+
+[lib]
+name = "fs_person_ai"
+
+[dependencies]
+async-trait = "0.1"
+serde_json = "1"
+# The shipped catalogs and the seed are TOML (the external-file rule), read once at the edge.
+toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
+# Versions from the registry `freesynergy` (ADR 0093): taken by a range, no `git`, no `rev`.
+fs-objects = { version = "0.2", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
+
+[dev-dependencies]
+fs-objects = { version = "0.2", registry = "freesynergy", features = ["testing"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+serde_json = "1"

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-person", "crates/fs-person-service"]
+members = ["crates/fs-person", "crates/fs-person-ai", "crates/fs-person-service"]
 
 [workspace.package]
 version = "0.7.0"

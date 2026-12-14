@@ -24,6 +24,8 @@ fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.7.0", registry = "freesynergy" }
+# The AI section of a person-kind actor: its own objects and the port the store implements.
+fs-person-ai = { path = "../fs-person-ai", version = "0.7.0", registry = "freesynergy" }
 
 [dev-dependencies]
 fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["fake"] }

@@ -1,0 +1,16 @@
+# The models an AI actor may name: `provider/model`. A small default; the provider catalog packages (card AI-3c) refresh it.
+# Never a secret and never an endpoint here.
+[[entry]]
+key = "anthropic/claude-fable-5-2"
+
+[[entry]]
+key = "anthropic/claude-opus-5"
+
+[[entry]]
+key = "anthropic/claude-sonnet-5-5"
+
+[[entry]]
+key = "anthropic/claude-haiku-5"
+
+[[entry]]
+key = "local/default"
