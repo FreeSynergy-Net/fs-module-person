@@ -9,7 +9,10 @@ use std::io;
 use std::pin::Pin;
 
 use fs_kernel_interfaces::object::Keyed;
-use fs_rpc::{CatalogFile, Made, Maker, Readable, ReaderList, Redeemable, Start};
+use capnp::capability::Client;
+use fs_rpc::{
+    Attested, Caller, CatalogFile, Made, Maker, Readable, ReaderList, Redeemable, Start,
+};
 use fs_types::PersonRef;
 
 use crate::build::build;
@@ -53,6 +56,12 @@ impl Maker for PersonMaker {
 }
 
 impl<R: fs_person::PersonRepo + 'static> Made for PersonService<R> {
+    /// The connection of the WINDOW of the program: the guarded door of this module makes it (the program's attestation stands for
+    /// this ONE connection; the door keeps its own). Without this the default refuses, and a linked window finds no person.
+    fn window(&mut self, caller: &Caller, attested: Attested) -> Option<Client> {
+        Made::window(&mut self.guarded, caller, attested)
+    }
+
     /// The anchor the store holds, or nothing (a service that was not built by [`build`], or the sample data).
     fn me(&self) -> Option<PersonRef> {
         self.anchored().cloned()
