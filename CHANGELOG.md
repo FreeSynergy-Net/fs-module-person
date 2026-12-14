@@ -6,11 +6,11 @@ Version = tag.
 
 Additive (new client types; `installation_owner` and `Waiting` unchanged). A module that waits for "me" can now STAY UP showing "not set up yet" instead of exiting after 30 s, so the first-start form `me` ("This is you") can still start it later.
 
-- New `Pending<O: LocalOwner>` (Decorator, Null-Object-like answer) beside `Waiting`: it never blocks and never exits. Each `owner()` call asks the inner source again; only a success is kept, a failure never is. While there is no "me" it answers the problem of its source (`OwnerProblem::NoMe`) at once; when "me" exists, the next call answers it, without a restart.
+- New `Pending<O: LocalOwner>` (Decorator, Null-Object-like answer) beside `Waiting`: it never exits. While there is no "me" it answers at once from the remembered problem of its source (`OwnerProblem::NoMe`); it asks the person service at most once per window (`RecheckAfter`, default 2 s, a value object) and never holds its lock during that call, so a second caller never waits on a slow one. Only a success is kept (for the life of the process: a wiped person folder changes "me" and the consumer needs a restart); when "me" exists, the first ask after the window answers it, without a restart.
 - New `NotSetUp` (`NotSetUp::of(&problem)`, code `not-set-up-yet` = `NOT_SET_UP_CODE`, `message()` = the `no_me_message` sentence): only `NoMe` is "not set up yet"; a missing or broken person service stays a failure.
 - New `installation_owner_late(running)`, the late twin of `installation_owner`.
-- How a module adopts it (one line swap): replace `installation_owner(&exe)` by `installation_owner_late(&exe)`; do not fail the start on the problem; on each request ask `owner()`: on `Err(p)` with `NotSetUp::of(&p)` answer reads with its code and message, and refuse every write (fail closed).
-- Tests: the late owner answers `NoMe` at once and every time, finds a later "me" without restart, keeps a success, and a mutation that caches the first failure turns two of them red.
+- How a module adopts it (one line swap): replace `installation_owner(&exe)` by `installation_owner_late(&exe)`; do not fail the start on the problem; on each request ask `owner()` (cheap: from memory inside the window): on `Err(p)` with `NotSetUp::of(&p)` answer reads with its code and message, and refuse every write (fail closed).
+- Tests: a slow source never makes a second caller wait, calls inside the window ask the source once, the window expiring asks again, a later "me" is found without restart, a success is kept; mutations (hold the lock; no window; cache the first failure) turn tests red.
 - Written with AI help (Claude Sonnet 5.5, worker).
 
 ## 0.6.4

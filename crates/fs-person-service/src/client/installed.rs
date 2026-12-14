@@ -26,7 +26,7 @@ pub fn installation_owner(running: &Path) -> Waiting<InstalledOwner> {
     Waiting::new(InstalledOwner::at(running))
 }
 
-/// The same place, but LATE: never blocks and never gives up; each call asks again, so a module can stay up showing
+/// The same place, but LATE: never gives up; it answers at once from the remembered problem and asks the service at most once per window, so a module can stay up showing
 /// "not set up yet" and find "me" when the person has done the first act (no restart). Swap `installation_owner` for this.
 #[must_use]
 pub fn installation_owner_late(running: &Path) -> Pending<InstalledOwner> {
@@ -73,7 +73,7 @@ mod tests {
         assert!(reason.contains("module person"), "{reason}");
     }
 
-    /// The late owner of a program without a place asks again at every call and answers at once (never blocks).
+    /// The late owner of a program without a place asks again at every call and answers at once (from memory).
     #[test]
     fn the_late_owner_answers_at_once_and_every_time() {
         let late = installation_owner_late(Path::new("some-service"));
