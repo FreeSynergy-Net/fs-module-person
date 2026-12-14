@@ -9,3 +9,10 @@ repository = "https://github.com/FreeSynergy-Net/fs-modules-person"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# DEV-ONLY: the local clone of fs-kernel-interfaces (0.6.19, branch unreviewed/names-0619) until it is released.
+[patch."https://github.com/FreeSynergy-Net/fs-crates"]
+fs-interfaces = { path = "../ki/crates/fs-interfaces" }
+fs-person-directory = { path = "../ki/crates/fs-person-directory" }
+fs-kernel-decision = { path = "../ki/crates/fs-kernel-decision" }
+fs-actor-kinds = { path = "../ki/crates/fs-actor-kinds" }

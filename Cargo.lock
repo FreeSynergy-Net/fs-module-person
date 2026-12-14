@@ -759,6 +759,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-actor-kinds"
+version = "0.6.19"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+ "fs-types",
+ "semver",
+]
+
+[[package]]
 name = "fs-components-mf2"
 version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -782,9 +792,7 @@ checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.17"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6e2ca4813c6ba468540be1503ad04da1c78b881231b52defb585d9463dd33ef3"
+version = "0.6.19"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -813,9 +821,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.17"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "0cd64c1b9fecbd098b58e0ae883784a83f29f88d7546943aceca63765fcad31f"
+version = "0.6.19"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -823,18 +829,14 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.17"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e7e4e1e9cfd3d89a80b4a14a424aa333d068e686e6a3f9457c3974b23f008d0a"
+version = "0.6.19"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.17"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "8490b1ff68187398538b758b36ebc1a0f09d8ce38ed9bf520df11cd372a20a73"
+version = "0.6.19"
 
 [[package]]
 name = "fs-kernel-rights"
@@ -937,7 +939,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.6.6"
+version = "0.6.7"
 dependencies = [
  "async-trait",
  "capnp",
@@ -954,17 +956,17 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.6.1"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "026b9cf16e37248fb5aad1f4f54db87e76d04d8da469357ebfc6dd5e105ec0b7"
+version = "0.6.19"
 dependencies = [
  "async-trait",
+ "fs-actor-kinds",
+ "fs-kernel-decision",
  "fs-types",
 ]
 
 [[package]]
 name = "fs-person-service"
-version = "0.6.6"
+version = "0.6.7"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -978,6 +980,7 @@ dependencies = [
  "fs-module",
  "fs-objects",
  "fs-person",
+ "fs-person-directory",
  "fs-rpc",
  "fs-texts-pack",
  "fs-trusted-path",
