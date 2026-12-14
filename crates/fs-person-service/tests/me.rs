@@ -8,7 +8,7 @@ use common::{field, invoke, invoke_expect, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Error, Query, Store};
 use fs_person::{Anchor, MeRepo};
-use fs_person_service::{COMMAND_CREATE, FORM_ME, PROVIDER};
+use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ME, FORM_ROWS, PROVIDER};
 use fs_types::PersonArt;
 use tokio::task::LocalSet;
 
@@ -203,5 +203,53 @@ async fn the_catalog_matches_what_the_service_serves() {
         for name in forms[0]["fields"].as_object().unwrap().keys() {
             assert!(shown.rows[0].2.iter().any(|(p, _)| p == name), "{name}");
         }
+    });
+}
+
+/// The first act: after `me.create` the anchor is in the list of persons (form `rows` of the type `Person`) and in the read word
+/// `people.list`, asked by the connection that made it.
+#[tokio::test(flavor = "current_thread")]
+async fn p10_the_anchor_is_listed_after_me_create() {
+    connected!(source, _repo, {
+        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        assert!(!made.failed, "{made:?}");
+        let shown = common::page_typed(source, "Person", FORM_ROWS, "all", "", 0)
+            .await
+            .unwrap();
+        let ids: Vec<_> = shown.rows.iter().map(|r| r.0.as_str()).collect();
+        assert_eq!(ids, [made.record.as_str()], "the list of persons");
+        let listed = invoke(source, "people.list", "", &[]).await;
+        assert_eq!(listed.text, "people-list:1", "{listed:?}");
+    });
+}
+
+/// Where the list of PROFILES shows the first act: the anchor alone has no card, so the profile list is empty and the person
+/// list shows it unnamed; the card `describes = me` gives the person its name and is the one row of the profile list.
+#[tokio::test(flavor = "current_thread")]
+async fn p11_the_card_of_me_names_the_listed_anchor() {
+    connected!(source, _repo, {
+        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let cards = common::page_typed(source, "Profile", FORM_ROWS, "all", "", 0)
+            .await
+            .unwrap();
+        assert!(cards.rows.is_empty(), "no card yet: no profile row");
+        let card = invoke(
+            source,
+            COMMAND_PROFILE_CREATE,
+            "",
+            &[("name", "Kal"), ("describes", "me")],
+        )
+        .await;
+        assert!(!card.failed, "{card:?}");
+        let cards = common::page_typed(source, "Profile", FORM_ROWS, "all", "", 0)
+            .await
+            .unwrap();
+        assert_eq!(cards.rows.len(), 1);
+        let people = common::page_typed(source, "Person", FORM_ROWS, "all", "", 0)
+            .await
+            .unwrap();
+        assert_eq!(people.rows.len(), 1);
+        assert_eq!(people.rows[0].0, made.record);
+        assert_eq!(field(&people.rows[0], "name"), "Kal");
     });
 }

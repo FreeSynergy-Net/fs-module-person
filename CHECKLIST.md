@@ -4,6 +4,7 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 
 ## Open
 
+- [ ] `me` has no reference name: after the first act (`me.create`) the anchor has no card, so `people.get` and the person list answer it without a `name` and the group side (PersonNames display port) shows the owner as a raw `urn:uuid:...` (`ref-no-owner`). Minimal fix: the first act also writes the card `describes = me` with the name the person gives (form step before `me.create`, or `person.profile.create` with `describes=me` right after it, run by the starter); a fallback name inside `Person::naming` is NOT proposed (it would be a hard-coded text). Test `tests/me.rs` p11 shows the card names the listed anchor.
 - [ ] The conformance suite of `fs-module` cannot send a revision with a sample call, so `person.update` and `person.delete` (`expect: required`) have no sample in `crates/fs-person-service/tests/conformance.rs` (rules 7 and L2-4 do not run on them here; `crud_expect.rs` covers the calls). Change belongs to fs-kernel-interfaces (`Sample` with an expected revision taken from the row); then add the two samples here.
 - [ ] `me` (the anchor record, form `me`) serves no `revision`: it has no update command today. When the anchor gets a record command with `expect: required`, serve its revision too (rule 11c will then say so).
 - [ ] The `Invocation.expect` field and `Param.carried` stay in the contract until 0.7.0; when 0.7.0 lands, drop what is deprecated and check `expect_slot.rs` for the final accessor.
