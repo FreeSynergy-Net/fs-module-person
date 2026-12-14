@@ -63,6 +63,10 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
         .map(|p| p["path"].as_str().unwrap())
         .collect();
     assert_eq!(params, ["name"], "the name of the person, nobody names an actor");
+    assert_eq!(
+        create["params"][0]["required"], true,
+        "the form cannot be confirmed without a name"
+    );
     let label = create["label"].as_str().unwrap();
     let (en, de) = (text_of(EN, label).unwrap(), text_of(DE, label).unwrap());
     assert_eq!(
