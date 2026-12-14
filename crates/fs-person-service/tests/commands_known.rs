@@ -1,4 +1,4 @@
-//! Every command key of `catalog/commands.json` is on the capability list of fs-interfaces.
+//! Every command key of `catalog/commands.json` is on the capability list of fs-kernel-interfaces.
 //!
 //! Pattern: Contract test – the file is the declaration, `fs_kernel_interfaces::capabilities` (the list the host reads) is the
 //! contract. A key the list does not know makes the host refuse the module, so it turns red here, not at install time.
@@ -33,12 +33,12 @@ fn every_command_key_is_on_the_capability_list() {
         );
         assert!(
             is_known(key),
-            "`{key}` is not on the capability list of fs-interfaces"
+            "`{key}` is not on the capability list of fs-kernel-interfaces"
         );
     }
 }
 
-/// The kind change is on the list of the pinned fs-interfaces (0.6.14): a host that reads the list knows the key.
+/// The kind change is on the list of the pinned fs-kernel-interfaces (0.6.14): a host that reads the list knows the key.
 #[test]
 fn the_kind_change_is_known() {
     assert!(is_known("actor.kind.change"));

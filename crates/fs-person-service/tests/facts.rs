@@ -2,7 +2,7 @@
 //! table does not list are refused; the seat of the group module is answered), the typed answer for an AI, a human and an
 //! unknown person, and the `supervised` that is always `Open`. Each row names what a flipped behaviour would get wrong.
 //!
-//! Pattern: Contract test (the declared command, the rows of `fs-module`) + Scenario test over the real core and the real door
+//! Pattern: Contract test (the declared command, the rows of `fs-kernel-module`) + Scenario test over the real core and the real door
 //! (the host is the test: it attests the module, as the starter will), with a counter-proof (rules that say yes to everybody
 //! change nothing, so the refusal is the door's).
 #![cfg(unix)]

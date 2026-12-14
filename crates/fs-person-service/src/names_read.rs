@@ -1,7 +1,7 @@
 //! The narrow names read of the module: what `people.names.get` and `people.names.find` take, and the one place that turns a person
 //! into a name row.
 //!
-//! Pattern: Command (the keys and arguments) + Adapter (a person of the module -> the value objects of `fs-person-directory`). The
+//! Pattern: Command (the keys and arguments) + Adapter (a person of the module -> the value objects of `fs-kernel-person-directory`). The
 //! rule that these two keys are open to a service caller without a run is HERE ([`is_names_read`]) and `PersonRules` asks it; nothing
 //! else of the module is open. Read only: a name and, for `get`, the mark; never facts beyond the mark, contacts, notes or counts.
 //! Deviation: none.

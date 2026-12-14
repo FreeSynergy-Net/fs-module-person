@@ -1,7 +1,7 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
 //! Pattern: Contract test – the file is read as plain JSON and by `fs_kernel_module::read_commands` (the reader of the host; names and
-//! types as in the contract of fs-interfaces `fs-module`), the argument lists of the service and the words of `texts/` are the truth it must agree with.
+//! types as in the contract of fs-kernel-interfaces `fs-kernel-module`), the argument lists of the service and the words of `texts/` are the truth it must agree with.
 
 use std::collections::BTreeSet;
 

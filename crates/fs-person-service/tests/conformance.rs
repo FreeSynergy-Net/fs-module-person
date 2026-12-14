@@ -1,4 +1,4 @@
-//! The conformance suite of the contract `module_v1` (crate `fs-module`, level 1) against the real service of this module over the
+//! The conformance suite of the contract `module_v1` (crate `fs-kernel-module`, level 1) against the real service of this module over the
 //! sample data. It holds rule 11c in particular: every row whose `may` lists `person.update` or `person.delete` (both declare
 //! `expect: required`) carries a non-empty `revision`.
 //!

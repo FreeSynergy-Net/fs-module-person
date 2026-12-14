@@ -1,6 +1,6 @@
 //! The kit rows for the kind `people` (RN-6): what it declares, what it answers, and that nothing but a person comes out of it.
 //!
-//! Pattern: Contract test (the rows of `fs-module`) + Scenario test over the real core and the real door.
+//! Pattern: Contract test (the rows of `fs-kernel-module`) + Scenario test over the real core and the real door.
 #![cfg(unix)]
 
 mod common;

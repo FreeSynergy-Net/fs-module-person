@@ -1,4 +1,4 @@
-//! M3: `catalog/forms.json` says what `schema/forms.txt` of fs-interfaces says about the forms it names (a red test where they
+//! M3: `catalog/forms.json` says what `schema/forms.txt` of fs-kernel-interfaces says about the forms it names (a red test where they
 //! drift apart), and what the service draws is what the catalog declares.
 //!
 //! Pattern: Contract test – the file is the declaration, `fs_kernel_interfaces::forms::catalog()` (the reader of forms.txt) is the
@@ -133,7 +133,7 @@ fn the_catalog_agrees_with_forms_txt() {
         6,
         "me, rows, tiles, single-record, and the two of the persons"
     );
-    // `me` is in the catalog of fs-interfaces since 4d2e804f, so it is compared like the other three
+    // `me` is in the catalog of fs-kernel-interfaces since 4d2e804f, so it is compared like the other three
     assert!(find_key("me@1.0.0").is_some());
     for f in &forms {
         check_entry(f);

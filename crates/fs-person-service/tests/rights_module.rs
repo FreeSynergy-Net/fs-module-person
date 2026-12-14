@@ -7,7 +7,7 @@
 //! that HAS a run seat whose profile permits the command.
 //!
 //! MISSING: `no-connection`. `Caller` has only the variant `Connection` and is `non_exhaustive`, so no context without a connection
-//! can be made outside fs-interfaces; that branch of `PersonRules` has no test.
+//! can be made outside fs-kernel-interfaces; that branch of `PersonRules` has no test.
 //!
 //! Pattern: Scenario test + counter-proof (`PersonCore::with_rules`) + Test double (Fake of the port `Permits`).
 #![cfg(unix)]

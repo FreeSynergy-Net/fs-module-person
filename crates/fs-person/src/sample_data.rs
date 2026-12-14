@@ -1,4 +1,4 @@
-//! The fixed cards of the sample data: built from `fs_person_directory` (the one source of the sample people), not copied.
+//! The fixed cards of the sample data: built from `fs_kernel_person_directory` (the one source of the sample people), not copied.
 //!
 //! Pattern: Object Mother – one well-known set, built by pure functions: no clock, no randomness, the same ids on every run.
 //! Deviation: ids, names, addresses and contact fields (`sample_ref`, `sample_name`, `sample_address`, `sample_card`) are read
