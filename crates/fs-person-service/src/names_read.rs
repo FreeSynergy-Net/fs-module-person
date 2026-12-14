@@ -8,17 +8,17 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::Answer;
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::Answer;
+use fs_kernel_person_directory::{DisplayName, PersonName};
 use fs_person::{AiAnswer, Naming, Person, PersonRepo};
-use fs_person_directory::{DisplayName, PersonName};
 
 use crate::forms::{broken, refuse};
 
 /// `people.names.get`: the display name and the agent mark of one person (param `ref`).
-pub const COMMAND_NAMES_GET: &str = fs_person_directory::COMMAND_NAMES_GET;
+pub const COMMAND_NAMES_GET: &str = fs_kernel_person_directory::COMMAND_NAMES_GET;
 /// `people.names.find`: a page of display names (params `text`, `limit`, `cursor`).
-pub const COMMAND_NAMES_FIND: &str = fs_person_directory::COMMAND_NAMES_FIND;
+pub const COMMAND_NAMES_FIND: &str = fs_kernel_person_directory::COMMAND_NAMES_FIND;
 
 /// The arguments `people.names.get` takes.
 pub const NAMES_GET_ARGS: [&str; 1] = ["ref"];

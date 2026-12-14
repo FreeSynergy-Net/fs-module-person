@@ -10,13 +10,13 @@ mod common;
 use std::sync::Arc;
 
 use common::{Answer, invoke, seeded, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Actor, Ask, Caller, Connection, Context, HiddenReason, RightsRules, Verdict,
 };
-use fs_interfaces::object::Answer as Tri;
+use fs_kernel_interfaces::object::Answer as Tri;
+use fs_kernel_person_directory::{PersonNamesAnswer, PersonNamesPage};
 use fs_person::{Anchor, PersonRepo, SampleRepo, sample_anchor, sample_profiles};
-use fs_person_directory::{PersonNamesAnswer, PersonNamesPage};
 use fs_person_service::{
     COMMAND_FACTS, COMMAND_NAMES_FIND, COMMAND_NAMES_GET, Owner, PersonCore, PersonRules,
     PersonService, is_names_read,
