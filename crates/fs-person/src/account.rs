@@ -47,7 +47,8 @@ pub trait AccountFacts: Send + Sync {
 }
 
 impl Profile {
-    /// The mark of this profile, from the account it describes (`describes`) and from nothing on the card.
+    /// The mark of this profile: `core.ai` when the card itself states that kind (an AI actor of this module), else from the account it
+    /// describes (`describes`).
     ///
     /// # Errors
     /// When `accounts` cannot be read.
@@ -55,6 +56,10 @@ impl Profile {
     where
         A: AccountFacts + ?Sized,
     {
+        // an AI actor of this module states its kind on its own card and describes no account: the card's kind carries the mark
+        if self.kind() == Some(crate::ActorKind::Ai) {
+            return Ok(Some(MarkKey::ai()));
+        }
         let account = self.describes.as_deref();
         match account.and_then(|a| Reference::parse(a).ok()) {
             Some(account) => Ok(accounts.ai_answer(&account).await?.mark()),

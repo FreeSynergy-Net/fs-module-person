@@ -102,6 +102,12 @@ async fn the_seed_and_the_holder_commands_work() {
             repo.get(id).await.unwrap().unwrap().kind(),
             Some(ActorKind::Ai)
         );
+        // the list of people marks it as an AI by the kind its own card states (no account is described)
+        let card = repo.get(id).await.unwrap().unwrap();
+        assert_eq!(
+            card.mark(&*repo).await.unwrap(),
+            Some(fs_kernel_interfaces::forms::MarkKey::ai())
+        );
         for (command, arg, value) in [
             (COMMAND_AI_SET_TRANSPORT, "transport", "anthropic-api"),
             (COMMAND_AI_SET_MODEL, "model", "anthropic/claude-haiku-5"),
