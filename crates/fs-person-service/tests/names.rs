@@ -1,8 +1,8 @@
-//! The kit rows of `people.names.get` and `people.names.find`: name and mark of one person, pages with a cursor, a service without a run
-//! may call these two keys and nothing else, one line per name, a gap is `unknown` and never a human.
+//! The kit rows of `people.names.get` and `people.names.find`: name and mark of one person, pages with a cursor, one line per name, a
+//! gap is `unknown` and never a human. Who may call them (the owner, the listed seat, a run whose profile lists them) is in
+//! `names_narrow.rs`.
 //!
-//! Pattern: Contract test (the declared commands) + Scenario test over the real core and the real door, with a counter-proof (the
-//! rules without the per-key exception refuse the service, so the exception is the rules of the module).
+//! Pattern: Contract test (the declared commands) + Scenario test over the real core and the real door.
 #![cfg(unix)]
 
 mod common;
@@ -10,57 +10,18 @@ mod common;
 use std::sync::Arc;
 
 use common::{Answer, invoke, seeded, serve_service};
-use fs_kernel_interfaces::decision::Decide;
 use fs_kernel_interfaces::formsource_capnp::form_source;
-use fs_kernel_interfaces::module::{
-    Actor, Allowed, Ask, Caller, Connection, Context, Denied, HiddenReason, RightsRules, Verdict,
-};
 use fs_kernel_interfaces::object::Answer as Tri;
 use fs_kernel_person_directory::{PersonNamesAnswer, PersonNamesPage};
-use fs_person::{Anchor, PersonRepo, SampleRepo, sample_anchor, sample_profiles};
-use fs_person_service::{
-    COMMAND_FACTS, COMMAND_NAMES_FIND, COMMAND_NAMES_GET, Owner, PersonCore, PersonRules,
-    PersonService, is_names_read,
-};
-use fs_rpc::{FixedPerson, OsUserIsPerson, Ports, READ_COMMAND};
-use fs_types::{BasicValue as _, PersonRef, Utc};
+use fs_person::{PersonRepo, SampleRepo, sample_anchor, sample_profiles};
+use fs_person_service::{COMMAND_NAMES_FIND, COMMAND_NAMES_GET, Owner, PersonCore, PersonService};
+use fs_rpc::{OsUserIsPerson, Ports};
+use fs_types::BasicValue as _;
 use tokio::task::LocalSet;
-
-/// Pattern: Strategy (the wrong variant of `RightsRules`) - the rules of the module as they were before the exception: owner only.
-struct OwnerOnly(PersonRules);
-
-impl<'a> Decide<Ask<'a>> for OwnerOnly {
-    type Yes = Allowed;
-    type No = Denied;
-
-    fn decide(&self, ask: &Ask<'a>) -> Verdict {
-        // the same rules, asked for another key, so the per-key exception never applies
-        let other = Ask::new(ask.who, "people.get", ask.record, ask.at);
-        self.0.decide(&other)
-    }
-}
-
-impl RightsRules for OwnerOnly {
-    fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason> {
-        self.0.hidden(who, record, field)
-    }
-}
-
-/// A context on a living connection (the returned `Connection` keeps it alive).
-fn context(actor: Actor, person: PersonRef) -> (Context, Connection) {
-    let connection = Connection::new();
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
-    let cx = Context::from_connection(who, actor, person).over(&connection);
-    (cx, connection)
-}
 
 #[derive(Clone, Copy)]
 enum Asker {
     Owner,
-    OtherPerson,
 }
 
 fn account_of(label: &str) -> String {
@@ -74,11 +35,10 @@ fn account_of(label: &str) -> String {
 /// One call: the command, the record and the arguments.
 type Call<'a> = (&'a str, &'a str, Vec<(&'a str, &'a str)>);
 
-/// Every call of `calls` as `(command, record, pairs)`, answered for `asker` over `repo`; `strict` swaps in the rules without the exception.
+/// Every call of `calls` as `(command, record, pairs)`, answered for `asker` over `repo`.
 async fn ask<R: PersonRepo + 'static>(
     repo: Arc<R>,
     asker: Asker,
-    strict: bool,
     calls: &[Call<'_>],
 ) -> Vec<Answer> {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
@@ -87,16 +47,8 @@ async fn ask<R: PersonRepo + 'static>(
             let owner = Owner::read(&*repo).await.unwrap();
             let ports = match asker {
                 Asker::Owner => Ports::new(OsUserIsPerson, owner.clone()),
-                Asker::OtherPerson => {
-                    Ports::new(OsUserIsPerson, FixedPerson(Anchor::new().person_ref()))
-                }
             };
-            let core = if strict {
-                let rules = OwnerOnly(PersonRules::new(owner.clone()));
-                PersonCore::with_rules(repo.clone(), owner, Box::new(rules))
-            } else {
-                PersonCore::new(repo.clone(), owner)
-            };
+            let core = PersonCore::new(repo.clone(), owner);
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let c = fs_rpc::connect::<form_source::Client>(&socket)
@@ -114,7 +66,7 @@ async fn ask<R: PersonRepo + 'static>(
 async fn get_of(asker: Asker, account: &str) -> Answer {
     let repo = Arc::new(SampleRepo::new());
     let call = [(COMMAND_NAMES_GET, "", vec![("ref", account)])];
-    ask(repo, asker, false, &call).await.remove(0)
+    ask(repo, asker, &call).await.remove(0)
 }
 
 /// Row 1: get answers the name and the mark: an AI is `agent=yes`, a human `agent=no`. A flipped mark gates a human as an AI.
@@ -144,7 +96,7 @@ async fn get_of_a_stranger_is_refused() {
     }
     let repo = Arc::new(SampleRepo::new());
     let none = [(COMMAND_NAMES_GET, "", vec![])];
-    assert!(ask(repo, Asker::Owner, false, &none).await[0].failed);
+    assert!(ask(repo, Asker::Owner, &none).await[0].failed);
 }
 
 /// Row 3: find pages by the name shown, with a cursor while more follow and none on the last page; a text narrows it.
@@ -152,14 +104,13 @@ async fn get_of_a_stranger_is_refused() {
 async fn find_pages_with_a_cursor() {
     let repo = Arc::new(SampleRepo::new());
     let all = [(COMMAND_NAMES_FIND, "", vec![])];
-    let every = PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, false, &all).await[0].text)
+    let every = PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, &all).await[0].text)
         .expect("the grammar");
     assert!(every.rows().len() >= 3, "the sample has people");
     assert!(every.next().is_none(), "one page holds them all");
     let first = [(COMMAND_NAMES_FIND, "", vec![("limit", "2")])];
-    let page =
-        PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, false, &first).await[0].text)
-            .expect("the grammar");
+    let page = PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, &first).await[0].text)
+        .expect("the grammar");
     assert_eq!(page.rows().len(), 2);
     assert_eq!(page.rows(), &every.rows()[..2]);
     let cursor = page.next().expect("more follow").0.clone();
@@ -168,14 +119,12 @@ async fn find_pages_with_a_cursor() {
         "",
         vec![("limit", "2"), ("cursor", cursor.as_str())],
     )];
-    let page2 =
-        PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, false, &second).await[0].text)
-            .expect("the grammar");
+    let page2 = PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, &second).await[0].text)
+        .expect("the grammar");
     assert_eq!(page2.rows(), &every.rows()[2..(2 + page2.rows().len())]);
     let narrow = [(COMMAND_NAMES_FIND, "", vec![("text", "SOL")])];
-    let few =
-        PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, false, &narrow).await[0].text)
-            .expect("the grammar");
+    let few = PersonNamesPage::parse(&ask(repo.clone(), Asker::Owner, &narrow).await[0].text)
+        .expect("the grammar");
     assert!(
         few.rows()
             .iter()
@@ -183,62 +132,7 @@ async fn find_pages_with_a_cursor() {
     );
     assert_ne!(few.rows().len(), 0);
     let none = [(COMMAND_NAMES_FIND, "", vec![("text", "zzzz-nobody")])];
-    assert_eq!(ask(repo, Asker::Owner, false, &none).await[0].text, "");
-}
-
-/// Row 4: a caller who is not the owner may call these two keys, and NOT `person.facts` or `people.get`. The counter-proof: the
-/// rules without the exception refuse it, so the exception is what lets it in.
-#[tokio::test(flavor = "current_thread")]
-async fn a_stranger_may_read_names_and_nothing_else() {
-    let account = account_of("Assistent Sol");
-    let calls = [
-        (COMMAND_NAMES_GET, "", vec![("ref", account.as_str())]),
-        (COMMAND_NAMES_FIND, "", vec![]),
-        (COMMAND_FACTS, account.as_str(), vec![]),
-        ("people.get", account.as_str(), vec![]),
-    ];
-    let repo = Arc::new(SampleRepo::new());
-    let got = ask(repo.clone(), Asker::OtherPerson, false, &calls).await;
-    assert!(!got[0].failed && !got[1].failed, "{got:?}");
-    assert!(got[2].failed && got[3].failed, "{got:?}");
-    assert_eq!(got[2].text, "");
-    let strict = ask(repo, Asker::OtherPerson, true, &calls[..2]).await;
-    assert!(strict.iter().all(|a| a.failed), "{strict:?}");
-}
-
-/// Row 4b: the rules themselves, for a bot without a run on a living connection (a service): the two keys are allowed, every other
-/// key of the module (facts, the reads, the writes) is still `not-a-person`.
-#[tokio::test(flavor = "current_thread")]
-async fn the_rules_let_a_service_read_names_and_nothing_else() {
-    let repo = SampleRepo::new();
-    let owner = Owner::read(&repo).await.unwrap();
-    let rules = PersonRules::new(owner);
-    let (cx, _alive) = context(Actor::Bot, Anchor::new().person_ref());
-    let at = Utc::from_millis(0);
-    for key in [COMMAND_NAMES_GET, COMMAND_NAMES_FIND] {
-        assert!(
-            rules
-                .decide(&Ask::new(&cx, key, None, at))
-                .granted()
-                .is_some(),
-            "{key}"
-        );
-    }
-    for key in [
-        COMMAND_FACTS,
-        "people.get",
-        "people.list",
-        "people.search",
-        READ_COMMAND,
-        "person.update",
-    ] {
-        let said = rules.decide(&Ask::new(&cx, key, None, at));
-        assert!(
-            said.granted().is_none(),
-            "{key} must stay refused for a service"
-        );
-    }
-    assert!(is_names_read(COMMAND_NAMES_GET) && !is_names_read(COMMAND_FACTS));
+    assert_eq!(ask(repo, Asker::Owner, &none).await[0].text, "");
 }
 
 /// Row 5: a name with a line break is one line, so the grammar cannot be broken by a name.
@@ -268,7 +162,6 @@ async fn a_name_with_a_newline_is_one_line() {
     let said = ask(
         repo.clone(),
         Asker::Owner,
-        false,
         &[(COMMAND_NAMES_GET, "", vec![("ref", account.as_str())])],
     )
     .await;
@@ -286,7 +179,6 @@ async fn an_unknown_kind_is_open_never_a_human() {
     let said = ask(
         repo,
         Asker::Owner,
-        false,
         &[(COMMAND_NAMES_GET, "", vec![("ref", me.as_str())])],
     )
     .await;
