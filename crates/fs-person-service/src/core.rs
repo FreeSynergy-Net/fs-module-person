@@ -30,10 +30,12 @@ use fs_types::Utc;
 
 use crate::commands::COMMAND_PROFILE_CREATE;
 use crate::feed::Written;
-use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, refuse};
+use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, broken, refuse};
 use crate::handler::{Unit, handlers};
+use crate::neighbours::{ToNeighbours, from_neighbour};
 use crate::owner::Owner;
 use crate::pages::{ServedForms, refused, served, served_forms};
+use crate::published::{Accounts, PersonKinds};
 use crate::rules::PersonRules;
 use crate::search::name_search;
 use crate::viewer::Viewer;
@@ -43,6 +45,7 @@ pub struct PersonCore<R> {
     repo: Arc<R>,
     owner: Owner,
     rules: Box<dyn RightsRules>,
+    kinds: PersonKinds,
     declared: Declaration,
     commands: Handlers<Unit<R>>,
     forms: ServedForms<R>,
@@ -73,13 +76,16 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
         Self::with_rules(repo, owner, rules)
     }
 
-    /// The module with other rules (a test that shows what the rules are for).
+    /// The module with other rules (a test that shows what the rules are for). A neighbour's read link is let read the published
+    /// kinds besides ([`ToNeighbours`]), whatever these rules say; every other asker is asked by `rules` alone.
     #[must_use]
     pub fn with_rules(repo: Arc<R>, owner: Owner, rules: Box<dyn RightsRules>) -> Self {
+        let kinds = PersonKinds::new(Accounts::default());
         Self {
             repo,
             owner,
-            rules,
+            rules: Box::new(ToNeighbours::new(rules, kinds.clone())),
+            kinds,
             declared: declared(),
             commands: handlers(),
             forms: served_forms(),
@@ -108,6 +114,11 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             owner: self.owner.clone(),
             underway: self.underway.clone(),
         }
+    }
+
+    /// What the module publishes to its neighbours, and which record is of which kind.
+    pub(crate) fn kinds(&self) -> &PersonKinds {
+        &self.kinds
     }
 
     /// The owner of this installation (for the context of the service itself, `bootstrap.rs`).
@@ -150,6 +161,14 @@ impl<R: PersonRepo + 'static> ModuleRead for PersonCore<R> {
     }
 
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
+        // The door tells the kind of a record by its id; it must know the accounts as they are NOW before it cuts the page.
+        if from_neighbour(cx) {
+            let accounts = self.kinds.accounts();
+            accounts
+                .refresh(&*self.repo)
+                .await
+                .map_err(|e| broken(&e))?;
+        }
         let found = served(&self.forms, &q)?;
         let mut page = if refused(self.rules(), cx).is_some() {
             Page::default()

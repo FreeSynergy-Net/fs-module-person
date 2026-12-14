@@ -19,8 +19,10 @@ use fs_objects::ObjectId;
 use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
+use crate::facts_form::FactsForm;
 use crate::forms::{
-    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, PAGE_MAX, SCOPE_ALL, broken, refuse,
+    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, KIND_PERSON_FACTS, PAGE_MAX,
+    SCOPE_ALL, broken, refuse,
 };
 use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
@@ -99,6 +101,8 @@ pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
         under(KIND_PERSON, FORM_RECORD, PersonForm),
         under(PROFILE, "rows@1.0.0", Unmarked(ListForm)),
         under(PROFILE, "single-record@1.2.0", Unmarked(RecordForm)),
+        // A form of the read link between modules only: no host draws it, so `catalog/forms.json` does not declare it.
+        under(KIND_PERSON_FACTS, FORM_RECORD, FactsForm),
     ]
 }
 

@@ -9,7 +9,7 @@ use std::io;
 use std::pin::Pin;
 
 use fs_interfaces::object::Keyed;
-use fs_rpc::{CatalogFile, Made, Maker, Redeemable, Start};
+use fs_rpc::{CatalogFile, Made, Maker, Readable, ReaderList, Redeemable, Start};
 use fs_types::PersonRef;
 
 use crate::build::build;
@@ -62,5 +62,15 @@ impl<R: fs_person::PersonRepo + 'static> Made for PersonService<R> {
     /// what [`build`] made provable (nothing over the sample data).
     fn redeemable(&self) -> Option<&dyn Redeemable> {
         Some(&self.guarded)
+    }
+
+    /// The door neighbours read the published kinds at (`Person`, `PersonFacts`); who gets a link is [`Made::readers`].
+    fn readable(&self) -> Option<&dyn Readable> {
+        Some(&self.guarded)
+    }
+
+    /// The modules that may read this one: the list of `data/readers.toml` (the group module); nobody else.
+    fn readers(&self) -> &ReaderList {
+        self.guarded.reader_list()
     }
 }

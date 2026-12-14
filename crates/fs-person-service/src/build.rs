@@ -14,10 +14,11 @@ use std::sync::Arc;
 use fs_interfaces::module::Actor;
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore};
-use fs_rpc::{Start, prepare_data_dir};
+use fs_rpc::{NeighbourRead, NoPermits, Start, prepare_data_dir};
 
 use crate::core::PersonCore;
 use crate::owner::Owner;
+use crate::readers::shipped_readers;
 use crate::service::PersonService;
 
 /// The module over its store `objects.db` in [`Start::data`]; see [`build_over`].
@@ -48,7 +49,10 @@ pub async fn build_over<R: PersonRepo + 'static>(
     let sample = repo.is_sample();
     let owner = Owner::read(&*repo).await.map_err(io::Error::other)?;
     let core = PersonCore::new(repo.clone(), owner.clone()).finishing(start.underway());
-    let ports = start.ports_with(owner);
+    // The seat of a read link between modules needs its shipped profile known to the ports.
+    let ports = start
+        .ports_with(owner)
+        .with_permits(NeighbourRead(NoPermits));
     if let Some(me) = start.self_caller() {
         let actor = ports.actor.actor(me);
         if actor == Actor::Person {
@@ -60,8 +64,13 @@ pub async fn build_over<R: PersonRepo + 'static>(
     // Only a stored anchor is told, never the one that is merely reserved for a birth.
     let stored = repo.me().await.map_err(io::Error::other)?;
     let service = PersonService::guarding(core, ports, |_| {});
-    // Sample data is nobody's person: nothing of it is ever proven to a neighbour.
-    let service = if sample { service } else { service.proving() };
+    // Sample data is nobody's person: nothing of it is ever proven or published to a neighbour.
+    let service = if sample {
+        service
+    } else {
+        let readers = shipped_readers().map_err(io::Error::other)?;
+        service.proving().readable_by(readers)
+    };
     // The person of the sample data is nobody's "me": a composition root is never told it.
     Ok(match stored {
         Some(anchor) if !sample => service.born(anchor.person_ref()),

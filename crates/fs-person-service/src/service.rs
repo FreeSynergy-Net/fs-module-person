@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use fs_person::PersonRepo;
 use fs_rpc::handled::{Handled, ReadForms};
-use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports};
+use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports, ReaderList};
 use fs_types::PersonRef;
 
 use crate::core::PersonCore;
@@ -44,10 +44,14 @@ impl<R: PersonRepo + 'static> PersonService<R> {
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
+        // What is published is named once, here; WHO may read it is named by [`readable_by`](Self::readable_by) (after this,
+        // because `publishes` starts the door's list again).
+        let kinds = core.kinds().clone();
         let guarded = Guarded::new(
             Handled::new(core).expect("declared = handled, a test of handler.rs holds it"),
             ports,
-        );
+        )
+        .publishes(kinds.published(), kinds);
         Self {
             guarded: guarded.readable(KIND_PERSON, &people_forms()),
             refused: Rc::new(refused),
@@ -62,6 +66,17 @@ impl<R: PersonRepo + 'static> PersonService<R> {
     pub(crate) fn proving(self) -> Self {
         Self {
             guarded: self.guarded.provable(KIND_PERSON, &people_forms()),
+            ..self
+        }
+    }
+
+    /// The modules that may read what this module publishes (its kinds `Person` and `PersonFacts`); nobody else gets a read
+    /// link, whatever it says it reads. Without this call nobody does. [`build_over`](crate::build_over) gives the list of
+    /// `data/readers.toml` ([`shipped_readers`](crate::shipped_readers)).
+    #[must_use]
+    pub fn readable_by(self, readers: ReaderList) -> Self {
+        Self {
+            guarded: self.guarded.readable_by(readers),
             ..self
         }
     }

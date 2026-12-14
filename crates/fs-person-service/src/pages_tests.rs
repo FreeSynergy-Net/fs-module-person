@@ -12,7 +12,10 @@ use super::{served, served_forms};
 /// The older minors that are served beside the file.
 const OLDER: [(&str, &str); 2] = [(PROFILE, "rows@1.0.0"), (PROFILE, "single-record@1.2.0")];
 
-/// What must be served, as (type, `name@x.y.z`): the file in its order, then the older minors.
+/// The form served to a neighbour module only (the kind `PersonFacts`): a host draws it nowhere, so the file does not declare it.
+const NEIGHBOURS: [(&str, &str); 1] = [("PersonFacts", "single-record@1.3.0")];
+
+/// What must be served, as (type, `name@x.y.z`): the file in its order, then the older minors, then the forms of the neighbours.
 fn wanted() -> Vec<(String, String)> {
     let file: Value = serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
     let text = |f: &Value, key: &str| f[key].as_str().unwrap().to_owned();
@@ -21,7 +24,8 @@ fn wanted() -> Vec<(String, String)> {
         (text(f, "type"), form)
     });
     let older = OLDER.map(|(t, f)| (t.to_owned(), f.to_owned()));
-    declared.chain(older).collect()
+    let neighbours = NEIGHBOURS.map(|(t, f)| (t.to_owned(), f.to_owned()));
+    declared.chain(older).chain(neighbours).collect()
 }
 
 fn keys() -> Vec<ServedKey> {
@@ -44,7 +48,11 @@ fn where_two_types_share_a_form_key_the_profile_is_declared_first() {
     let mut shared = 0;
     for (at, one) in keys.iter().enumerate() {
         for other in &keys[at + 1..] {
-            if one.same_form(other) {
+            // the forms of the neighbours are asked with their type, never without one
+            let of_neighbours = NEIGHBOURS
+                .iter()
+                .any(|(t, _)| other.source_type().as_str() == *t);
+            if one.same_form(other) && !of_neighbours {
                 shared += 1;
                 assert_eq!(
                     one.source_type().as_str(),

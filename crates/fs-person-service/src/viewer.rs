@@ -21,15 +21,26 @@ impl<'a> Viewer<'a> {
         Self { rules, cx }
     }
 
-    /// Whether the asker may take the name of `profile`: may read that record, and neither its `label` nor its `name` is hidden.
-    pub(crate) fn may_name(&self, profile: &Profile) -> bool {
-        let id = format!("urn:uuid:{}", profile.id);
+    /// Whether the asker may read the record of the person `account` and its `name` is not hidden: for a neighbour that is the
+    /// published kind `Person`, which is published whole (with the name of the person).
+    pub(crate) fn may_show_person(&self, account: &str) -> bool {
+        let at = Self::now();
+        let read = Ask::new(self.cx, READ_COMMAND, Some(account), at);
+        self.rules.may(&read).is_allowed() && self.rules.hidden(self.cx, account, NAME).is_none()
+    }
+
+    fn now() -> Utc {
         // a clock before 1970 or beyond i64 asks about the start of time
         let since = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default();
-        let at = Utc::from_millis(i64::try_from(since.as_millis()).unwrap_or_default());
-        let read = Ask::new(self.cx, READ_COMMAND, Some(&id), at);
+        Utc::from_millis(i64::try_from(since.as_millis()).unwrap_or_default())
+    }
+
+    /// Whether the asker may take the name of `profile`: may read that record, and neither its `label` nor its `name` is hidden.
+    pub(crate) fn may_name(&self, profile: &Profile) -> bool {
+        let id = format!("urn:uuid:{}", profile.id);
+        let read = Ask::new(self.cx, READ_COMMAND, Some(&id), Self::now());
         self.rules.may(&read).is_allowed()
             && ["label", NAME]
                 .iter()

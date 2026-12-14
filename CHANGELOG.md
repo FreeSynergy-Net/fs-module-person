@@ -2,6 +2,19 @@
 
 Version = tag.
 
+## 0.6.3
+
+Additive. Person now PUBLISHES to its neighbours and names who may read it (fs-rpc 0.6.6 `ReaderList`), so a module that needs `person` (the group module) can read persons through a read link and not only redeem a proof.
+
+- Published kinds: `Person` (the record of a person, its account id, with the name of a describing card, and the mark of an AI) and the new kind `PersonFacts` (one record per person, id `facts:<account>`, the value `facts` is the wire text of `person.facts`: `agent=<yes|no|unknown> supervised=<yes|no|unknown>`). A read link carries no command, so the facts are a record. Only accounts the module knows have a record; a profile id, a stranger and a malformed id have none (empty page, never `unknown`). The kind of a record is told by its id from a snapshot of the known accounts taken before a neighbour is answered; an id that is both a person and a facts id is of no kind.
+- Readers are data: `crates/fs-person-service/data/readers.toml` (`readers = ["group"]`), parsed once at the start into the checked `ReaderList` (a bad name refuses the whole file) and given to the door with `Guarded::readable_by` AFTER `publishes` (`publishes` starts the list again: fs-rpc review card). `Made::readable()` and `Made::readers()` of the service say so; a holder that is not listed gets no read link, whatever it declares it reads. The sample data publish to nobody.
+- Rights: for the seat of a read link between modules (profile `neighbour-read`, a bot) the rules of the module are decorated with `PublishedRead` (published kinds readable, everything else as before); every other asker is asked by `PersonRules` alone, exactly as in 0.6.2. The ports know the profile `neighbour-read`.
+- The served form `single-record@1.3.0` of the type `PersonFacts` is for neighbours only; `catalog/forms.json` does not declare it (no host draws it; card in CHECKLIST.md).
+- New dependencies: `toml` (the readers file), `fs-kernel-rights` (`PublishedRead`); needs `fs-rpc` 0.6.6.
+- Tests: a listed holder (group) reads the persons with names and their facts, an unlisted holder reads nothing (through `hold_linked`), a holder reads only the kinds it declared, nothing but the two kinds goes out (profiles, strangers, other kinds), the link is read only, the shipped list and a bad list.
+
+Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.6.2
 
 Release pin bump only (the packager now knows `expect`); no service code change. The tests read a command without `params` as one with no parameters. `catalog/commands.json` is now the exact output of `fs-blueprint commands` (an empty `params` list is not written).

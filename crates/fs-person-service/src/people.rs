@@ -57,7 +57,9 @@ async fn record_of<R: PersonRepo + ?Sized>(
     person: &Person,
     viewer: &Viewer<'_>,
 ) -> Result<Option<RecordView>, Refusal> {
-    let name = match person.naming(|p| viewer.may_name(p)) {
+    // A person the asker may read as a whole (a neighbour reads the published kind) is shown with its name.
+    let shown = viewer.may_show_person(&person.account().canonical());
+    let name = match person.naming(|p| shown || viewer.may_name(p)) {
         Naming::Withheld => return Ok(None),
         Naming::Named(name) => Some(name),
         Naming::Unnamed => None,

@@ -1,0 +1,3 @@
+# The modules that may read what the person module publishes to its neighbours (the kinds `Person` and `PersonFacts`): one
+# provider name each. Nobody else gets a read link, whatever it declares it reads. An empty list publishes to nobody.
+readers = ["group"]
