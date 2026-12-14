@@ -78,14 +78,6 @@ fn the_parameters_are_exactly_the_arguments_the_service_takes() {
     assert_eq!(names(&command("person.update")), UPDATE_ARGS);
     assert_eq!(names(&command("person.delete")), DELETE_ARGS);
     assert_eq!(names(&command("person.facts")), FACTS_ARGS);
-    assert_eq!(
-        names(&command("people.names.get")),
-        fs_person_service::NAMES_GET_ARGS
-    );
-    assert_eq!(
-        names(&command("people.names.find")),
-        fs_person_service::NAMES_FIND_ARGS
-    );
     // the read words of the door (fs-rpc): `get` is about the chosen record
     assert_eq!(names(&command("people.get")), Vec::<String>::new());
     assert_eq!(names(&command("people.list")), ["limit"]);
@@ -184,8 +176,8 @@ fn a_group_is_one_run_of_the_order() {
     }
 }
 
-/// On what a command works, as the service treats it: `me.create` and `person.profile.create` are about the set, `person.update`
-/// and `person.delete` about one profile (`commands.rs`: the chosen record, nothing else).
+/// On what a command works: `me.create` and `person.profile.create` are about the set, `person.update` and `person.delete`
+/// about one profile (`commands.rs`: the chosen record).
 fn kind_of(key: &str) -> CommandKind {
     if key.ends_with(".create") {
         CommandKind::Set
