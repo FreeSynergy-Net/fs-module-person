@@ -8,7 +8,7 @@ use common::{field, invoke, invoke_expect, page, serve};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Error, Query, Store};
 use fs_person::{Anchor, MeRepo};
-use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ME, FORM_ROWS, PROVIDER};
+use fs_person_service::{COMMAND_CREATE, FORM_ME, FORM_ROWS, PROVIDER};
 use fs_types::PersonArt;
 use tokio::task::LocalSet;
 
@@ -43,7 +43,7 @@ async fn p2_me_create_makes_a_v7_person() {
                 .unwrap(),
             PROVIDER
         );
-        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let made = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!made.failed, "{made:?}");
         assert_eq!(made.text, "me-created");
         let uuid = made.record.strip_prefix("urn:uuid:").expect("urn:uuid");
@@ -59,12 +59,12 @@ async fn p2_me_create_makes_a_v7_person() {
     });
 }
 
-/// P3: twice gives the same anchor (`me-exists`), and the log holds exactly one activity.
+/// P3: twice gives the same anchor (`me-exists`), and the log holds exactly the two activities of the birth (the person, its first profile).
 #[tokio::test(flavor = "current_thread")]
 async fn p3_me_create_twice_is_one_anchor_and_one_activity() {
     connected!(source, repo, {
-        let first = invoke(source, COMMAND_CREATE, "", &[]).await;
-        let again = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let first = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
+        let again = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!first.failed && !again.failed);
         assert_eq!(
             (first.text.as_str(), again.text.as_str()),
@@ -72,7 +72,7 @@ async fn p3_me_create_twice_is_one_anchor_and_one_activity() {
         );
         assert_eq!(first.record, again.record);
         let log = repo.0.activities(&ActivityFilter::default()).await.unwrap();
-        assert_eq!(log.len(), 1, "{log:?}");
+        assert_eq!(log.len(), 2, "the person and its first profile: {log:?}");
     });
 }
 
@@ -83,7 +83,7 @@ async fn p4_the_anchor_owns_itself_and_the_form_offers_create_once() {
         let empty = page(source, FORM_ME).await.unwrap();
         assert_eq!(empty.rows.len(), 0);
         assert_eq!(empty.may, [COMMAND_CREATE]);
-        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let made = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         let me = repo.me().await.unwrap().unwrap();
         let row = repo.0.get(me.id).await.unwrap().unwrap();
         assert_eq!(row.owner, Some(me.person_ref()));
@@ -99,14 +99,18 @@ async fn p4_the_anchor_owns_itself_and_the_form_offers_create_once() {
 #[tokio::test(flavor = "current_thread")]
 async fn p5_a_second_birth_is_refused_and_the_form_keeps_the_first() {
     connected!(source, repo, {
-        let first = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let first = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         let other = Anchor::new();
         let by = By::new(other.urn(), other.person_ref());
         match repo.0.birth(&by, other.to_object()).await {
             Err(Error::Invalid(m)) => assert!(m.contains("store already owned"), "{m}"),
             other => panic!("expected Invalid, got {other:?}"),
         }
-        assert_eq!(repo.0.count(&Query::default()).await.unwrap(), 1);
+        assert_eq!(
+            repo.0.count(&Query::default()).await.unwrap(),
+            2,
+            "the person and its first profile"
+        );
         let shown = page(source, FORM_ME).await.unwrap();
         assert_eq!(shown.rows[0].0, first.record);
     });
@@ -174,7 +178,7 @@ async fn unknown_things_and_a_broken_store_are_told() {
             .unwrap();
         let e = page(source, FORM_ME).await.err().unwrap();
         assert!(e.to_string().contains("form-source-internal"), "{e}");
-        let broken = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let broken = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(broken.failed);
         assert_eq!(broken.kind, "form-source-internal");
     });
@@ -195,7 +199,7 @@ async fn the_catalog_matches_what_the_service_serves() {
         FORM_ME
     );
     connected!(source, _repo, {
-        invoke(source, COMMAND_CREATE, "", &[]).await;
+        invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         let shown = page(source, FORM_ME).await.unwrap();
         for (name, _) in &shown.rows[0].2 {
             assert!(forms[0]["fields"].get(name).is_some(), "{name}");
@@ -211,7 +215,7 @@ async fn the_catalog_matches_what_the_service_serves() {
 #[tokio::test(flavor = "current_thread")]
 async fn p10_the_anchor_is_listed_after_me_create() {
     connected!(source, _repo, {
-        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let made = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!made.failed, "{made:?}");
         let shown = common::page_typed(source, "Person", FORM_ROWS, "all", "", 0)
             .await
@@ -223,33 +227,21 @@ async fn p10_the_anchor_is_listed_after_me_create() {
     });
 }
 
-/// Where the list of PROFILES shows the first act: the anchor alone has no card, so the profile list is empty and the person
-/// list shows it unnamed; the card `describes = me` gives the person its name and is the one row of the profile list.
+/// Where the list of PROFILES shows the first act: the birth with a name makes the card `describes = me` (the one row of the profile
+/// list), and that card gives the person its name in the person list.
 #[tokio::test(flavor = "current_thread")]
 async fn p11_the_card_of_me_names_the_listed_anchor() {
     connected!(source, _repo, {
-        let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let made = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         let cards = common::page_typed(source, "Profile", FORM_ROWS, "all", "", 0)
             .await
             .unwrap();
-        assert!(cards.rows.is_empty(), "no card yet: no profile row");
-        let card = invoke(
-            source,
-            COMMAND_PROFILE_CREATE,
-            "",
-            &[("name", "Kal"), ("describes", "me")],
-        )
-        .await;
-        assert!(!card.failed, "{card:?}");
-        let cards = common::page_typed(source, "Profile", FORM_ROWS, "all", "", 0)
-            .await
-            .unwrap();
-        assert_eq!(cards.rows.len(), 1);
+        assert_eq!(cards.rows.len(), 1, "the card the birth made");
         let people = common::page_typed(source, "Person", FORM_ROWS, "all", "", 0)
             .await
             .unwrap();
         assert_eq!(people.rows.len(), 1);
         assert_eq!(people.rows[0].0, made.record);
-        assert_eq!(field(&people.rows[0], "name"), "Kal");
+        assert_eq!(field(&people.rows[0], "name"), "Ana");
     });
 }

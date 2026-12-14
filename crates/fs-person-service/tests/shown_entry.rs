@@ -79,8 +79,9 @@ async fn the_record_serves_first_what_the_list_shows() {
             assert_eq!(values[0], first, "{field}");
         }
         let list = page_with(source, FORM_ROWS, "", "", 10).await.unwrap();
-        assert_eq!(all(&list.rows[0], "emails"), ["shown@example.org"]);
-        assert_eq!(all(&list.rows[0], "phones"), ["tel:+2"]);
+        // rows[0] is "Ana", the first profile of the birth
+        assert_eq!(all(&list.rows[1], "emails"), ["shown@example.org"]);
+        assert_eq!(all(&list.rows[1], "phones"), ["tel:+2"]);
     });
 }
 

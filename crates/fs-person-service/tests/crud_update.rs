@@ -84,7 +84,8 @@ async fn update_sets_the_given_fields_and_keeps_the_rest() {
         );
         // the name shown in the list (the envelope) follows the card
         let listed = repo.page(0, 10).await.unwrap();
-        assert_eq!(listed[0].card.display_name(), "Third");
+        let shown = listed.iter().find(|p| p.card.uid == made.record).unwrap();
+        assert_eq!(shown.card.display_name(), "Third");
     });
 }
 

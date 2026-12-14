@@ -16,12 +16,16 @@ use fs_person_service::COMMAND_CREATE;
 use fs_person_service::COMMAND_PROFILE_CREATE;
 use tokio::task::LocalSet;
 
-/// The first profile in an empty database (only "me" is there): made with name, e-mail and phone; the answer is its id; "me" stays
+/// The first profile after the birth ("me" is there with its first profile "Ana", made by the birth: the one count): made with name, e-mail and phone; the answer is its id; "me" stays
 /// the one person; the card has what was given and `describes` nothing.
 #[tokio::test(flavor = "current_thread")]
 async fn the_first_profile_is_made_in_an_empty_database() {
     connected!(source, repo, {
-        assert_eq!(repo.count().await.unwrap(), 0);
+        assert_eq!(
+            repo.count().await.unwrap(),
+            1,
+            "the first profile of the birth"
+        );
         let made = create(
             source,
             &[
@@ -40,7 +44,7 @@ async fn the_first_profile_is_made_in_an_empty_database() {
                 .get_version_num(),
             7
         );
-        assert_eq!(repo.count().await.unwrap(), 1);
+        assert_eq!(repo.count().await.unwrap(), 2);
         let p = repo.get(id).await.unwrap().expect("the profile is stored");
         assert_eq!(p.card.display_name(), "Ada Lovelace");
         assert_eq!(p.values("emails").unwrap(), ["ada@example.org"]);
@@ -88,13 +92,22 @@ async fn create_refuses_what_is_not_a_clean_call_and_writes_nothing() {
     });
 }
 
+/// The record of the profile the birth made.
+struct Mine {
+    record: String,
+}
+
 /// A write never picks its own target: another person is chosen, the call arrives without a record, and the profile of "me" must
 /// stay as it was (the service once fell back to it and overwrote it).
 #[tokio::test(flavor = "current_thread")]
 async fn update_without_a_record_is_refused_and_my_profile_stays() {
     connected!(source, repo, {
-        let mine = create(source, &[("name", "Me Myself"), ("describes", "me")]).await;
-        assert!(!mine.failed, "{mine:?}");
+        // the profile of "me" is the first one, made by the birth (name "Ana")
+        let me = repo.me().await.unwrap().unwrap();
+        let ana = me.profiles(&*repo).await.unwrap().remove(0);
+        let mine = Mine {
+            record: ana.card.uid.clone(),
+        };
         let other = create(source, &[("name", "Somebody Else")]).await;
         assert!(!other.failed, "{other:?}");
         let anchor = repo.me().await.unwrap().unwrap();
@@ -102,8 +115,8 @@ async fn update_without_a_record_is_refused_and_my_profile_stays() {
         assert_eq!(p.describes.as_deref(), Some(anchor.urn().as_str()));
         let lost = update(source, &repo, "", &[("name", "Meant For Else")]).await;
         refused(&lost, "form-source-bad-arguments");
-        for (made, name) in [(&mine, "Me Myself"), (&other, "Somebody Else")] {
-            let p = repo.get(id_of(&made.record)).await.unwrap().unwrap();
+        for (record, name) in [(&mine.record, "Ana"), (&other.record, "Somebody Else")] {
+            let p = repo.get(id_of(record)).await.unwrap().unwrap();
             assert_eq!(p.card.display_name(), name);
         }
     });
@@ -113,8 +126,8 @@ async fn update_without_a_record_is_refused_and_my_profile_stays() {
 #[tokio::test(flavor = "current_thread")]
 async fn a_second_profile_of_me_is_refused() {
     connected!(source, repo, {
-        let first = create(source, &[("name", "Me Myself"), ("describes", "me")]).await;
-        assert!(!first.failed, "{first:?}");
+        // the first profile of "me" is the one the birth made ("Ana")
+        assert_eq!(repo.count().await.unwrap(), 1);
         let second = create(source, &[("name", "Me Again"), ("describes", "me")]).await;
         refused(&second, "form-source-rejected");
         assert_eq!(repo.count().await.unwrap(), 1, "the refused call wrote");
@@ -203,9 +216,14 @@ async fn without_me_a_profile_is_refused_with_the_reason() {
             );
             assert_eq!(repo.count().await.unwrap(), 0);
             // then "me", and the first profile of the empty database is made
-            assert!(!invoke(s, COMMAND_CREATE, "", &[]).await.failed);
+            assert!(
+                !invoke(s, COMMAND_CREATE, "", &[("name", "Ana")])
+                    .await
+                    .failed
+            );
             assert!(!create(s, &[("name", "Early")]).await.failed);
-            assert_eq!(repo.count().await.unwrap(), 1);
+            // the first profile of the birth ("Ana") and the contact
+            assert_eq!(repo.count().await.unwrap(), 2);
         })
         .await;
 }

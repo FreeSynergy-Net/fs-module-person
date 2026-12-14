@@ -92,7 +92,7 @@ fn create_me(socket: &Path) -> String {
         let c = fs_rpc::connect::<form_source::Client>(socket)
             .await
             .unwrap();
-        let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
+        let made = invoke(&c.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!made.failed, "{made:?}");
         made.record
     })

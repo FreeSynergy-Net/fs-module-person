@@ -1,6 +1,6 @@
 //! `me.create`, and the one birth it shares with the start of the service.
 //!
-//! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. Its one optional argument is the `name` of the
+//! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. Its `name` is required where "me" does not exist yet (optional on a repeat call); it is the `name` of the
 //! person (the first profile of "me"); nobody names an actor, the log names the anchor as the actor of its own birth.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
@@ -11,7 +11,7 @@ use fs_objects::By;
 use fs_person::{ActorKind, NewProfile, PersonRepo};
 
 use crate::commands::{no_expect, store_failed, text_args};
-use crate::forms::{COMMAND_CREATE, birth_broken, broken, refuse};
+use crate::forms::{COMMAND_CREATE, NAME_REQUIRED, birth_broken, broken, refuse};
 use crate::handler::Unit;
 use crate::mine::describing_me;
 
@@ -43,10 +43,21 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeCreate {
                 .remove("name")
                 .map(|n| n.trim().to_owned());
             if name.as_deref() == Some("") {
-                return Err(refuse("bad-arguments", 400, "`name` is empty: leave it out or say it"));
+                return Err(refuse(
+                    "bad-arguments",
+                    400,
+                    "`name` is empty: leave it out or say it",
+                ));
             }
             let one = unit.clone();
             unit.to_end(async move {
+                // the declaration says `name` is required: a bare call is answered only where "me" is there already (idempotent)
+                if name.is_none() && one.repo.me().await.map_err(|e| broken(&e))?.is_none() {
+                    return Err(Refusal::saying(
+                        &NAME_REQUIRED,
+                        "your name is needed to make the first person of this installation: your name is enough",
+                    ));
+                }
                 let done = one.birth().await?;
                 match name {
                     Some(name) => one.first_profile(&name).await.map(|()| done),

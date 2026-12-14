@@ -62,7 +62,11 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
         .iter()
         .map(|p| p["path"].as_str().unwrap())
         .collect();
-    assert_eq!(params, ["name"], "the name of the person, nobody names an actor");
+    assert_eq!(
+        params,
+        ["name"],
+        "the name of the person, nobody names an actor"
+    );
     assert_eq!(
         create["params"][0]["required"], true,
         "the form cannot be confirmed without a name"
@@ -123,21 +127,21 @@ async fn the_first_act_of_a_person_births_me_as_human_and_only_once() {
             vec![COMMAND_CREATE.to_owned()],
             "the form offers the act"
         );
-        let first = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let first = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!first.failed, "{first:?}");
         assert_eq!(first.text, "me-created");
         assert_eq!(
             repo.me().await.unwrap().unwrap().kind,
             Some(ActorKind::Human)
         );
-        let again = invoke(source, COMMAND_CREATE, "", &[]).await;
+        let again = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
         assert!(!again.failed, "{again:?}");
         assert_eq!(
             (again.text.as_str(), again.record.as_str()),
             ("me-exists", first.record.as_str())
         );
         let log = repo.0.activities(&ActivityFilter::default()).await.unwrap();
-        assert_eq!(log.len(), 1, "{log:?}");
+        assert_eq!(log.len(), 2, "the person and its first profile: {log:?}");
         assert_eq!(page(source, FORM_ME).await.unwrap().may.len(), 0);
     });
 }

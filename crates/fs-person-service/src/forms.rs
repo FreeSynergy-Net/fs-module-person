@@ -69,6 +69,9 @@ pub(crate) fn broken(e: &impl std::fmt::Display) -> Refusal {
 /// The store of this module has an owner that is no person of this module: a named state, not an internal fault (409).
 pub(crate) const ALREADY_OWNED: &NamedKind = &NamedKind::fixed("already-owned", 409);
 
+/// `me.create` without a `name` where "me" does not exist yet: the declaration says the name is required (400).
+pub(crate) const NAME_REQUIRED: &NamedKind = &NamedKind::fixed("name-required", 400);
+
 /// What the birth of "me" says when the store refuses it: "the store is owned by somebody else" is the named kind
 /// [`ALREADY_OWNED`] (the code is what a caller reads), every other failure of the store stays [`broken`].
 pub(crate) fn birth_broken(e: &fs_objects::Error) -> Refusal {

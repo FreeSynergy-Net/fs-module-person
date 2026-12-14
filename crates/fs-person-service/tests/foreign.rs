@@ -77,7 +77,7 @@ async fn run(stranger: Stranger, lax: bool) -> Outcome {
         .await
         .unwrap();
     let source = &connection.client;
-    let made = invoke(source, COMMAND_CREATE, "", &[]).await;
+    let made = invoke(source, COMMAND_CREATE, "", &[("name", "Ana")]).await;
     let create_refused =
         made.failed && made.kind == "form-source-forbidden" && repo.me().await.unwrap().is_none();
     // the person is made behind the service (as the owner would have): what does the stranger read?
@@ -176,7 +176,7 @@ async fn the_reserved_anchor_is_the_one_that_is_born() {
             let before = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let made = invoke(&before.client, COMMAND_CREATE, "", &[]).await;
+            let made = invoke(&before.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
             assert_eq!(made.text, "me-created");
             assert_eq!(repo.me().await.unwrap().unwrap().person_ref(), reserved);
             let after = fs_rpc::connect::<form_source::Client>(&socket)

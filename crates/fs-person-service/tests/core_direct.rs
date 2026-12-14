@@ -36,13 +36,26 @@ async fn core() -> (
 
 /// What the wrapper would hand the core: the command, stamped with the context of the connection.
 fn call(cx: &Context, command: &str, record: Option<&str>) -> Stamped {
+    called(cx, command, record, &[])
+}
+
+fn called(cx: &Context, command: &str, record: Option<&str>, args: &[(&str, &str)]) -> Stamped {
     let mut sent = Command::new(
         KindName::parse("Person").expect("a kind"),
         "Create",
         &CommandKey::parse(command).expect("a key"),
     );
     sent.what.record = record.map(str::to_owned);
+    sent.what.args = args
+        .iter()
+        .map(|(k, v)| fs_kernel_interfaces::module::Value::new(k, v))
+        .collect();
     sent.stamped_by_connection(cx.clone(), Utc::from_millis(0))
+}
+
+/// The call of `me.create` that births "me": the declaration says the name is required.
+fn birth(cx: &Context) -> Stamped {
+    called(cx, "me.create", None, &[("name", "Ana")])
 }
 
 fn query(form: &str) -> PageQuery {
@@ -59,7 +72,7 @@ async fn the_core_is_narrower_than_the_contract_and_says_so() {
 
 async fn narrower() {
     let (core, cx, repo) = core().await;
-    let made: Applied = core.apply(&call(&cx, "me.create", None)).await.unwrap();
+    let made: Applied = core.apply(&birth(&cx)).await.unwrap();
     assert_eq!(made.text, "me-created");
     assert_eq!(made.record, repo.me().await.unwrap().unwrap().urn());
     assert!(made.change.is_none());
@@ -163,7 +176,7 @@ async fn a_write_runs_to_its_end_in_the_given_work_under_way() {
             let underway = Underway::new();
             let core = PersonCore::new(repo.clone(), owner).finishing(underway.clone());
             let core = Handled::new(core).expect("declared = handled");
-            let sent = call(&cx, "me.create", None);
+            let sent = birth(&cx);
             {
                 let mut answer = Box::pin(core.apply(&sent));
                 tokio::select! {

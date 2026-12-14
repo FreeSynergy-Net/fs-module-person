@@ -22,9 +22,13 @@ macro_rules! connected {
                 .await
                 .unwrap();
                 let $source = &connection.client;
-                let born =
-                    crate::common::invoke($source, fs_person_service::COMMAND_CREATE, "", &[])
-                        .await;
+                let born = crate::common::invoke(
+                    $source,
+                    fs_person_service::COMMAND_CREATE,
+                    "",
+                    &[("name", "Ana")],
+                )
+                .await;
                 assert!(!born.failed, "{born:?}");
                 $body
             })
