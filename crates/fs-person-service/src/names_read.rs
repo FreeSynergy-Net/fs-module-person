@@ -2,7 +2,7 @@
 //! into a name row.
 //!
 //! Pattern: Command (the keys and arguments) + Adapter (a person of the module -> the value objects of `fs-kernel-person-directory`). The
-//! rule that these two keys are open to a service caller without a run is HERE ([`is_names_read`]) and `PersonRules` asks it; nothing
+//! rule that these two keys are not the owner's alone (a seat or a run the door cleared) is HERE ([`is_names_read`]) and `PersonRules` asks it; nothing
 //! else of the module is open. Read only: a name and, for `get`, the mark; never facts beyond the mark, contacts, notes or counts.
 //! Deviation: none.
 
@@ -25,8 +25,8 @@ pub const NAMES_GET_ARGS: [&str; 1] = ["ref"];
 /// The arguments `people.names.find` takes.
 pub const NAMES_FIND_ARGS: [&str; 3] = ["text", "limit", "cursor"];
 
-/// Whether `command` is one of the two names reads: the only commands a caller without a run (a service) may call besides the
-/// owner's own.
+/// Whether `command` is one of the two names reads: the only commands, besides `person.facts`, that a module seat or a run may reach
+/// (the door data and the permit profile say which).
 #[must_use]
 pub fn is_names_read(command: &str) -> bool {
     command == COMMAND_NAMES_GET || command == COMMAND_NAMES_FIND

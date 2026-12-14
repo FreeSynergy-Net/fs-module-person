@@ -7,8 +7,11 @@
 //! asked for what does not exist: the core answers `unknown-command` 404 (as in planning). That also lets `change.revert` and
 //! `change.watch` through to the core, which answers them (`unknown-change`, an empty feed).
 //! The seat of a module is let through for `person.facts` only (the one command offered to seats); no seat reads a record.
-//! The one exception is per key: the two names reads (`people.names.get`, `people.names.find`, see `names_read.rs`) are allowed to any
-//! caller the door lets in, a service without a run too; every other key stays the owner's.
+//! The one exception is per key: the two names reads (`people.names.get`, `people.names.find`, see `names_read.rs`) are the owner's, the
+//! seat of a module that the shipped door data `seat.<module>` lists for them (the group module) and a run whose permit profile lists
+//! them. The door has already asked those lists (step 2b: seat profiles for a seat, the permit of the profile for a run; a seat or run
+//! that does not list the key never reaches the rules, a bot without a run neither), so the rules only tell a seat or a run from a
+//! stranger; no list is copied here (data, not code). Every other key stays the owner's.
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 
@@ -65,9 +68,11 @@ impl<'a> Decide<Ask<'a>> for PersonRules {
     type No = Denied;
 
     fn decide(&self, ask: &Ask<'a>) -> Verdict {
-        // The ONE per-key exception: the two names reads are open to any caller the door lets in (a service without a run too).
+        // The ONE per-key exception: the two names reads, for the seat of a module or a run the door cleared against the data it
+        // holds (seat profile, permit profile). Any other caller, a person that is not the owner included, falls to the owner rule.
         // Everything else of the module, `person.facts` and `people.get` included, stays the owner's.
-        if is_names_read(ask.command) {
+        if is_names_read(ask.command) && (Self::is_a_connection_seat(ask.who) || ask.who.in_a_run())
+        {
             return Ruling::Yes(Allowed::new());
         }
         // The seat of a module (made by the door, held by it to `seat.<module>`) is asked about the one command this module

@@ -1,5 +1,5 @@
 # The standing profiles `seat.<provider>` of the module seats: which module may call which seat-only command of THIS module.
 # Door data, read-only: the door holds it itself and never asks a store for it (a person may write a profile of that name there).
-# The group module asks what the person module knows about a person; nothing else is listed.
+# The group module asks what the person module knows about a person and reads the names of persons; nothing else is listed.
 [group]
-commands = ["person.facts"]
+commands = ["person.facts", "people.names.get", "people.names.find"]

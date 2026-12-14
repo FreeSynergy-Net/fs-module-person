@@ -29,6 +29,9 @@ mod tests {
         let group = ProfileRef::named("seat.group").unwrap();
         let other = ProfileRef::named("seat.other").unwrap();
         assert!(seats.lists(&group, "person.facts"));
+        assert!(seats.lists(&group, "people.names.get"));
+        assert!(seats.lists(&group, "people.names.find"));
+        assert!(!seats.lists(&other, "people.names.get"));
         assert!(!seats.lists(&group, "people.list"));
         assert!(!seats.lists(&other, "person.facts"));
     }
