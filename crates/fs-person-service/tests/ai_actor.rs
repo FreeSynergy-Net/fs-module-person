@@ -12,9 +12,11 @@ mod crud_common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, serve_service};
-use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::decision::{Decide, Ruling};
-use fs_kernel_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
 use fs_person::{ActorKind, KindWrite, MeRepo, PersonRepo, PersonStore, ProfileRepo};
 use fs_person_ai::shipped_seed;
 use fs_person_service::{
