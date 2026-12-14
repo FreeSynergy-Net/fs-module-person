@@ -2,6 +2,16 @@
 
 Version = tag.
 
+## 0.6.6
+
+Additive (one new function) plus deprecations. The module kit (fs-kernel-service-shell 0.6.7, `serve_late`) now keeps a module up while there is no "me", asks on its own thread and keeps asking after "me" to see a drift, which `Pending` (keeps "me" forever) cannot. So the person side only supplies a source.
+
+- New `installation_source(running) -> InstalledOwner` (= `InstalledOwner::at`: the module person on its usual socket, no window, no wait). Adopt: `serve_late(Module, Words::from_env(), installation_source(&running), std::io::stderr())`.
+- Deprecated (still working, removed in 0.7.0): `Pending`, `RecheckAfter`, `NotSetUp`, `NOT_SET_UP_CODE`, `installation_owner_late`. The rule of `NotSetUp` lives in `OwnerProblem::refusal()/notice()` and its code in `kinds::NOT_SET_UP_YET`.
+- Pins: fs-rpc 0.6.7; dev-dependency fs-kernel-service-shell 0.6.7 for the test that `installation_source` fits `serve_late`.
+- Honest limit: the cards about `Pending` (drop guard after a panic, ask off the serving thread, the 2 s literal) are superseded, not fixed: the code stays as it was until removed.
+- Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.6.5
 
 Additive (new client types; `installation_owner` and `Waiting` unchanged). A module that waits for "me" can now STAY UP showing "not set up yet" instead of exiting after 30 s, so the first-start form `me` ("This is you") can still start it later.
@@ -9,7 +19,7 @@ Additive (new client types; `installation_owner` and `Waiting` unchanged). A mod
 - New `Pending<O: LocalOwner>` (Decorator, Null-Object-like answer) beside `Waiting`: it never exits. While there is no "me" it answers at once from the remembered problem of its source (`OwnerProblem::NoMe`); it asks the person service at most once per window (`RecheckAfter`, default 2 s, a value object) and never holds its lock during that call, so a second caller never waits on a slow one. Only a success is kept (for the life of the process: a wiped person folder changes "me" and the consumer needs a restart); when "me" exists, the first ask after the window answers it, without a restart.
 - New `NotSetUp` (`NotSetUp::of(&problem)`, code `not-set-up-yet` = `NOT_SET_UP_CODE`, `message()` = the `no_me_message` sentence): only `NoMe` is "not set up yet"; a missing or broken person service stays a failure.
 - New `installation_owner_late(running)`, the late twin of `installation_owner`.
-- How a module adopts it (one line swap): replace `installation_owner(&exe)` by `installation_owner_late(&exe)`; do not fail the start on the problem; on each request ask `owner()` (cheap: from memory inside the window): on `Err(p)` with `NotSetUp::of(&p)` answer reads with its code and message, and refuse every write (fail closed).
+- How a module adopts it: `serve_late(Module, Words::from_env(), installation_source(&running), std::io::stderr())` (fs-kernel-service-shell 0.6.7; the kit asks the person service on its own thread and never exits for a missing "me"). Superseded in 0.6.6: see below.
 - Tests: a slow source never makes a second caller wait, calls inside the window ask the source once, the window expiring asks again, a later "me" is found without restart, a success is kept; mutations (hold the lock; no window; cache the first failure) turn tests red.
 - Written with AI help (Claude Sonnet 5.5, worker).
 

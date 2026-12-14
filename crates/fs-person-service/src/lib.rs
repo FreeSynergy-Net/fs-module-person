@@ -58,9 +58,12 @@ mod viewer;
 pub use build::{build, build_over};
 #[cfg(feature = "client")]
 pub use client::{
-    InstalledOwner, NOT_SET_UP_CODE, NotSetUp, Pending, PersonServiceOwner, RetryWindow, Waiting,
-    installation_owner, installation_owner_late, me_ids, no_me_message, service_program,
+    InstalledOwner, PersonServiceOwner, RetryWindow, Waiting, installation_owner,
+    installation_source, me_ids, no_me_message, service_program,
 };
+#[cfg(feature = "client")]
+#[allow(deprecated, reason = "re-exported until 0.7.0")]
+pub use client::{NOT_SET_UP_CODE, NotSetUp, Pending, installation_owner_late};
 pub use commands::{
     COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
     CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS, KIND_CHANGE_ARGS, UPDATE_ARGS,

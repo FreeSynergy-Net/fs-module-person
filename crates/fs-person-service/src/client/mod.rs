@@ -9,8 +9,11 @@ mod program;
 mod read;
 mod waiting;
 
-pub use installed::{InstalledOwner, installation_owner, installation_owner_late};
+#[allow(deprecated, reason = "re-exported until 0.7.0")]
+pub use installed::installation_owner_late;
+pub use installed::{InstalledOwner, installation_owner, installation_source};
 pub use owner::PersonServiceOwner;
+#[allow(deprecated, reason = "re-exported until 0.7.0")]
 pub use pending::{NOT_SET_UP_CODE, NotSetUp, Pending};
 pub use program::service_program;
 pub use read::me_ids;

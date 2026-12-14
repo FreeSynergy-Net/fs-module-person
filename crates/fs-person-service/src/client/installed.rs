@@ -8,7 +8,12 @@ use std::path::Path;
 use fs_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_types::PersonRef;
 
-use super::{Pending, PersonServiceOwner, Waiting};
+#[allow(
+    deprecated,
+    reason = "installation_owner_late keeps working until 0.7.0"
+)]
+use super::Pending;
+use super::{PersonServiceOwner, Waiting};
 
 /// The source [`installation_owner`] builds: the module person, or the answer that its place is unknown.
 pub struct InstalledOwner(Box<dyn LocalOwner>);
@@ -28,9 +33,21 @@ pub fn installation_owner(running: &Path) -> Waiting<InstalledOwner> {
 
 /// The same place, but LATE: never gives up; it answers at once from the remembered problem and asks the service at most once per window, so a module can stay up showing
 /// "not set up yet" and find "me" when the person has done the first act (no restart). Swap `installation_owner` for this.
+#[deprecated(
+    since = "0.6.6",
+    note = "use fs_kernel_service_shell::serve_late with installation_source; removed in 0.7.0"
+)]
+#[allow(deprecated, reason = "it hands out the deprecated Pending until 0.7.0")]
 #[must_use]
 pub fn installation_owner_late(running: &Path) -> Pending<InstalledOwner> {
     Pending::new(InstalledOwner::at(running))
+}
+
+/// The source to hand to `fs_kernel_service_shell::serve_late`: the same place as [`installation_owner`], but with no
+/// window and no waiting (the kit asks on its own thread, at its own pace, and keeps asking to see a drift).
+#[must_use]
+pub fn installation_source(running: &Path) -> InstalledOwner {
+    InstalledOwner::at(running)
 }
 
 impl InstalledOwner {
@@ -75,6 +92,10 @@ mod tests {
 
     /// The late owner of a program without a place asks again at every call and answers at once (from memory).
     #[test]
+    #[allow(
+        deprecated,
+        reason = "the deprecated late owner keeps working until 0.7.0 and is still tested"
+    )]
     fn the_late_owner_answers_at_once_and_every_time() {
         let late = installation_owner_late(Path::new("some-service"));
         let start = std::time::Instant::now();
