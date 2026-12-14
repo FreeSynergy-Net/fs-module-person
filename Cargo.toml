@@ -9,3 +9,19 @@ repository = "https://github.com/FreeSynergy-Net/fs-modules-person"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# DEV-ONLY (CLAUDE.md 4b): the local heads of the 0.7.0 line; never released with this table.
+[patch."https://github.com/FreeSynergy-Net/fs-crates"]
+fs-interfaces = { path = "../fs-kernel-interfaces/crates/fs-interfaces" }
+fs-module = { path = "../fs-kernel-interfaces/crates/fs-module" }
+fs-kernel-decision = { path = "../fs-kernel-interfaces/crates/fs-kernel-decision" }
+fs-kernel-registry = { path = "../fs-kernel-interfaces/crates/fs-kernel-registry" }
+fs-kernel-formats = { path = "../fs-kernel-interfaces/crates/fs-kernel-formats" }
+fs-fixture-kit = { path = "../fs-kernel-interfaces/crates/fs-fixture-kit" }
+fs-person-directory = { path = "../fs-kernel-interfaces/crates/fs-person-directory" }
+fs-actor-kinds = { path = "../fs-kernel-interfaces/crates/fs-actor-kinds" }
+fs-rpc = { path = "../fs-kernel-rpc/crates/fs-rpc" }
+fs-kernel-rights = { path = "../fs-kernel-rpc/crates/fs-kernel-rights" }
+fs-kernel-service-kit = { path = "../fs-kernel-rpc/crates/fs-kernel-service-kit" }
+fs-kernel-service-shell = { path = "../fs-kernel-rpc/crates/fs-kernel-service-shell" }
+fs-trusted-path = { path = "../fs-kernel-rpc/crates/fs-trusted-path" }
