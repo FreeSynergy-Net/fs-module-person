@@ -10,9 +10,10 @@ mod common;
 use std::sync::Arc;
 
 use common::{Answer, invoke, seeded, serve_service};
+use fs_kernel_interfaces::decision::Decide;
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{
-    Actor, Ask, Caller, Connection, Context, HiddenReason, RightsRules, Verdict,
+    Actor, Allowed, Ask, Caller, Connection, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
 use fs_kernel_interfaces::object::Answer as Tri;
 use fs_kernel_person_directory::{PersonNamesAnswer, PersonNamesPage};
@@ -28,12 +29,18 @@ use tokio::task::LocalSet;
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - the rules of the module as they were before the exception: owner only.
 struct OwnerOnly(PersonRules);
 
-impl RightsRules for OwnerOnly {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
+impl<'a> Decide<Ask<'a>> for OwnerOnly {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'a>) -> Verdict {
         // the same rules, asked for another key, so the per-key exception never applies
         let other = Ask::new(ask.who, "people.get", ask.record, ask.at);
-        self.0.may(&other)
+        self.0.decide(&other)
     }
+}
+
+impl RightsRules for OwnerOnly {
     fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason> {
         self.0.hidden(who, record, field)
     }
@@ -210,7 +217,10 @@ async fn the_rules_let_a_service_read_names_and_nothing_else() {
     let at = Utc::from_millis(0);
     for key in [COMMAND_NAMES_GET, COMMAND_NAMES_FIND] {
         assert!(
-            rules.may(&Ask::new(&cx, key, None, at)).is_allowed(),
+            rules
+                .decide(&Ask::new(&cx, key, None, at))
+                .granted()
+                .is_some(),
             "{key}"
         );
     }
@@ -222,8 +232,11 @@ async fn the_rules_let_a_service_read_names_and_nothing_else() {
         READ_COMMAND,
         "person.update",
     ] {
-        let said = rules.may(&Ask::new(&cx, key, None, at));
-        assert!(!said.is_allowed(), "{key} must stay refused for a service");
+        let said = rules.decide(&Ask::new(&cx, key, None, at));
+        assert!(
+            said.granted().is_none(),
+            "{key} must stay refused for a service"
+        );
     }
     assert!(is_names_read(COMMAND_NAMES_GET) && !is_names_read(COMMAND_FACTS));
 }
