@@ -80,7 +80,6 @@ person.param.search-text = Name enthält
 person.param.limit = Höchstens
 person.hint.search-text = Teil des angezeigten Namens
 person.hint.limit = So viele Personen höchstens in der Antwort
-person.ask.me-create = „me“ ist die Person, zu der diese Installation gehört. Abbrechen öffnet das Programm, ohne sie anzulegen.
 person.ask.delete = Kontakt „{$name}“ wirklich löschen?
 person.cmd.kind-change = Festlegen, was ein Eintrag ist
 person.param.kind-to = Art (core.human oder core.ai)

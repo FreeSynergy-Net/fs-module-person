@@ -15,8 +15,7 @@
       "human_only": true,
       "label": "person.cmd.me-create",
       "object": "Person",
-      "params": [],
-      "question": "person.ask.me-create"
+      "params": []
     },
     {
       "access": "write",
