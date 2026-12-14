@@ -1,4 +1,4 @@
-//! The form `me` ("This is you"): the first act of a person on a fresh install births "me", and only a person can do it.
+//! The form `me` ("Set up this installation"): the first act of a person on a fresh install births "me", and only a person can do it.
 //!
 //! Pattern: Scenario test (against the real service) + Contract test (the catalog copies). The service never births "me" at its
 //! start (`serve.rs`); the form bound to `me.create` is the way ("made by the person's first act").
@@ -63,10 +63,7 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
     let (en, de) = (text_of(EN, label).unwrap(), text_of(DE, label).unwrap());
     assert_eq!(
         (en.as_str(), de.as_str()),
-        (
-            "Set up this installation: who are you?",
-            "Diese Installation einrichten: wer bist du?"
-        )
+        ("Set up this installation", "Diese Installation einrichten")
     );
     // the help says "the first act of the person", in both languages, and never "at its first start"
     for lang in ["en", "de"] {

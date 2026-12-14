@@ -45,7 +45,7 @@ person.personal-info = Persönliche Angaben
 person.describes = Beschreibt Person
 
 # Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
-person.cmd.me-create = Diese Installation einrichten: wer bist du?
+person.cmd.me-create = Diese Installation einrichten
 person.cmd.facts = Fakten einer Person lesen
 person.cmd.people-get = Person lesen
 person.cmd.people-list = Personen auflisten
