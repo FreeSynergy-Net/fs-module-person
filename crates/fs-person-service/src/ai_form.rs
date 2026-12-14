@@ -57,12 +57,16 @@ async fn settings_page<R: PersonRepo + ?Sized>(
     scope: &str,
     viewer: &Viewer<'_>,
 ) -> Result<Page, Refusal> {
+    let mut page = Page::default();
+    page.total = Some(0);
     let Some(id) = profile_id(scope) else {
+        // while the store has no "me" the first start reads every form once: nothing exists to name, the answer is the empty page
+        if repo.me().await.map_err(|e| broken(&e))?.is_none() {
+            return Ok(page);
+        }
         let why = "the scope of the AI settings is the id of the actor (urn:uuid:...)";
         return Err(refuse("unknown-scope", 404, why));
     };
-    let mut page = Page::default();
-    page.total = Some(0);
     // a repository without the AI section (the sample data) has no AI actor to show; the real store always has it, so no test reaches this
     let Some(ai) = repo.ai() else {
         return Ok(page);
