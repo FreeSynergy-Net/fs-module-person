@@ -21,9 +21,13 @@ impl<'a> Viewer<'a> {
         Self { rules, cx }
     }
 
-    /// Whether the asker may read the record of the person `account` and its `name` is not hidden: for a neighbour that is the
+    /// Whether the asker is a neighbour's link and may read the record of the person `account` and its `name` is not hidden: for a neighbour that is the
     /// published kind `Person`, which is published whole (with the name of the person).
     pub(crate) fn may_show_person(&self, account: &str) -> bool {
+        // Only a neighbour's link reads a person whole; for every other asker each card still counts by itself.
+        if !crate::neighbours::from_neighbour(self.cx) {
+            return false;
+        }
         let at = Self::now();
         let read = Ask::new(self.cx, READ_COMMAND, Some(account), at);
         self.rules.may(&read).is_allowed() && self.rules.hidden(self.cx, account, NAME).is_none()
