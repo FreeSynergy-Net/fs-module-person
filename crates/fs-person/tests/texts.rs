@@ -41,10 +41,28 @@ fn command_words() -> BTreeSet<String> {
     out
 }
 
+/// The words of the module form `ai-settings` (`person.ai.settings.<title or field>`): the title and one word per field of the form
+/// in `catalog/forms.json`, so a field added to the form without a word is red.
+fn form_words() -> BTreeSet<String> {
+    let forms: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
+    let form = forms.iter().find(|f| f["name"] == "ai-settings").unwrap();
+    let mut out = BTreeSet::from(["person.ai.settings.title".to_owned()]);
+    out.extend(
+        form["fields"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(|field| format!("person.ai.settings.{field}")),
+    );
+    out
+}
+
 fn labels() -> BTreeSet<String> {
     let d = ProfileType::describe();
     let mut out = BTreeSet::from([d.label.clone()]);
     out.extend(command_words());
+    out.extend(form_words());
     for f in d.fields {
         out.extend(f.choices.iter().map(|c| format!("{}.{c}", f.label)));
         out.insert(f.label);

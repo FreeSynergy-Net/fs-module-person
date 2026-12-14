@@ -339,6 +339,7 @@ order = 2
 
 [[commands.params]]
 path = "transport"
+source = { form = "ai-choices@1.0.0", scope = "transport" }
 type = "text"
 required = true
 label = "person.param.ai-transport"
@@ -347,6 +348,7 @@ order = 3
 
 [[commands.params]]
 path = "model"
+source = { form = "ai-choices@1.0.0", scope = "model" }
 type = "text"
 required = true
 label = "person.param.ai-model"
@@ -355,6 +357,7 @@ order = 4
 
 [[commands.params]]
 path = "role"
+source = { form = "ai-choices@1.0.0", scope = "role" }
 type = "text"
 required = true
 label = "person.param.ai-role"
@@ -393,6 +396,7 @@ help = { topic = "person-ai-set-transport", text = { en = "Change the transport 
 
 [[commands.params]]
 path = "transport"
+source = { form = "ai-choices@1.0.0", scope = "transport" }
 type = "text"
 required = true
 label = "person.param.ai-transport"
@@ -412,6 +416,7 @@ help = { topic = "person-ai-set-model", text = { en = "Change the model of the c
 
 [[commands.params]]
 path = "model"
+source = { form = "ai-choices@1.0.0", scope = "model" }
 type = "text"
 required = true
 label = "person.param.ai-model"
@@ -431,6 +436,7 @@ help = { topic = "person-ai-set-role", text = { en = "Change the role of the cho
 
 [[commands.params]]
 path = "role"
+source = { form = "ai-choices@1.0.0", scope = "role" }
 type = "text"
 required = true
 label = "person.param.ai-role"

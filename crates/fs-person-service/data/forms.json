@@ -125,5 +125,36 @@
     "type": "Person",
     "map": { "item": "Person", "label": "name", "mark": "mark" },
     "fields": { "id": "reference", "type": "text", "name": "text", "mark": "text" }
+  },
+  {
+    "name": "ai-settings",
+    "version": "1.0.0",
+    "type": "Profile",
+    "map": {
+      "item": "Profile",
+      "name": "name",
+      "holder": "holder",
+      "transport": "transport",
+      "model": "model",
+      "role": "role",
+      "rename": "person.ai.rename",
+      "set-transport": "person.ai.set-transport",
+      "set-model": "person.ai.set-model",
+      "set-role": "person.ai.set-role"
+    },
+    "fields": {
+      "name": "text",
+      "holder": "reference",
+      "transport": "text",
+      "model": "text",
+      "role": "text"
+    }
+  },
+  {
+    "name": "ai-choices",
+    "version": "1.0.0",
+    "type": "AiChoice",
+    "map": { "items": "AiChoice", "label": "label" },
+    "fields": { "label": "text" }
   }
 ]

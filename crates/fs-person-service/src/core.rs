@@ -87,6 +87,7 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
     #[must_use]
     pub fn with_rules(repo: Arc<R>, owner: Owner, rules: Box<dyn RightsRules>) -> Self {
         let kinds = PersonKinds::new(Accounts::default());
+        let catalogs = Arc::new(AiCatalogs::shipped().expect("the shipped AI catalogs read"));
         Self {
             repo,
             owner,
@@ -94,10 +95,10 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             kinds,
             declared: declared(),
             commands: handlers(),
-            forms: served_forms(),
+            forms: served_forms(&catalogs),
             underway: Underway::new(),
             feeds: Feeds::default(),
-            catalogs: Arc::new(AiCatalogs::shipped().expect("the shipped AI catalogs read")),
+            catalogs,
             search: name_search(),
         }
     }

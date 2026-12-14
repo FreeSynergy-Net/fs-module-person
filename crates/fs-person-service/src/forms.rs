@@ -37,6 +37,14 @@ pub const FORM_RECORD: &str = "single-record@1.3.0";
 /// The same profiles as tiles (type `Profile`, scope `all`); `catalog/forms.json` declares it as `1.1.0`. The records are those of `rows`; the
 /// catalog maps the preferred value of four columns as facts (`nicknames` is not mapped, so the host never sees it here).
 pub const FORM_TILES: &str = "tiles@1.1.0";
+/// The settings of one AI actor (scope = the id of its record); `catalog/forms.json` declares it as `1.0.0`. Its four command channels
+/// are the holder's commands `person.ai.*`. A form name is one word: the form of the host's `[form-by-kind]` row says `ai-settings@1.0`.
+pub const FORM_AI_SETTINGS: &str = "ai-settings@1.0.0";
+/// The names one catalog of the AI section allows (scope = `transport`, `model` or `role`), the options of a command field;
+/// `catalog/forms.json` declares it as `1.0.0` for the type `AiChoice`.
+pub const FORM_AI_CHOICES: &str = "ai-choices@1.0.0";
+/// The kind of the rows of [`FORM_AI_CHOICES`].
+pub(crate) const KIND_AI_CHOICE: &str = "AiChoice";
 /// The scope of the list: every profile that is a person.
 pub const SCOPE_ALL: &str = "all";
 /// The one command, the capability key of `catalog/commands.json`.

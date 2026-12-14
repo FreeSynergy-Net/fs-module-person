@@ -5,7 +5,10 @@
 use fs_kernel_interfaces::module::{PageQuery, ServedKey, TargetType};
 use fs_kernel_interfaces::object::Keyed as _;
 use fs_objects::TursoStore;
+use std::sync::Arc;
+
 use fs_person::{PROFILE, PersonStore};
+use fs_person_ai::AiCatalogs;
 use serde_json::Value;
 
 use super::{served, served_forms};
@@ -29,6 +32,10 @@ fn wanted() -> Vec<(String, String)> {
     declared.chain(older).chain(neighbours).collect()
 }
 
+fn catalogs() -> Arc<AiCatalogs> {
+    Arc::new(AiCatalogs::shipped().unwrap())
+}
+
 fn keys() -> Vec<ServedKey> {
     let key = |(t, f): &(String, String)| ServedKey::new(TargetType::parse(t)?, f);
     wanted().iter().map(|w| key(w).unwrap()).collect()
@@ -36,7 +43,7 @@ fn keys() -> Vec<ServedKey> {
 
 #[test]
 fn every_form_of_the_file_is_served_in_its_order_and_beside_it_only_the_older_minors() {
-    let served = served_forms::<PersonStore<TursoStore>>();
+    let served = served_forms::<PersonStore<TursoStore>>(&catalogs());
     let served: Vec<ServedKey> = served.into_iter().map(|s| s.key).collect();
     assert_eq!(served, keys());
 }
@@ -72,7 +79,7 @@ fn where_two_types_share_a_form_key_the_profile_is_declared_first() {
 /// The two keys the persons once squatted below the profile forms are gone (`tiles@1.0`, `single-record@1.1`).
 #[test]
 fn the_squatted_person_keys_are_gone() {
-    let served = served_forms::<PersonStore<TursoStore>>();
+    let served = served_forms::<PersonStore<TursoStore>>(&catalogs());
     for s in served {
         for gone in ["tiles@1.0.0", "single-record@1.1.0"] {
             let squat = ServedKey::new(s.key.source_type().clone(), gone).unwrap();
@@ -84,7 +91,7 @@ fn the_squatted_person_keys_are_gone() {
 /// Untyped asker: the profile forms, as before. Typed `Person`: the persons, with the same form key.
 #[test]
 fn an_untyped_ask_of_a_shared_key_is_answered_by_the_profile_a_person_ask_by_the_person() {
-    let forms = served_forms::<PersonStore<TursoStore>>();
+    let forms = served_forms::<PersonStore<TursoStore>>(&catalogs());
     for form in ["rows@1.1.0", "single-record@1.3.0"] {
         let mut q = PageQuery::default();
         form.clone_into(&mut q.form);
@@ -102,7 +109,7 @@ fn an_untyped_ask_of_a_shared_key_is_answered_by_the_profile_a_person_ask_by_the
 
 #[test]
 fn a_named_type_gets_its_own_form_or_nothing() {
-    let forms = served_forms::<PersonStore<TursoStore>>();
+    let forms = served_forms::<PersonStore<TursoStore>>(&catalogs());
     let ask = |form: &str, source: Option<&str>| {
         let mut q = PageQuery::default();
         form.clone_into(&mut q.form);
