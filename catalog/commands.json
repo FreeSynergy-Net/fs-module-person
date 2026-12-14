@@ -237,6 +237,70 @@
     {
       "access": "read",
       "activity": "View",
+      "call": "FormSource.invoke",
+      "capability": "people.names.get",
+      "help": {
+        "text": {
+          "de": "Nennt den Anzeigenamen und die Agent-Markierung einer Person (der Parameter `ref` ist ihre Konto-Id), je Zeile ein `key=value`: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine, unknown, wenn niemand, der es weiss, es gesagt hat: unknown ist nie ein Mensch. Eine unbekannte Person oder eine ohne Namen wird abgelehnt (`unknown-record`). Mehr von der Person wird nicht beantwortet: keine Fakten ausser der Markierung, keine Kontakte, keine Notizen. Nur lesen; offen fuer jeden Aufrufer, den die Tuer durchlaesst, auch einen Dienst ohne Lauf.",
+          "en": "Say the display name and the agent mark of one person (the param `ref` is its account id), one `key=value` per line: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` is yes for an account that says it is an AI, no for one that says it is not, unknown when nobody who knows has said: unknown is never a human. A person this module does not know or one without a name is refused (`unknown-record`). Nothing else of the person is answered: no facts beyond the mark, no contacts, no notes. Read only; open to every caller the door lets in, a service without a run too."
+        },
+        "topic": "person-names-get"
+      },
+      "label": "person.cmd.names-get",
+      "object": "Person",
+      "params": [
+        {
+          "hint": "person.hint.names-ref",
+          "label": "person.param.names-ref",
+          "order": 1,
+          "path": "ref",
+          "required": true,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "read",
+      "activity": "View",
+      "call": "FormSource.invoke",
+      "capability": "people.names.find",
+      "help": {
+        "text": {
+          "de": "Findet Personen nach dem Namen, der fuer sie angezeigt wird, seitenweise: Eintraege aus `person=` und `name=`, durch eine Leerzeile getrennt, und ein letzter Block `cursor=<opak>`, wenn weitere Seiten folgen (als Parameter `cursor` zurueckschicken); ein leeres Ergebnis ist eine leere Antwort. Kein `agent` und nichts sonst von einer Person wird beantwortet. Nur lesen; offen fuer jeden Aufrufer, den die Tuer durchlaesst, auch einen Dienst ohne Lauf.",
+          "en": "Find persons by the name shown for them, one page at a time: records of `person=` and `name=` separated by one blank line, and a last `cursor=<opaque>` block when more pages follow (send it back as the param `cursor`); an empty result is an empty answer. No `agent` and nothing else of a person is answered. Read only; open to every caller the door lets in, a service without a run too."
+        },
+        "topic": "person-names-find"
+      },
+      "label": "person.cmd.names-find",
+      "object": "Person",
+      "params": [
+        {
+          "hint": "person.hint.search-text",
+          "label": "person.param.search-text",
+          "order": 1,
+          "path": "text",
+          "type": "text"
+        },
+        {
+          "hint": "person.hint.limit",
+          "label": "person.param.limit",
+          "min": 1,
+          "order": 2,
+          "path": "limit",
+          "type": "number"
+        },
+        {
+          "hint": "person.hint.names-cursor",
+          "label": "person.param.names-cursor",
+          "order": 3,
+          "path": "cursor",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "read",
+      "activity": "View",
       "capability": "people.get",
       "help": {
         "text": {

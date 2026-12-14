@@ -7,6 +7,8 @@
 //! asked for what does not exist: the core answers `unknown-command` 404 (as in planning). That also lets `change.revert` and
 //! `change.watch` through to the core, which answers them (`unknown-change`, an empty feed).
 //! The seat of a module is let through for `person.facts` only (the one command offered to seats); no seat reads a record.
+//! The one exception is per key: the two names reads (`people.names.get`, `people.names.find`, see `names_read.rs`) are allowed to any
+//! caller the door lets in, a service without a run too; every other key stays the owner's.
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 
@@ -16,6 +18,7 @@ use fs_kernel_interfaces::module::{
 };
 
 use crate::commands::COMMAND_FACTS;
+use crate::names_read::is_names_read;
 use crate::owner::Owner;
 
 /// The reason when the caller is not proven a person (fail closed: every actor that is not `Person`).
@@ -62,6 +65,11 @@ impl<'a> Decide<Ask<'a>> for PersonRules {
     type No = Denied;
 
     fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        // The ONE per-key exception: the two names reads are open to any caller the door lets in (a service without a run too).
+        // Everything else of the module, `person.facts` and `people.get` included, stays the owner's.
+        if is_names_read(ask.command) {
+            return Ruling::Yes(Allowed::new());
+        }
         // The seat of a module (made by the door, held by it to `seat.<module>`) is asked about the one command this module
         // answers to seats; the door already refused every other sender of that command (`seat-only`), so this is the second lock.
         if ask.command == COMMAND_FACTS && Self::is_a_connection_seat(ask.who) {

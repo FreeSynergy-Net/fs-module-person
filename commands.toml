@@ -201,6 +201,55 @@ seat_only = true
 help = { topic = "person-facts", text = { en = "Say what the module knows about a person (the record is its account id), as the typed answer `PersonFactsAnswer`: `agent` is yes for an account that says it is an AI, no for one that says it is not, open when nobody has said. `supervised` is always open for now: nothing here says who watches whom, and the seat rule is not in force. A person this module does not know, an empty record and a malformed id answer open, never no. Only the seat of a module that the standing profile `seat.<module>` lists (the group module) may ask; no person, bot or program can.", de = "Sagt, was das Modul ueber eine Person weiss (der Eintrag ist ihre Konto-Id), als typisierte Antwort `PersonFactsAnswer`: `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine, open wenn es niemand gesagt hat. `supervised` ist vorerst immer open: hier steht nicht, wer wen beaufsichtigt, und die Sitzregel gilt noch nicht. Eine unbekannte Person, ein leerer Eintrag und eine kaputte Id antworten open, nie no. Fragen darf nur der Sitz eines Moduls, den das feste Profil `seat.<Modul>` nennt (das Gruppenmodul); keine Person, kein Bot und kein Programm." } }
 params = []
 
+# The narrow names read for a neighbour module (the group module): a display name and, for get, the agent mark; nothing else of a person leaves. Open to any caller the door lets in (the rights exception is per key, in `PersonRules`).
+[[commands]]
+capability = "people.names.get"
+object = "Person"
+activity = "View"
+call = "FormSource.invoke"
+label = "person.cmd.names-get"
+access = "read"
+help = { topic = "person-names-get", text = { en = "Say the display name and the agent mark of one person (the param `ref` is its account id), one `key=value` per line: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` is yes for an account that says it is an AI, no for one that says it is not, unknown when nobody who knows has said: unknown is never a human. A person this module does not know or one without a name is refused (`unknown-record`). Nothing else of the person is answered: no facts beyond the mark, no contacts, no notes. Read only; open to every caller the door lets in, a service without a run too.", de = "Nennt den Anzeigenamen und die Agent-Markierung einer Person (der Parameter `ref` ist ihre Konto-Id), je Zeile ein `key=value`: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine, unknown, wenn niemand, der es weiss, es gesagt hat: unknown ist nie ein Mensch. Eine unbekannte Person oder eine ohne Namen wird abgelehnt (`unknown-record`). Mehr von der Person wird nicht beantwortet: keine Fakten ausser der Markierung, keine Kontakte, keine Notizen. Nur lesen; offen fuer jeden Aufrufer, den die Tuer durchlaesst, auch einen Dienst ohne Lauf." } }
+
+[[commands.params]]
+path = "ref"
+type = "text"
+required = true
+order = 1
+label = "person.param.names-ref"
+hint = "person.hint.names-ref"
+
+[[commands]]
+capability = "people.names.find"
+object = "Person"
+activity = "View"
+call = "FormSource.invoke"
+label = "person.cmd.names-find"
+access = "read"
+help = { topic = "person-names-find", text = { en = "Find persons by the name shown for them, one page at a time: records of `person=` and `name=` separated by one blank line, and a last `cursor=<opaque>` block when more pages follow (send it back as the param `cursor`); an empty result is an empty answer. No `agent` and nothing else of a person is answered. Read only; open to every caller the door lets in, a service without a run too.", de = "Findet Personen nach dem Namen, der fuer sie angezeigt wird, seitenweise: Eintraege aus `person=` und `name=`, durch eine Leerzeile getrennt, und ein letzter Block `cursor=<opak>`, wenn weitere Seiten folgen (als Parameter `cursor` zurueckschicken); ein leeres Ergebnis ist eine leere Antwort. Kein `agent` und nichts sonst von einer Person wird beantwortet. Nur lesen; offen fuer jeden Aufrufer, den die Tuer durchlaesst, auch einen Dienst ohne Lauf." } }
+
+[[commands.params]]
+path = "text"
+type = "text"
+order = 1
+label = "person.param.search-text"
+hint = "person.hint.search-text"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 2
+label = "person.param.limit"
+hint = "person.hint.limit"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "person.param.names-cursor"
+hint = "person.hint.names-cursor"
+
 # The reads of the persons; the door answers them, no handler of the module (function set `records.read`).
 [[commands]]
 capability = "people.get"
