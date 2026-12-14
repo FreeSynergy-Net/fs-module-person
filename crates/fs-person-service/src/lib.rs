@@ -19,6 +19,7 @@
 
 mod ai_change;
 mod ai_create;
+mod ai_form;
 mod ai_guard;
 mod ai_handlers;
 mod bootstrap;
@@ -83,8 +84,8 @@ pub use commands::{
 };
 pub use core::PersonCore;
 pub use forms::{
-    COMMAND_CREATE, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, LEVEL, PAGE_MAX, PROVIDER,
-    SCOPE_ALL,
+    COMMAND_CREATE, FORM_AI_CHOICES, FORM_AI_SETTINGS, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES,
+    LEVEL, PAGE_MAX, PROVIDER, SCOPE_ALL,
 };
 pub use handler::Unit;
 #[cfg(feature = "maker")]

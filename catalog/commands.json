@@ -420,6 +420,10 @@
           "order": 3,
           "path": "transport",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "transport"
+          },
           "type": "text"
         },
         {
@@ -428,6 +432,10 @@
           "order": 4,
           "path": "model",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "model"
+          },
           "type": "text"
         },
         {
@@ -436,6 +444,10 @@
           "order": 5,
           "path": "role",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "role"
+          },
           "type": "text"
         }
       ]
@@ -488,6 +500,10 @@
           "order": 1,
           "path": "transport",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "transport"
+          },
           "type": "text"
         }
       ]
@@ -514,6 +530,10 @@
           "order": 1,
           "path": "model",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "model"
+          },
           "type": "text"
         }
       ]
@@ -540,6 +560,10 @@
           "order": 1,
           "path": "role",
           "required": true,
+          "source": {
+            "form": "ai-choices@1.0.0",
+            "scope": "role"
+          },
           "type": "text"
         }
       ]

@@ -69,7 +69,9 @@ impl FormSourceFixture for Person {
                 }
                 let mut form = DeclaredForm::new(&key, fields);
                 form.scope = match f["name"].as_str().unwrap() {
-                    "single-record" => FIRST.into(),
+                    // the AI settings of a record that is no AI actor: the form is walked on its empty page
+                    "single-record" | "ai-settings" => FIRST.into(),
+                    "ai-choices" => "transport".into(),
                     "rows" | "tiles" => "all".into(),
                     _ => String::new(),
                 };
