@@ -3,7 +3,7 @@
 //! Pattern: Command (one shared step, one small closure per command) – the chosen record is the AI actor; its settings are read,
 //! ONE value is replaced by a checked object, and the write is a compare-and-set on the revision just read (a record that moved on
 //! is a `conflict`). Nobody names the actor of the change: it is the connection. The caller is asked once (`holder_only`): an AI
-//! seat and the actor itself are refused. A rename changes the card of the actor, the others the AI settings. Deviation: none.
+//! seat and the actor itself are refused; then only the holder named in the settings may change them. A rename changes the card of the actor, the others the AI settings. Deviation: none.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
@@ -64,6 +64,13 @@ async fn held<R: PersonRepo + ?Sized>(
             format!("urn:uuid:{id} is no AI actor of this module"),
         )
     })?;
+    if cx.person().id != *record.settings.holder.account() {
+        return Err(refuse(
+            "forbidden",
+            403,
+            "only the holder of this AI actor may change it",
+        ));
+    }
     Ok((id, record))
 }
 
@@ -79,7 +86,9 @@ async fn set<R: PersonRepo + ?Sized>(
     let text = one_value(c, arg)?;
     let (id, record) = held(repo, cx, c).await?;
     let settings = with(record.settings.clone(), &text).map_err(|e| bad(e.to_string()))?;
-    let ai = repo.ai().expect("held() has found the port");
+    let ai = repo
+        .ai()
+        .ok_or_else(|| refuse("unsupported", 501, "this repository keeps no AI actors"))?;
     match ai
         .replace(&by_of(cx), &record, settings)
         .await

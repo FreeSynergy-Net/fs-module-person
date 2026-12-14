@@ -3,7 +3,7 @@
 //! Pattern: Command (one function over the ports [`PersonRepo`] and `AiRepo`) – the actor is a record of the person module (a card
 //! marked `core.ai`, as `actor.kind.change` marks), its AI section is the settings object of `fs-person-ai` that describes it. The
 //! holder must be a person that says `core.human` (a missing holder, an unknown account and an AI are refused); transport, model and
-//! role are checked against the catalogs (data), never free text. `holder = me` names the one person of this installation. Not
+//! role are checked against the catalogs (data), never free text. `holder = me` names the one person of this installation; the holder must be the caller (another holder is a card: holder-accept step). Not
 //! atomic across the two objects (card, then settings): a failure after the card is made takes the card back. Deviation: none.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
@@ -93,8 +93,16 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
             "this repository keeps no AI actors",
         ));
     };
+    let holder = holder_of(repo, holder.trim()).await?;
+    if cx.person().id != *holder.account() {
+        return Err(refuse(
+            "forbidden",
+            403,
+            "the holder of a new AI actor is the caller: another holder must accept first",
+        ));
+    }
     let settings = AiSettings {
-        holder: holder_of(repo, holder.trim()).await?,
+        holder,
         transport: catalogs
             .transports
             .parse(transport.trim())
