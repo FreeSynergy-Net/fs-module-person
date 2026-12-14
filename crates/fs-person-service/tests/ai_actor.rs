@@ -12,8 +12,9 @@ mod crud_common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, serve_service};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
 use fs_person::{ActorKind, KindWrite, MeRepo, PersonRepo, PersonStore, ProfileRepo};
 use fs_person_ai::shipped_seed;
 use fs_person_service::{
@@ -26,10 +27,16 @@ use tokio::task::LocalSet;
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything, so only the inner lock can refuse.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl<'a> Decide<Ask<'a>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
