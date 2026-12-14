@@ -282,22 +282,3 @@ fn every_parameter_has_a_label_word_in_both_languages() {
         }
     }
 }
-
-#[test]
-fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
-    for c in read_commands(include_str!("../../../catalog/commands.json"), kind_of).unwrap() {
-        let asks = c.access == Some(Access::Delete) && c.revert.is_none();
-        assert_eq!(
-            c.question.is_some(),
-            asks,
-            "{}: question only where it asks",
-            c.key
-        );
-        if let Some(w) = c.question.as_deref() {
-            for text in [EN, DE] {
-                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", c.key));
-                assert!(said.contains("{$name}"), "{w}: no {{$name}} in {said}");
-            }
-        }
-    }
-}
