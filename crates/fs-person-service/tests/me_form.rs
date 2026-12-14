@@ -61,7 +61,13 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
     );
     let label = create["label"].as_str().unwrap();
     let (en, de) = (text_of(EN, label).unwrap(), text_of(DE, label).unwrap());
-    assert_eq!((en.as_str(), de.as_str()), ("This is you", "Das bist du"));
+    assert_eq!(
+        (en.as_str(), de.as_str()),
+        (
+            "Set up this installation: who are you?",
+            "Diese Installation einrichten: wer bist du?"
+        )
+    );
     // the help says "the first act of the person", in both languages, and never "at its first start"
     for lang in ["en", "de"] {
         let help = create["help"]["text"][lang].as_str().unwrap();
