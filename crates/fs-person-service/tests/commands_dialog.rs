@@ -35,8 +35,8 @@ fn ids(text: &str) -> BTreeSet<&str> {
 fn names(c: &Value) -> Vec<String> {
     c["params"]
         .as_array()
-        .unwrap()
-        .iter()
+        .into_iter()
+        .flatten()
         .map(|p| p["path"].as_str().unwrap().to_owned())
         .collect()
 }
@@ -97,7 +97,7 @@ fn only_what_the_service_does_is_declared() {
             "{}: a one_of the service does not know",
             c["capability"]
         );
-        for p in c["params"].as_array().unwrap() {
+        for p in c["params"].as_array().into_iter().flatten() {
             // one value per name: the service refuses a name twice, so nothing repeats; every value is text but a `limit`
             assert!(p.get("repeats").is_none(), "{p}");
             let want = if p["path"] == "limit" {
@@ -133,7 +133,7 @@ fn order_is_strictly_rising_and_every_word_exists_in_both_languages() {
         let w = c["label"].as_str().unwrap();
         assert!(en.contains(w) && de.contains(w), "{w}");
         let mut last = 0.0;
-        for p in c["params"].as_array().unwrap() {
+        for p in c["params"].as_array().into_iter().flatten() {
             let order = p["order"]
                 .as_f64()
                 .unwrap_or_else(|| panic!("{p}: no order"));
@@ -159,8 +159,8 @@ fn a_group_is_one_run_of_the_order() {
     for c in commands() {
         let groups: Vec<Option<&str>> = c["params"]
             .as_array()
-            .unwrap()
-            .iter()
+            .into_iter()
+            .flatten()
             .map(|p| p["group"].as_str())
             .collect();
         let mut seen = BTreeSet::new();

@@ -27,7 +27,7 @@ fn command_words() -> BTreeSet<String> {
     for c in v["commands"].as_array().unwrap() {
         out.extend(c["label"].as_str().map(str::to_owned));
         out.extend(c["question"].as_str().map(str::to_owned));
-        for p in c["params"].as_array().unwrap() {
+        for p in c["params"].as_array().into_iter().flatten() {
             for key in ["group", "hint", "label"] {
                 out.extend(p[key].as_str().map(str::to_owned));
             }

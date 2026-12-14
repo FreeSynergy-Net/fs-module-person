@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.6.2
 
-Release pin bump only (the packager now knows `expect`); no code change. `catalog/commands.json` is now the exact output of `fs-blueprint commands` (an empty `params` list is not written).
+Release pin bump only (the packager now knows `expect`); no service code change. The tests read a command without `params` as one with no parameters. `catalog/commands.json` is now the exact output of `fs-blueprint commands` (an empty `params` list is not written).
 
 ## 0.6.1
 
