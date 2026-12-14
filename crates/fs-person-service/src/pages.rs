@@ -16,13 +16,17 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{ConditionMaker, Registry, Reply};
 use fs_objects::ObjectId;
-use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
+use std::sync::Arc;
 
+use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
+use fs_person_ai::AiCatalogs;
+
+use crate::ai_form::{AiChoicesForm, AiSettingsForm};
 use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::facts_form::FactsForm;
 use crate::forms::{
-    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_PERSON, KIND_PERSON_FACTS, PAGE_MAX,
-    SCOPE_ALL, broken, refuse,
+    FORM_AI_CHOICES, FORM_AI_SETTINGS, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_AI_CHOICE,
+    KIND_PERSON, KIND_PERSON_FACTS, PAGE_MAX, SCOPE_ALL, broken, refuse,
 };
 use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
@@ -84,7 +88,7 @@ impl<R: PersonRepo> ServedForm<R> for RecordForm {
 }
 
 /// Every form of the module: the ONE place of registration.
-pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
+pub(crate) fn served_forms<R: PersonRepo + 'static>(catalogs: &Arc<AiCatalogs>) -> ServedForms<R> {
     fn under<R>(source: &str, form: &str, draws: impl ServedForm<R> + 'static) -> Served<R> {
         let key = TargetType::parse(source).and_then(|t| ServedKey::new(t, form));
         Served {
@@ -99,6 +103,12 @@ pub(crate) fn served_forms<R: PersonRepo + 'static>() -> ServedForms<R> {
         under(PROFILE, FORM_RECORD, RecordForm),
         under(KIND_PERSON, FORM_ROWS, PeopleForm),
         under(KIND_PERSON, FORM_RECORD, PersonForm),
+        under(PROFILE, FORM_AI_SETTINGS, AiSettingsForm),
+        under(
+            KIND_AI_CHOICE,
+            FORM_AI_CHOICES,
+            AiChoicesForm(catalogs.clone()),
+        ),
         under(PROFILE, "rows@1.0.0", Unmarked(ListForm)),
         under(PROFILE, "single-record@1.2.0", Unmarked(RecordForm)),
         // A form of the read link between modules only: no host draws it, so `catalog/forms.json` does not declare it.

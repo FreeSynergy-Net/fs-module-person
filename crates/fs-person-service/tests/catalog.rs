@@ -130,8 +130,8 @@ fn the_catalog_agrees_with_forms_txt() {
     let forms = catalog();
     assert_eq!(
         forms.len(),
-        6,
-        "me, rows, tiles, single-record, and the two of the persons"
+        8,
+        "me, rows, tiles, single-record, the two of the persons, and the two of the AI section"
     );
     // `me` is in the catalog of fs-kernel-interfaces since 4d2e804f, so it is compared like the other three
     assert!(find_key("me@1.0.0").is_some());

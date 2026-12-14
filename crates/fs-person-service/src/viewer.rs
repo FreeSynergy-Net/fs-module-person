@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs_kernel_interfaces::module::{Ask, Context, READ_COMMAND, RightsRules};
 use fs_person::{NAME, Profile};
-use fs_types::Utc;
+use fs_types::{Reference, Utc};
 
 /// The rules and who asks.
 pub(crate) struct Viewer<'a> {
@@ -40,6 +40,11 @@ impl<'a> Viewer<'a> {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default();
         Utc::from_millis(i64::try_from(since.as_millis()).unwrap_or_default())
+    }
+
+    /// Whether the asker IS the person `account` (the holder of an AI actor): what an offered command depends on.
+    pub(crate) fn is_account(&self, account: &Reference) -> bool {
+        self.cx.person().id == *account
     }
 
     /// Whether the asker may take the name of `profile`: may read that record, and neither its `label` nor its `name` is hidden.
