@@ -214,11 +214,18 @@ pub(crate) fn profile_id(scope: &str) -> Option<ObjectId> {
 }
 
 async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Page, Refusal> {
+    let me: Option<Anchor> = repo.me().await.map_err(|e| broken(&e))?;
     let Some(id) = profile_id(scope) else {
+        // The first start reads the form `me` of a store that has no "me" yet: nothing exists to name, so the answer is the EMPTY page
+        // (the form opens and the person types the name), never a refusal. Once "me" exists a scope that is no id stays unknown.
+        if me.is_none() {
+            let mut page = Page::default();
+            page.total = Some(0);
+            return Ok(page);
+        }
         let why = "the scope of a single profile is the id of the profile (urn:uuid:...)";
         return Err(refuse("unknown-scope", 404, why));
     };
-    let me: Option<Anchor> = repo.me().await.map_err(|e| broken(&e))?;
     // The anchor is a person too: the read door of kind `Person` covers its id. Only a STORED anchor, and nothing to run.
     if let Some(anchor) = me.as_ref().filter(|a| a.id == id) {
         let mut page = Page::default();
