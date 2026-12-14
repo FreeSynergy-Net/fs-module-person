@@ -26,7 +26,7 @@ impl Owner {
         Ok(Self(Arc::new(Mutex::new(anchor))))
     }
 
-    fn anchor(&self) -> Anchor {
+    pub(crate) fn anchor(&self) -> Anchor {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

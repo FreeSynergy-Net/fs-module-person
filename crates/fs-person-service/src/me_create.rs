@@ -1,17 +1,22 @@
 //! `me.create`, and the one birth it shares with the start of the service.
 //!
-//! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. It takes no argument: nobody names an
-//! actor, the log names the anchor as the actor of its own birth.
+//! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. Its one optional argument is the `name` of the
+//! person (the first profile of "me"); nobody names an actor, the log names the anchor as the actor of its own birth.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
-use fs_person::{ActorKind, PersonRepo};
+use fs_objects::By;
+use fs_person::{ActorKind, NewProfile, PersonRepo};
 
-use crate::commands::no_expect;
-use crate::forms::{COMMAND_CREATE, birth_broken, broken, no_args, refuse};
+use crate::commands::{no_expect, store_failed, text_args};
+use crate::forms::{COMMAND_CREATE, birth_broken, broken, refuse};
 use crate::handler::Unit;
+use crate::mine::describing_me;
+
+/// The arguments `me.create` takes: the optional `name` of the person.
+pub const ME_CREATE_ARGS: [&str; 1] = ["name"];
 
 /// `me.create`: the one person of this installation.
 pub(crate) struct MeCreate;
@@ -34,14 +39,50 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeCreate {
                 ));
             }
             no_expect(c)?;
-            no_args(&c.args)?;
+            let name = text_args(&c.args, &ME_CREATE_ARGS)?
+                .remove("name")
+                .map(|n| n.trim().to_owned());
+            if name.as_deref() == Some("") {
+                return Err(refuse("bad-arguments", 400, "`name` is empty: leave it out or say it"));
+            }
             let one = unit.clone();
-            unit.to_end(async move { one.birth().await }).await
+            unit.to_end(async move {
+                let done = one.birth().await?;
+                match name {
+                    Some(name) => one.first_profile(&name).await.map(|()| done),
+                    None => Ok(done),
+                }
+            })
+            .await
         })
     }
 }
 
 impl<R: PersonRepo + 'static> Unit<R> {
+    /// The first profile of "me" with `name`, made after the birth by the anchor itself; where a profile already describes "me" it
+    /// is left alone (the command is idempotent, nothing is written twice).
+    async fn first_profile(&self, name: &str) -> Result<(), Refusal> {
+        if !describing_me(&*self.repo).await?.is_empty() {
+            return Ok(());
+        }
+        let anchor = self.owner.anchor();
+        let me = anchor.urn();
+        let new = NewProfile {
+            name: name.to_owned(),
+            email: None,
+            phone: None,
+            organization: None,
+            title: None,
+            address: None,
+            describes: Some(me.clone()),
+        };
+        self.repo
+            .create_profile(&By::new(me, anchor.person_ref()), new)
+            .await
+            .map(|_| ())
+            .map_err(|e| store_failed(&e))
+    }
+
     /// The one birth, shared by `me.create` and the start of the service (`PersonCore::ensure_me`): the repository births the
     /// reserved anchor once (the anchor is the actor of its own birth), and says `me-exists` where "me" was there already.
     pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {

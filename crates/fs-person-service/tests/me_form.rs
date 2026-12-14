@@ -56,11 +56,13 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
         .find(|c| c["capability"] == COMMAND_CREATE)
         .unwrap();
     assert_eq!(create["human_only"], true, "me.create must stay human only");
-    assert_eq!(
-        create["params"].as_array().unwrap().len(),
-        0,
-        "nobody names an actor"
-    );
+    let params: Vec<&str> = create["params"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["path"].as_str().unwrap())
+        .collect();
+    assert_eq!(params, ["name"], "the name of the person, nobody names an actor");
     let label = create["label"].as_str().unwrap();
     let (en, de) = (text_of(EN, label).unwrap(), text_of(DE, label).unwrap());
     assert_eq!(

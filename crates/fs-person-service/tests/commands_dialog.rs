@@ -74,7 +74,7 @@ fn every_command_has_a_title_and_an_access() {
 
 #[test]
 fn the_parameters_are_exactly_the_arguments_the_service_takes() {
-    assert_eq!(names(&command("me.create")), Vec::<String>::new());
+    assert_eq!(names(&command("me.create")), ["name"]);
     assert_eq!(names(&command("person.profile.create")), CREATE_ARGS);
     assert_eq!(
         names(&command("actor.kind.change")),
