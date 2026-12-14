@@ -111,11 +111,6 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
         self
     }
 
-    /// The one birth of `me.create`, for the start of the service ([`PersonCore::ensure_me`]).
-    pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
-        self.fresh_unit().birth().await
-    }
-
     fn fresh_unit(&self) -> Unit<R> {
         Unit {
             repo: self.repo.clone(),
@@ -128,11 +123,6 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
     /// What the module publishes to its neighbours, and which record is of which kind.
     pub(crate) fn kinds(&self) -> &PersonKinds {
         &self.kinds
-    }
-
-    /// The owner of this installation (for the context of the service itself, `bootstrap.rs`).
-    pub(crate) fn owner(&self) -> &Owner {
-        &self.owner
     }
 }
 

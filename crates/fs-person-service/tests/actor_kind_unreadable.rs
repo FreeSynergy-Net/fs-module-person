@@ -15,7 +15,7 @@ use crud_common::{refused, rev_of};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_objects::{By, Store};
 use fs_person::{KIND_KEY, MeRepo, NewProfile, PersonStore, ProfileWrite};
-use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore};
+use fs_person_service::COMMAND_KIND_CHANGE;
 use tokio::task::LocalSet;
 
 /// An account that is not the owner.
@@ -111,7 +111,7 @@ async fn a_legacy_me_before_its_mark_is_unknown() {
         .await;
 }
 
-/// An unreadable kind on `me` is not overwritten by the start (it is not "absent"), and `me` stays unknown.
+/// An unreadable kind on `me` is not overwritten by the start (it is not "absent"; a start writes nothing), and `me` stays unknown.
 #[tokio::test(flavor = "current_thread")]
 async fn the_start_leaves_an_unreadable_kind_of_me_alone() {
     let repo: Repo = Arc::new(PersonStore(
@@ -119,15 +119,13 @@ async fn the_start_leaves_an_unreadable_kind_of_me_alone() {
     ));
     let born = repo.create_me().await.unwrap();
     stamp(&repo, &born.anchor.urn(), serde_json::json!("core.machine")).await;
-    let owner = Owner::read(&*repo).await.unwrap();
-    PersonCore::new(repo.clone(), owner)
-        .ensure_me(
-            &common::me(),
-            fs_kernel_interfaces::module::Actor::Person,
-            fs_types::Utc::from_millis(0),
-        )
-        .await
-        .unwrap();
+    LocalSet::new()
+        .run_until(async {
+            fs_person_service::build_over(repo.clone(), &common::started("unused"))
+                .await
+                .unwrap();
+        })
+        .await;
     let object = repo.0.get(born.anchor.id).await.unwrap().unwrap();
     assert_eq!(object.content[KIND_KEY], "core.machine");
     assert_eq!(repo.me().await.unwrap().unwrap().kind, None);

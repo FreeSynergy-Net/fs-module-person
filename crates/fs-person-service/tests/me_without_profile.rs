@@ -1,8 +1,8 @@
-//! The state "me exists WITHOUT any profile": the autostart (`ensure_me`) can leave it, and so can a store born before the first
-//! profile was made by the birth. Every other test births "me" WITH a name, so this file builds the state directly in the store.
+//! The state "me exists WITHOUT any profile": a store born before the first profile was made by the birth
+//! (an older start of the service did leave it). Every other test births "me" WITH a name, so this file builds the state directly in the store.
 //!
-//! Pattern: Scenario test over the real store, the real core and the real door; the state is made behind the service (as the
-//! autostart makes it) and every test names what a wrong implementation would get wrong.
+//! Pattern: Scenario test over the real store, the real core and the real door; the state is made behind the service (as an older
+//! start made it) and every test names what a wrong implementation would get wrong.
 #![cfg(unix)]
 
 mod common;

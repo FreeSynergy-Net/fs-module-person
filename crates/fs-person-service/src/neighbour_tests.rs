@@ -15,7 +15,9 @@ use fs_kernel_interfaces::object::{Dispatch, Link};
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_objects::{By, TursoStore};
-use fs_person::{NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo};
+use fs_person::{
+    MeRepo as _, NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo,
+};
 use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
 use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
@@ -40,6 +42,10 @@ type Stored = PersonService<PersonStore<TursoStore>>;
 /// A built module: the owner (born) and one other person, Ben, whose card names an account.
 async fn built() -> (Stored, PersonRef) {
     let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+    // A start never births "me": the person of the installation is there before the start (as after its first act, `me.create`).
+    repo.create_me_as(fs_person::Anchor::new().stating(fs_person::ActorKind::Human))
+        .await
+        .unwrap();
     let service = build_over(repo.clone(), &started()).await.unwrap();
     let owner = service.me().expect("born");
     let by = By::new(owner.id.canonical(), owner.clone());
@@ -249,6 +255,10 @@ async fn the_record_kinds_pass_the_conformance_kit() {
     LocalSet::new()
         .run_until(async {
             let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+            // A start never births "me": the person of the installation is there before the start (as after its first act, `me.create`).
+            repo.create_me_as(fs_person::Anchor::new().stating(fs_person::ActorKind::Human))
+                .await
+                .unwrap();
             let service = build_over(repo.clone(), &started()).await.unwrap();
             let owner = service.me().expect("born");
             let by = By::new(owner.id.canonical(), owner.clone());

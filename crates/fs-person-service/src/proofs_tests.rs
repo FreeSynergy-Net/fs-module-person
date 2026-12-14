@@ -12,7 +12,7 @@ use fs_kernel_interfaces::object::Keyed as _;
 use fs_kernel_interfaces::object::{Dispatch, Link, ObjectRef, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
 use fs_person::{
-    NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,
+    MeRepo as _, NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,
     sample_profiles,
 };
 use fs_rpc::handled::Handled;
@@ -54,6 +54,10 @@ async fn built_with_store() -> (
     Stored,
 ) {
     let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
+    // A start never births "me": the person of the installation is there before the start (as after its first act, `me.create`).
+    repo.create_me_as(fs_person::Anchor::new().stating(fs_person::ActorKind::Human))
+        .await
+        .unwrap();
     let service = build_over(repo.clone(), &started()).await.unwrap();
     let owner = service.me().expect("born");
     let by = By::new(owner_urn(&owner), owner.clone());

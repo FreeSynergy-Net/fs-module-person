@@ -1,7 +1,7 @@
-//! Whom the module asks its actor source about at its start: the caller the composition root hands in
-//! (`Start::self_caller`), never an id of its own making (review LS-5b, F1).
+//! A start never births "me", whatever self caller (`Start::self_caller`) the composition root hands in or none: the one birth is
+//! `me.create` with a name (K2; before it, review LS-5b F1 had it for a linked root).
 //!
-//! Pattern: Scenario test; counter-proofs: no self caller and a stranger's caller both birth nothing.
+//! Pattern: Scenario test; every kind of caller (own user, none, a stranger) births nothing.
 #![cfg(unix)]
 
 mod common;
@@ -74,23 +74,18 @@ fn the_service_binary_never_births_me_on_an_empty_folder() {
     });
 }
 
-/// The user's own caller under "the OS user is the person": born.
+/// The user's own caller under "the OS user is the person": nothing is born (only `me.create` births).
 #[tokio::test(flavor = "local")]
-async fn the_own_user_gets_me() {
+async fn the_own_user_gets_no_me_at_start() {
     let own = Caller::new(fs_rpc::own_user_id().unwrap(), None);
-    assert!(born_by(Start::new("unused", OsUserIsPerson).with_self_caller(own)).await);
+    assert!(!born_by(Start::new("unused", OsUserIsPerson).with_self_caller(own)).await);
 }
 
-/// A root that hands in no caller gets no birth, even where the actor source calls everybody a person.
+/// Without a self caller, or with a stranger's, a start births nothing either: no start ever does.
 #[tokio::test(flavor = "local")]
-async fn no_self_caller_no_me() {
+async fn no_caller_and_no_stranger_gets_me() {
     assert!(!born_by(Start::new("unused", FixedActor(Actor::Person))).await);
     assert!(!born_by(Start::new("unused", OsUserIsPerson)).await);
-}
-
-/// A caller that is not the user of this process is no person: nothing is born.
-#[tokio::test(flavor = "local")]
-async fn a_stranger_caller_gets_no_me() {
     let own = fs_rpc::own_user_id().unwrap();
     for id in [format!("{own}1"), "fs-person-service".to_owned()] {
         let stranger = Caller::new(id, None);

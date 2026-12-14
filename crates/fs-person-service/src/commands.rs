@@ -127,7 +127,7 @@ pub(crate) fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
     profile_id(record).ok_or_else(|| bad("the record is the id of a profile (urn:uuid:...)"))
 }
 
-/// A write needs the store to have its owner: the anchor is born first (`me.create`, or the start of the service).
+/// A write needs the store to have its owner: the anchor is born first (`me.create`, never a start).
 async fn needs_me<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
     match repo.me().await.map_err(|e| broken(&e))? {
         Some(_) => Ok(()),

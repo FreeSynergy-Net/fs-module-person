@@ -22,7 +22,6 @@ mod ai_create;
 mod ai_form;
 mod ai_guard;
 mod ai_handlers;
-mod bootstrap;
 mod build;
 #[cfg(feature = "client")]
 mod client;

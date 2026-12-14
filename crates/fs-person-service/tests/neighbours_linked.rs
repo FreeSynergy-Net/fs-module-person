@@ -11,10 +11,12 @@ use std::sync::{Arc, Mutex};
 
 use fs_kernel_interfaces::module::{Actor, PageQuery};
 use fs_kernel_interfaces::object::{Dispatch as _, Keyed, Registry};
-use fs_person::SampleRepo;
+use fs_objects::TursoStore;
+use fs_person::{MeRepo as _, PersonStore, SampleRepo};
 use fs_person_service::{FORM_ROWS, PROVIDER, build_over, maker};
 use fs_rpc::{
     CatalogFile, Composition, FixedActor, KindSet, Made, Maker, Start, hold_linked, own_user_id,
+    prepare_data_dir,
 };
 use fs_types::{CheckedName as _, KindName};
 
@@ -85,6 +87,17 @@ fn answered(holders: &[&'static str]) -> Vec<(String, Result<usize, String>)> {
     }
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let root = dir.path().to_owned();
+    // A start never births "me" and this starter wants the owner module to tell one: the person of the installation is in the
+    // store before the start, as after its first act (`me.create`).
+    let data = prepare_data_dir(&root.join(PROVIDER)).unwrap();
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            let store = TursoStore::open(data.join("objects.db")).await.unwrap();
+            PersonStore(store).create_me().await.unwrap();
+        });
     let composition = Composition::new(PROVIDER, move |key| root.join(key))
         .as_os_user(own_user_id().unwrap())
         .with_link_actor(PROVIDER, FixedActor(Actor::Person));
@@ -95,7 +108,7 @@ fn answered(holders: &[&'static str]) -> Vec<(String, Result<usize, String>)> {
     seen
 }
 
-/// The list names `group`: it reads the one person that is born at the start; a holder with the same needs and the same
+/// The list names `group`: it reads the one person that is in the store at the start (a start never births it); a holder with the same needs and the same
 /// declared reads, but not on the list, gets no link at all.
 #[test]
 fn only_the_listed_module_reads_the_persons() {

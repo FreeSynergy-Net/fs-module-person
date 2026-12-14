@@ -1,4 +1,4 @@
-//! `me.create`, and the one birth it shares with the start of the service.
+//! `me.create`, the ONE birth of "me" (a start of the service never births it).
 //!
 //! Pattern: Command (handler, `handler.rs`) over the port [`PersonRepo`]. Deviation: none. Its `name` is required where "me" does not exist yet (optional on a repeat call); it is the `name` of the
 //! person (the first profile of "me"); nobody names an actor, the log names the anchor as the actor of its own birth.
@@ -94,11 +94,11 @@ impl<R: PersonRepo + 'static> Unit<R> {
             .map_err(|e| store_failed(&e))
     }
 
-    /// The one birth, shared by `me.create` and the start of the service (`PersonCore::ensure_me`): the repository births the
+    /// The one birth, used only by `me.create`: the repository births the
     /// reserved anchor once (the anchor is the actor of its own birth), and says `me-exists` where "me" was there already.
     pub(crate) async fn birth(&self) -> Result<Applied, Refusal> {
-        // Both callers (`me.create`, human only, and the start of a linked root, which the rules let through only for a person) run on
-        // the authenticated session of that same account, so the anchor says `core.human`: the one place a kind is written by itself.
+        // `me.create` is human only and runs on the authenticated session of that account, so the anchor says `core.human`: the one
+        // place a kind is written by itself.
         let made = self
             .repo
             .create_me_as(self.owner.reserved().stating(ActorKind::Human))

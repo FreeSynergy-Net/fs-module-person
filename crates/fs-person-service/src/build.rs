@@ -3,16 +3,14 @@
 //!
 //! Pattern: Factory Method – everything comes from the start value [`Start`] of the composition root: the data folder, who on a
 //! connection is a person, the clock and the work under way. Nothing is read from the process here (no environment variable, no
-//! user id, no static) and nothing has a default: a start value that names no self caller gets no
-//! birth; one that says no person is a person gets none either and a door that treats every caller as a bot; a data folder that is
-//! not private, a store that fails or a birth that is refused make no module.
+//! user id, no static) and nothing has a default: a start never births "me" (only `me.create`
+//! with a name does); one that says no person is a person gets a door that treats every caller as a bot; a data folder that is
+//! not private or a store that fails make no module.
 //! Deviation: the owner of the start value ([`Start::owner`]) is never read, because this module IS the source of persons.
 
-use fs_kernel_interfaces::object::Keyed as _;
 use std::io;
 use std::sync::Arc;
 
-use fs_kernel_interfaces::module::Actor;
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore};
 use fs_rpc::{NeighbourRead, NoPermits, Start, prepare_data_dir};
@@ -35,15 +33,14 @@ pub async fn build(start: &Start) -> io::Result<PersonService<PersonStore<TursoS
     build_over(Arc::new(PersonStore(store)), start).await
 }
 
-/// The module over `repo` (the store, or the sample data): "me" is read, born if there is none (the first start, by the same
-/// birth and the same rules as `me.create`, see `bootstrap.rs`), and only then is there a door. Every connection of the door acts
-/// for that person. Over the store (never over the sample data) the door also proves persons to
-/// neighbour modules. The birth happens only if the start value names a self caller ([`Start::self_caller`]) and its actor source
-/// says that caller is a person; else nothing is written and no "me" is born (a stored one is still told). Call it inside the
+/// The module over `repo` (the store, or the sample data): "me" is read, and only then is there a door. A start NEVER births
+/// "me" and never writes: where there is none it stays missing (the door answers as for a missing "me") until the person's first
+/// act, `me.create` with a name, which is the only birth. Every connection of the door acts for that person. Over the store (never
+/// over the sample data) the door also proves persons to neighbour modules. A stored "me" is told to a root. Call it inside the
 /// `LocalSet` of the program.
 ///
 /// # Errors
-/// The store fails or holds something that is no anchor, the rules refuse the module its own birth, or the birth fails.
+/// The store fails or holds something that is no anchor.
 pub async fn build_over<R: PersonRepo + 'static>(
     repo: Arc<R>,
     start: &Start,
@@ -57,14 +54,6 @@ pub async fn build_over<R: PersonRepo + 'static>(
         .ports_with(owner)
         .with_permits(NeighbourRead(NoPermits))
         .with_seat_profiles(shipped_seats().map_err(io::Error::other)?);
-    if let Some(me) = start.self_caller() {
-        let actor = ports.actor.actor(me);
-        if actor == Actor::Person {
-            core.ensure_me(me, actor, (start.clock())())
-                .await
-                .map_err(|r| io::Error::other(format!("{}: {}", r.kind().key(), r.detail())))?;
-        }
-    }
     // Only a stored anchor is told, never the one that is merely reserved for a birth.
     let stored = repo.me().await.map_err(io::Error::other)?;
     let service = PersonService::guarding(core, ports, |_| {});

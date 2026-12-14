@@ -32,26 +32,31 @@ fn stranger() -> PersonRef {
     }
 }
 
-/// The maker tells the stored "me": born at the first make, the same at the second, whatever owner the root put in.
+/// The maker tells the stored "me" of its own store and never makes one: the first make leaves it missing (nothing born), a "me"
+/// that the first act put into the store is told at the next make, whatever owner the root put in.
 #[tokio::test(flavor = "local")]
 async fn the_maker_tells_the_person_of_its_own_store() {
     let dir = dir();
     let data = dir.path().join("person");
     LocalSet::new()
         .run_until(async {
-            let first = PersonMaker
-                .make(common::started(&data))
-                .await
-                .unwrap()
-                .me()
-                .expect("born at the first start");
+            let first = PersonMaker.make(common::started(&data)).await.unwrap();
+            assert_eq!(first.me(), None, "a start makes no me");
+            drop(first);
+            let born = {
+                let store = fs_objects::TursoStore::open(data.join("objects.db"))
+                    .await
+                    .unwrap();
+                let repo = fs_person::PersonStore(store);
+                repo.create_me().await.unwrap().anchor.person_ref()
+            };
             let again = PersonMaker
                 .make(common::started(&data).with_owner(stranger()))
                 .await
                 .unwrap()
                 .me()
-                .expect("found at the second start");
-            assert_eq!(again, first);
+                .expect("found at the next start");
+            assert_eq!(again, born);
             assert_ne!(again, stranger(), "the module is the source of persons");
         })
         .await;
@@ -95,9 +100,11 @@ async fn a_root_without_a_person_source_gets_bots_only() {
         .await;
 }
 
-/// A birth that fails (the store already has an owner that is no person) makes no module, so no "me" is told.
+/// A store that already has an owner that is no person: the start makes a module all the same (it births nothing, so it cannot
+/// fail there) and tells no "me"; the one birth, `me.create`, is refused with the named state (`already-owned`, 409) and writes nothing.
 #[tokio::test(flavor = "local")]
-async fn a_failed_birth_makes_no_module() {
+async fn a_failed_birth_is_refused_at_me_create_not_at_the_start() {
+    let dir = dir();
     let store = fs_objects::TursoStore::open_in_memory().await.unwrap();
     let other = fs_person::Anchor::new();
     let mut note = other.to_object();
@@ -106,10 +113,28 @@ async fn a_failed_birth_makes_no_module() {
     store.birth(&by, note).await.unwrap();
     let repo = Arc::new(fs_person::PersonStore(store));
     assert!(repo.me().await.unwrap().is_none());
-    let built = build_over(repo, &common::started("unused")).await;
-    let error = built.err().expect("no module without its birth");
-    // a named state (code `already-owned`, 409), not an internal fault: the code is read, never the text
-    assert!(error.to_string().starts_with("already-owned"), "{error}");
+    LocalSet::new()
+        .run_until(async {
+            let service = build_over(repo.clone(), &common::started("unused"))
+                .await
+                .unwrap();
+            assert_eq!(service.me(), None);
+            let (socket, _stop) = common::serve_service(dir.path(), service).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let refused = common::invoke(
+                &connection.client,
+                fs_person_service::COMMAND_CREATE,
+                "",
+                &[("name", "Ana")],
+            )
+            .await;
+            assert!(refused.failed, "{refused:?}");
+            assert_eq!(refused.kind, "form-source-already-owned", "{refused:?}");
+            assert!(repo.me().await.unwrap().is_none());
+        })
+        .await;
 }
 
 /// The data folder is checked, not only made: behind a symbolic link there is no module and nothing is written.

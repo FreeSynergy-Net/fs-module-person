@@ -1,8 +1,9 @@
-//! The anchor is born at the first start (`build_over`, `PersonCore::ensure_me`): once, by the rules, as the
-//! anchor itself. Real stores (a file for the double start, memory elsewhere), fixed steps.
+//! A start never births "me" (`build_over`): the one birth is `me.create` WITH a name. Real stores (a file for the double start,
+//! memory elsewhere), fixed steps.
 //!
-//! Pattern: Scenario test (given a folder, when the service starts, then "me" is there once); counter-proofs: a refusing rule
-//! stops the birth, a bot is still refused `me.create` after the autostart.
+//! Pattern: Scenario test (given a folder, when the service starts, then "me" is still missing and nothing is written; when
+//! `me.create` comes with a name, then "me" and its first profile are there once); counter-proofs: a refusing rule stops the
+//! birth, a bot is refused `me.create`.
 #![cfg(unix)]
 
 mod common;
@@ -13,14 +14,12 @@ use common::{invoke, serve_service};
 use fs_kernel_interfaces::decision::{Decide, Ruling};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{
-    Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+    Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
-use fs_kernel_interfaces::object::Keyed as _;
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService, build_over};
-use fs_rpc::{AllBots, Ports, Start};
-use fs_types::Utc;
+use fs_rpc::{AllBots, Made as _, OsUserIsPerson, Ports, Start};
 use tokio::task::LocalSet;
 
 type Repo = Arc<PersonStore<TursoStore>>;
@@ -28,10 +27,6 @@ type Repo = Arc<PersonStore<TursoStore>>;
 /// A start value of a test: the folder is not used by `build_over`.
 fn start() -> Start {
     common::started("unused")
-}
-
-fn at() -> Utc {
-    Utc::from_millis(0)
 }
 
 async fn memory() -> Repo {
@@ -64,68 +59,63 @@ impl RightsRules for DenyAll {
     }
 }
 
-/// An empty folder: the start makes "me", with exactly one write.
+/// An empty folder: the start leaves "me" missing, writes nothing, and the door still answers (no unnamed "me").
 #[tokio::test(flavor = "local")]
-async fn an_empty_folder_gets_its_anchor_at_start() {
+async fn an_empty_folder_stays_without_me_at_start() {
     let repo = memory().await;
     assert!(repo.me().await.unwrap().is_none());
-    build_over(repo.clone(), &start()).await.unwrap();
-    let me = repo.me().await.unwrap().expect("me after the start");
-    assert_eq!(me.person_ref().art, fs_types::PersonArt::Person);
-    assert_eq!(writes(&repo).await, 1);
+    let service = build_over(repo.clone(), &start()).await.unwrap();
+    assert!(repo.me().await.unwrap().is_none(), "the start made a me");
+    assert_eq!(service.me(), None, "no me is told to a root");
+    assert_eq!(writes(&repo).await, 0, "the start wrote");
 }
 
-/// The second start (same folder, new process in effect): the same person, no second write.
+/// Two starts of the same file folder: still no "me", still no entry in the activity log.
 #[tokio::test(flavor = "local")]
-async fn the_second_start_finds_the_same_person_and_writes_nothing() {
+async fn two_starts_write_nothing() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let file = dir.path().join("objects.db");
-    let first = {
+    for _ in 0..2 {
         let repo: Repo = Arc::new(PersonStore(TursoStore::open(&file).await.unwrap()));
         build_over(repo.clone(), &start()).await.unwrap();
-        assert_eq!(writes(&repo).await, 1);
-        repo.me().await.unwrap().unwrap().urn()
-    };
-    let repo: Repo = Arc::new(PersonStore(TursoStore::open(&file).await.unwrap()));
-    build_over(repo.clone(), &start()).await.unwrap();
-    assert_eq!(repo.me().await.unwrap().unwrap().urn(), first);
-    assert_eq!(writes(&repo).await, 1, "no second birth, no second entry");
+        assert!(repo.me().await.unwrap().is_none());
+        assert_eq!(writes(&repo).await, 0);
+    }
 }
 
-/// A folder that has "me" (a legacy one: born without a kind): the start says `me-exists` and marks it `core.human` once (one more
-/// entry), a second start writes nothing.
+/// A folder that has a legacy "me" (born without a kind): a start leaves it exactly as it is (no mark, no entry); only `me.create`
+/// marks it `core.human`, once.
 #[tokio::test(flavor = "local")]
-async fn an_existing_anchor_is_left_alone() {
-    let repo = memory().await;
-    let born = repo.create_me().await.unwrap();
-    assert!(born.new);
-    let owner = Owner::read(&*repo).await.unwrap();
-    let said = PersonCore::new(repo.clone(), owner)
-        .ensure_me(&common::me(), Actor::Person, at())
-        .await
-        .unwrap();
-    assert_eq!(
-        (said.text.as_str(), said.record),
-        ("me-exists", born.anchor.urn())
-    );
-    assert_eq!(repo.me().await.unwrap().unwrap().urn(), born.anchor.urn());
-    assert_eq!(born.anchor.kind, None, "the legacy anchor says nothing");
-    assert_eq!(
-        repo.me().await.unwrap().unwrap().kind,
-        Some(fs_person::ActorKind::Human)
-    );
-    assert_eq!(writes(&repo).await, 2, "the birth and the one mark");
-    let owner = Owner::read(&*repo).await.unwrap();
-    PersonCore::new(repo.clone(), owner)
-        .ensure_me(&common::me(), Actor::Person, at())
-        .await
-        .unwrap();
-    assert_eq!(writes(&repo).await, 2, "the mark is made once");
+async fn an_existing_anchor_is_left_alone_by_the_start() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let repo = memory().await;
+            let born = repo.create_me().await.unwrap();
+            assert!(born.new);
+            let service = build_over(repo.clone(), &start()).await.unwrap();
+            assert_eq!(service.me(), Some(born.anchor.person_ref()));
+            assert_eq!(repo.me().await.unwrap().unwrap().kind, None);
+            assert_eq!(writes(&repo).await, 1, "only the legacy birth");
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let again = invoke(&connection.client, COMMAND_CREATE, "", &[]).await;
+            assert!(!again.failed, "{again:?}");
+            assert_eq!(again.text, "me-exists");
+            assert_eq!(
+                repo.me().await.unwrap().unwrap().kind,
+                Some(fs_person::ActorKind::Human)
+            );
+            assert_eq!(writes(&repo).await, 2, "the birth and the one mark");
+        })
+        .await;
 }
 
-/// `me.create` stays and says `me-exists` after the autostart (over a real socket).
+/// The one birth: `me.create` WITH a name on a started, empty service makes "me" and its first profile (`me-created`).
 #[tokio::test(flavor = "local")]
-async fn me_create_after_the_start_is_me_exists() {
+async fn me_create_with_a_name_is_the_birth_after_the_start() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(async {
@@ -135,68 +125,67 @@ async fn me_create_after_the_start_is_me_exists() {
             let connection = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let again = invoke(&connection.client, COMMAND_CREATE, "", &[]).await;
-            assert!(!again.failed, "{again:?}");
-            assert_eq!(again.text, "me-exists");
-            assert_eq!(again.record, repo.me().await.unwrap().unwrap().urn());
-            assert_eq!(writes(&repo).await, 1);
+            let made = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
+            assert!(!made.failed, "{made:?}");
+            assert_eq!(made.text, "me-created");
+            let me = repo.me().await.unwrap().expect("me after me.create");
+            assert_eq!(made.record, me.urn());
+            let profiles = me.profiles(&*repo).await.unwrap();
+            assert_eq!(profiles.len(), 1, "the first profile");
+            assert_eq!(
+                profiles[0]
+                    .card
+                    .name
+                    .as_ref()
+                    .and_then(|n| n.full.as_deref()),
+                Some("Ana")
+            );
+            assert_eq!(writes(&repo).await, 2, "the birth and the first profile");
         })
         .await;
 }
 
-/// Counter-proof 1: the birth asks the rules; where they refuse, nothing is written (no way round the rights).
+/// Counter-proof 1: the rules still guard the one birth; where they refuse `me.create`, nothing is written.
 #[tokio::test(flavor = "local")]
 async fn a_refusing_rule_stops_the_birth() {
-    let repo = memory().await;
-    let owner = Owner::read(&*repo).await.unwrap();
-    let core = PersonCore::with_rules(repo.clone(), owner, Box::new(DenyAll));
-    let refused = core
-        .ensure_me(&common::me(), Actor::Person, at())
-        .await
-        .unwrap_err();
-    assert_eq!(
-        (refused.kind().key(), refused.status().code()),
-        ("form-source-forbidden", 403)
-    );
-    assert!(repo.me().await.unwrap().is_none());
-    assert_eq!(writes(&repo).await, 0);
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let repo = memory().await;
+            let owner = Owner::read(&*repo).await.unwrap();
+            let core = PersonCore::with_rules(repo.clone(), owner.clone(), Box::new(DenyAll));
+            let service = PersonService::guarding(core, Ports::new(OsUserIsPerson, owner), |_| {});
+            let (socket, _stop) = serve_service(dir.path(), service).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let denied = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
+            assert!(denied.failed, "{denied:?}");
+            assert!(repo.me().await.unwrap().is_none());
+            assert_eq!(writes(&repo).await, 0);
+        })
+        .await;
 }
 
-/// The birth carries the actor it is given to the rules: the rules of the module refuse the service as a bot.
+/// Counter-proof 2: a stranger (a bot) is refused `me.create`, also with a name; nothing is born. The lock that refuses here is
+/// the first one, the door of fs-rpc (a bot without a run).
 #[tokio::test(flavor = "local")]
-async fn the_birth_as_a_bot_is_refused() {
-    let repo = memory().await;
-    let owner = Owner::read(&*repo).await.unwrap();
-    let core = PersonCore::new(repo.clone(), owner);
-    let refused = core
-        .ensure_me(&common::me(), Actor::Bot, at())
-        .await
-        .unwrap_err();
-    assert_eq!(refused.status().code(), 403);
-    assert_eq!(writes(&repo).await, 0);
-}
-
-/// Counter-proof 2: after the autostart a stranger (a bot) is still refused `me.create`; the anchor stays as it was. The lock
-/// that refuses here is the first one, the door of fs-rpc (a bot without a run).
-#[tokio::test(flavor = "local")]
-async fn a_stranger_stays_refused_after_the_start() {
+async fn a_stranger_is_refused_the_birth() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(async {
             let repo = memory().await;
             let owner = Owner::read(&*repo).await.unwrap();
             let core = PersonCore::new(repo.clone(), owner.clone());
-            core.ensure_me(&common::me(), Actor::Person, at())
-                .await
-                .unwrap();
             let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
             let connection = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let denied = invoke(&connection.client, COMMAND_CREATE, "", &[]).await;
+            let denied = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
             assert!(denied.failed, "{denied:?}");
-            assert_eq!(writes(&repo).await, 1);
+            assert!(repo.me().await.unwrap().is_none());
+            assert_eq!(writes(&repo).await, 0);
         })
         .await;
 }
