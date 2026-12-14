@@ -46,7 +46,7 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeCreate {
                 return Err(refuse(
                     "bad-arguments",
                     400,
-                    "`name` is empty: leave it out or say it",
+                    "`name` is empty: your name is needed (your name is enough)",
                 ));
             }
             let one = unit.clone();
