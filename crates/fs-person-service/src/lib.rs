@@ -17,6 +17,10 @@
 // The generated `Server` trait is async for every method, also those that never wait.
 #![allow(clippy::unused_async_trait_impl)]
 
+mod ai_change;
+mod ai_create;
+mod ai_guard;
+mod ai_handlers;
 mod bootstrap;
 mod build;
 #[cfg(feature = "client")]
@@ -60,6 +64,11 @@ mod service;
 mod unmarked;
 mod viewer;
 
+pub use ai_change::{
+    AI_RENAME_ARGS, AI_SET_MODEL_ARGS, AI_SET_ROLE_ARGS, AI_SET_TRANSPORT_ARGS, COMMAND_AI_RENAME,
+    COMMAND_AI_SET_MODEL, COMMAND_AI_SET_ROLE, COMMAND_AI_SET_TRANSPORT,
+};
+pub use ai_create::{AI_CREATE_ARGS, COMMAND_AI_CREATE};
 pub use build::{build, build_over};
 #[cfg(feature = "client")]
 pub use client::{
