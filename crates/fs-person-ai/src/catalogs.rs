@@ -3,8 +3,8 @@
 //! Pattern: Registry (read once at the edge) – the shipped files (`data/transports.toml`, `models.toml`, `roles.toml`) are the
 //! default; nothing in code names a transport, a model or a role. Deviation: none.
 
-use crate::key::NotAKey;
-use crate::{ModelCatalog, RoleCatalog, TransportCatalog};
+use crate::key::{KeyKind as _, NotAKey};
+use crate::{Model, ModelCatalog, Role, RoleCatalog, Transport, TransportCatalog};
 
 const TRANSPORTS: &str = include_str!("../data/transports.toml");
 const MODELS: &str = include_str!("../data/models.toml");
@@ -27,6 +27,18 @@ impl AiCatalogs {
     /// A shipped file does not read (a test holds that none fails).
     pub fn shipped() -> Result<Self, NotAKey> {
         Self::from_toml(TRANSPORTS, MODELS, ROLES)
+    }
+
+    /// The names the catalog of the sort `what` lists (the `WHAT` word of its kind: `transport`, `model`, `role`), in order; `None`
+    /// for a word that is no sort of this section. The one place that tells a sort from its word.
+    #[must_use]
+    pub fn names_of(&self, what: &str) -> Option<Vec<&str>> {
+        match what {
+            Transport::WHAT => Some(self.transports.keys().collect()),
+            Model::WHAT => Some(self.models.keys().collect()),
+            Role::WHAT => Some(self.roles.keys().collect()),
+            _ => None,
+        }
     }
 
     /// The catalogs of three TOML texts (an installation that lists others).
