@@ -39,8 +39,18 @@ impl<R: PersonRepo> ServedForm<R> for AiSettingsForm {
 }
 
 impl<R: PersonRepo> ServedForm<R> for AiChoicesForm {
-    fn page<'a>(&'a self, _: &'a R, q: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
-        Box::pin(std::future::ready(choices_page(&self.0, q)))
+    fn page<'a>(&'a self, repo: &'a R, q: &'a PageQuery, _: &'a Viewer<'a>) -> Reply<'a, Page> {
+        Box::pin(async move {
+            // while the store has no "me" the first start reads every form once, with no scope: the empty page, never a refusal
+            if self.0.names_of(&q.scope).is_none()
+                && repo.me().await.map_err(|e| broken(&e))?.is_none()
+            {
+                let mut page = Page::default();
+                page.total = Some(0);
+                return Ok(page);
+            }
+            choices_page(&self.0, q)
+        })
     }
 }
 

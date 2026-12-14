@@ -8,7 +8,7 @@ mod common;
 
 use common::{invoke, page_typed, serve};
 use fs_kernel_interfaces::formsource_capnp::form_source;
-use fs_person_service::{COMMAND_CREATE, FORM_AI_SETTINGS, FORM_RECORD};
+use fs_person_service::{COMMAND_CREATE, FORM_AI_CHOICES, FORM_AI_SETTINGS, FORM_RECORD};
 use tokio::task::LocalSet;
 
 /// An empty store: no scope breaks the first read (empty, "me", something that is no id): an empty page with total 0. Nothing is
@@ -32,6 +32,10 @@ async fn without_me_the_single_profile_read_answers_the_empty_page() {
                     .await
                     .unwrap_or_else(|e| panic!("ai-settings {scope:?} was refused: {e}"));
                 assert_eq!((ai.rows.len(), ai.total), (0, Some(0)), "ai {scope:?}");
+                let choices = page_typed(&c.client, "AiChoice", FORM_AI_CHOICES, scope, "", 10)
+                    .await
+                    .unwrap_or_else(|e| panic!("ai-choices {scope:?} was refused: {e}"));
+                assert_eq!(choices.rows.len(), 0, "choices {scope:?}");
             }
             assert!(fs_person::MeRepo::me(&*repo).await.unwrap().is_none());
         })
@@ -54,6 +58,8 @@ async fn with_me_a_scope_that_is_no_id_stays_unknown() {
             assert!(refused.is_err(), "a scope that is no id was served");
             let ai = page_typed(&c.client, "Profile", FORM_AI_SETTINGS, "not an id", "", 10).await;
             assert!(ai.is_err(), "an AI scope that is no id was served");
+            let choices = page_typed(&c.client, "AiChoice", FORM_AI_CHOICES, "colour", "", 10).await;
+            assert!(choices.is_err(), "an unknown sort was served");
         })
         .await;
 }
