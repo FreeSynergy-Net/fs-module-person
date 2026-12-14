@@ -63,12 +63,14 @@ async fn settings_page<R: PersonRepo + ?Sized>(
     };
     let mut page = Page::default();
     page.total = Some(0);
+    // a repository without the AI section (the sample data) has no AI actor to show; the real store always has it, so no test reaches this
     let Some(ai) = repo.ai() else {
         return Ok(page);
     };
     let Some(held) = ai.of(id).await.map_err(|e| broken(&e))? else {
         return Ok(page);
     };
+    // the settings of an actor whose card is gone: the store removes both together, so a test cannot make this state; the answer is the same empty page
     let Some(card) = repo.get(id).await.map_err(|e| broken(&e))? else {
         return Ok(page);
     };

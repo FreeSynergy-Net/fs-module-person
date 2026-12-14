@@ -230,10 +230,31 @@ async fn an_unknown_record_and_a_non_ai_record_get_no_ai_form() {
     });
 }
 
-/// A reader that is no holder (rules that let every reader through) sees the values and NO command; the commands refuse that
-/// caller anyway and the form adds no rights path.
-#[tokio::test(flavor = "current_thread")]
-async fn a_reader_who_is_no_holder_sees_the_values_and_no_command() {
+/// Pattern: Strategy (a wrong variant of `RightsRules`) - lets the read through and hides the one field `field` of every record, or
+/// (`field` empty) refuses every ask: what the form must treat as "you may not take the name".
+struct Closed(&'static str);
+
+impl<'a> Decide<Ask<'a>> for Closed {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        if self.0.is_empty() {
+            Ruling::No(Denied::fixed("no-way"))
+        } else {
+            Ruling::Yes(Allowed::new())
+        }
+    }
+}
+
+impl RightsRules for Closed {
+    fn hidden(&self, _: &Context, _: &str, field: &str) -> Option<HiddenReason> {
+        (field == self.0).then_some(HiddenReason::NoRight)
+    }
+}
+
+/// An AI actor made by the owner, then the form opened (and the change of its role tried) by a STRANGER over `rules`.
+async fn as_stranger(rules: Box<dyn RightsRules>) -> (Result<common::Shown, ()>, bool) {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let repo: Repo = Arc::new(PersonStore(
         fs_objects::TursoStore::open_in_memory().await.unwrap(),
@@ -257,7 +278,7 @@ async fn a_reader_who_is_no_holder_sees_the_values_and_no_command() {
     LocalSet::new()
         .run_until(async {
             let owner = Owner::read(&*repo).await.unwrap();
-            let core = PersonCore::with_rules(repo.clone(), owner, Box::new(AllowAll));
+            let core = PersonCore::with_rules(repo.clone(), owner, rules);
             let service = PersonService::guarding(
                 core,
                 Ports::new(OsUserIsPerson, FixedPerson(stranger)),
@@ -267,15 +288,42 @@ async fn a_reader_who_is_no_holder_sees_the_values_and_no_command() {
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let shown = settings(&c.client, &ai).await;
-            assert_eq!(shown.rows.len(), 1);
-            assert_eq!(
-                common::field(&shown.rows[0], "model"),
-                "anthropic/claude-opus-5"
-            );
-            assert!(shown.rows[0].1.is_empty(), "offered {:?}", shown.rows[0].1);
+            let shown = page_typed(&c.client, TYPE, FORM_AI_SETTINGS, &ai, "", 10)
+                .await
+                .map_err(|_| ());
             let change = invoke(&c.client, COMMAND_AI_SET_ROLE, &ai, &[("role", "worker")]).await;
-            assert!(change.failed, "a stranger changed the settings: {change:?}");
+            (shown, change.failed)
         })
-        .await;
+        .await
+}
+
+/// A reader that is no holder (rules that let every reader through) sees the values and NO command; the commands refuse that
+/// caller anyway and the form adds no rights path.
+#[tokio::test(flavor = "current_thread")]
+async fn a_reader_who_is_no_holder_sees_the_values_and_no_command() {
+    let (shown, change_failed) = as_stranger(Box::new(AllowAll)).await;
+    let shown = shown.expect("served");
+    assert_eq!(shown.rows.len(), 1);
+    assert_eq!(
+        common::field(&shown.rows[0], "model"),
+        "anthropic/claude-opus-5"
+    );
+    assert!(shown.rows[0].1.is_empty(), "offered {:?}", shown.rows[0].1);
+    assert!(change_failed, "a stranger changed the settings");
+}
+
+/// A reader who may not take the name of the record (the read is refused, or its `label` or its `name` is hidden) gets the SAME
+/// empty page as for an unknown id: no record, no refusal and no values (no existence leak).
+#[tokio::test(flavor = "current_thread")]
+async fn a_reader_who_may_not_take_the_name_gets_the_empty_page() {
+    for rules in [Closed(""), Closed("label"), Closed("name")] {
+        let which = rules.0;
+        let (shown, _) = as_stranger(Box::new(rules)).await;
+        let shown = shown.unwrap_or_else(|()| panic!("{which:?}: the page was refused, not empty"));
+        assert_eq!(shown.rows.len(), 0, "{which:?}");
+        // a refused read is answered by the door (no total); a hidden field is answered by the form itself, as for an unknown id
+        if !which.is_empty() {
+            assert_eq!(shown.total, Some(0), "{which:?}");
+        }
+    }
 }
