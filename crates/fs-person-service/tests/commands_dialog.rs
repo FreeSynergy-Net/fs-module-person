@@ -1,8 +1,7 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
 //! Pattern: Contract test – the file is read as plain JSON and by `fs_module::read_commands` (the reader of the host; names and
-//! types as in the contract of fs-interfaces `fs-module`), the
-//! argument lists of the service and the words of `texts/` are the truth it must agree with.
+//! types as in the contract of fs-interfaces `fs-module`), the argument lists of the service and the words of `texts/` are the truth it must agree with.
 
 use std::collections::BTreeSet;
 
@@ -208,12 +207,11 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         assert!(c.label.as_deref().unwrap().starts_with("person.cmd."));
         assert_eq!(c.revert, None, "{}", c.key);
         assert_eq!(c.kind, kind_of(c.key.as_str()), "{}", c.key);
-        let want = if c.key.as_str().starts_with("people.") || c.key.as_str() == "person.facts" {
-            Access::Read
-        } else if c.key.as_str() == "person.delete" {
-            Access::Delete
-        } else {
-            Access::Write
+        let key = c.key.as_str();
+        let want = match key {
+            _ if key.starts_with("people.") || key == "person.facts" => Access::Read,
+            "person.delete" => Access::Delete,
+            _ => Access::Write,
         };
         assert_eq!(c.access, Some(want), "{}", c.key);
         let (mut last, mut group) = (0.0, None::<&str>);

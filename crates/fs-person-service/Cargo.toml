@@ -33,6 +33,7 @@ fs-kernel-rights = { version = "0.6.6", registry = "freesynergy" }
 # The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
 fs-trusted-path = { version = "0.6.0", registry = "freesynergy", optional = true }
 fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-person-directory = { version = "0.7.0", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 # The change feed every module service shares.
 fs-kernel-service-kit = { version = "0.6.0", registry = "freesynergy" }

@@ -33,7 +33,7 @@ pub const COMMAND_DELETE: &str = "person.delete";
 /// `core.human` -> `core.ai` (the safe side); never on the own record, never `core.ai` -> `core.human`.
 pub const COMMAND_KIND_CHANGE: &str = "actor.kind.change";
 
-/// `person.facts`: what the module says about a person (`agent=<yes|no|unknown> supervised=<yes|no|unknown>`); a read.
+/// `person.facts`: what the module says about a person (the typed `PersonFactsAnswer`, `supervised` always open); a read for module seats only.
 pub const COMMAND_FACTS: &str = "person.facts";
 
 /// The arguments `person.profile.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).

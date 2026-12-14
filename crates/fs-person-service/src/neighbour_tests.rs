@@ -8,16 +8,19 @@
 
 use std::sync::Arc;
 
+use fs_interfaces::decision::Answer;
 use fs_interfaces::module::{Actor, Page, PageQuery, Refusal};
 use fs_interfaces::object::Keyed as _;
 use fs_interfaces::object::{Dispatch, Link};
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_objects::{By, TursoStore};
 use fs_person::{NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo};
+use fs_person_directory::PersonFactsAnswer;
 use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
 use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
 
+use crate::facts_wire::encode;
 use crate::published::{Accounts, PersonKinds};
 use crate::{FORM_RECORD, FORM_ROWS, PersonService, build_over};
 
@@ -133,7 +136,7 @@ async fn a_listed_holder_reads_the_persons_and_their_facts() {
                 facts_of(&mine.unwrap()),
                 [(
                     format!("facts:{me}"),
-                    "agent=no supervised=unknown".to_owned()
+                    encode(&PersonFactsAnswer::until_seat_rule(Answer::No))
                 )]
             );
             let bens = read(&group, "PersonFacts", FORM_RECORD, &format!("facts:{BEN}")).await;
@@ -141,7 +144,7 @@ async fn a_listed_holder_reads_the_persons_and_their_facts() {
                 facts_of(&bens.unwrap()),
                 [(
                     format!("facts:{BEN}"),
-                    "agent=unknown supervised=unknown".to_owned()
+                    encode(&PersonFactsAnswer::unknown())
                 )]
             );
         })

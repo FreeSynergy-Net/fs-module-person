@@ -1,7 +1,7 @@
 //! The form of the kind `PersonFacts`: what the module says about one person, as a record a neighbour can read.
 //!
-//! Pattern: Strategy (one more [`ServedForm`] object) – the same answer as the command `person.facts` (`PersonFacts::about`, one
-//! place for the words), made a record because a read link carries no command. The scope is the id of the record (`facts:` and
+//! Pattern: Strategy (one more [`ServedForm`] object) – the same answer as the command `person.facts` (`fs_person::facts_about`, ONE
+//! function for both, `facts_wire::encode` the one place for the words), made a record because a read link carries no command. The scope is the id of the record (`facts:` and
 //! the account of the person). A scope that names no person of this module (a profile, an unknown or malformed id) gives the
 //! empty page, never a record with `unknown`, so nobody learns which it was and no record of a stranger is invented. Deviation:
 //! none.
@@ -10,9 +10,10 @@
 
 use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
 use fs_interfaces::object::Reply;
-use fs_person::{Person, PersonFacts, PersonRepo};
+use fs_person::{Person, PersonRepo, facts_about};
 use fs_types::{BasicValue as _, Reference};
 
+use crate::facts_wire::encode;
 use crate::forms::{FACTS_ID_PREFIX, FACTS_VALUE, KIND_PERSON_FACTS, broken};
 use crate::pages::ServedForm;
 use crate::viewer::Viewer;
@@ -38,15 +39,13 @@ async fn facts_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pag
     if !known.iter().any(|p| *p.account() == account) {
         return Ok(page);
     }
-    let facts = PersonFacts::about(repo, &account)
-        .await
-        .map_err(|e| broken(&e))?;
+    let facts = facts_about(repo, &account).await.map_err(|e| broken(&e))?;
     let mut view = RecordView::default();
     view.id = format!("{FACTS_ID_PREFIX}{}", account.canonical());
     view.values = vec![
         Value::new("id", &view.id),
         Value::new("type", KIND_PERSON_FACTS),
-        Value::new(FACTS_VALUE, &facts.to_string()),
+        Value::new(FACTS_VALUE, &encode(&facts)),
     ];
     page.records = vec![view];
     page.total = Some(1);

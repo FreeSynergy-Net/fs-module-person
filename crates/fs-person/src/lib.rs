@@ -46,7 +46,7 @@ pub use account::{AccountFacts, AiAnswer};
 pub use anchor::Anchor;
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use describe::{DESCRIBES, PROFILE, PROGRAM, ProfileType};
-pub use facts::{Fact, NotAFact, PersonFacts};
+pub use facts::facts_about;
 pub use kind::{ActorKind, KIND_KEY, KIND_REASON_KEY, NotAKind};
 pub use kind_write::KindWrite;
 pub use list::{Listing, list_page, list_total};

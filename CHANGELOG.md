@@ -2,6 +2,16 @@
 
 Version = tag.
 
+## 0.7.0
+
+Breaking: the module is built on the 0.7.0 contract line (fs-interfaces, fs-module, fs-person-directory 0.7.0; fs-rpc and the kit crates stay 0.6.x of the rpc repo's 0.7.0 line). Written with AI help (Claude Sonnet 5.5, worker). Not tagged: dev state, built against local heads of the neighbour repos.
+
+- Adoption: the rights rules are `Decide<Ask>` objects (`PersonRules` and the two neighbour decorators); `Refusal` is built through its constructors (a refusal on `internal`/500 carries no detail in 0.7.0); kinds and command keys are checked objects. A birth refused because the store has another owner is the named kind `already-owned` (409), no longer an internal fault.
+- `person.facts` is `seat_only`: only the seat of a module may ask. The answer is the typed wire struct `PersonFactsAnswer` (`agent` yes|no|open, `supervised` ALWAYS open through `PersonFactsAnswer::until_seat_rule` until the seat rule is in force); the old text `agent=.. supervised=..` is gone, and so are `fs_person::Fact`, `NotAFact` and `PersonFacts` (replaced by `fs_person::facts_about`, the ONE function the command and the form `PersonFacts` both call). The contract has no typed answer slot in a command answer yet: the struct travels as lowercase hex of its capnp message in the text (`facts_wire::encode`/`decode`), a stand-in.
+- Door data: `data/seats.toml` (`[group] commands = ["person.facts"]`) is the standing profile `seat.group`, read once into `fs_rpc::SeatProfiles` and handed to the ports (`with_seat_profiles`); it is never a stored profile. `PersonService::attested_as(Attested)` is the wiring point: the host that owns the connection attests the peer. The starter hands only `Attested::Program` today (no `Attested::Module`), so nothing reaches `person.facts` yet: a group in socket mode gets no person facts, fail closed.
+- Redeem path (bot seat without identity until P4): a module seat is a BOT standing for nobody (a random reference), held to its profile; it carries no person identity, so the rules of this module let it through for `person.facts` only and show it no record, until the identity package P4 exists. A neighbour that reads `Person` and `PersonFacts` over a read link or redeems a proof keeps its own seat (`neighbour-read`), unchanged.
+- Group and person name each other: the group module is the one module in `data/readers.toml` and in `data/seats.toml`; the person module is the one the group asks for facts. A change of either list is a change of both modules.
+
 ## 0.6.6
 
 Additive (one new function) plus deprecations. The module kit (fs-kernel-service-shell 0.6.7, `serve_late`) now keeps a module up while there is no "me", asks on its own thread and keeps asking after "me" to see a drift, which `Pending` (keeps "me" forever) cannot. So the person side only supplies a source.

@@ -6,6 +6,7 @@
 //! reading `me` are the same right (the owner's); a command that is not a command of this module is NOT refused here, no right is
 //! asked for what does not exist: the core answers `unknown-command` 404 (as in planning). That also lets `change.revert` and
 //! `change.watch` through to the core, which answers them (`unknown-change`, an empty feed).
+//! The seat of a module is let through for `person.facts` only (the one command offered to seats); no seat reads a record.
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 
@@ -14,6 +15,7 @@ use fs_interfaces::module::{
     Actor, Allowed, Ask, Caller, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
 
+use crate::commands::COMMAND_FACTS;
 use crate::owner::Owner;
 
 /// The reason when the caller is not proven a person (fail closed: every actor that is not `Person`).
@@ -36,6 +38,13 @@ impl PersonRules {
         Self { owner }
     }
 
+    /// Whether `who` is the seat of a module on a living connection (never a person, never in a run: the door made it so).
+    fn is_a_connection_seat(who: &Context) -> bool {
+        who.module_seat().is_some()
+            && !who.in_a_run()
+            && matches!(who.caller(), Caller::Connection { .. })
+    }
+
     /// Why `who` may not, or `None` if `who` is the owner. `!=`, never `== Bot`: an actor added later is refused too.
     fn refusal(&self, who: &Context) -> Option<&'static str> {
         if who.actor() != Actor::Person {
@@ -53,6 +62,11 @@ impl<'a> Decide<Ask<'a>> for PersonRules {
     type No = Denied;
 
     fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        // The seat of a module (made by the door, held by it to `seat.<module>`) is asked about the one command this module
+        // answers to seats; the door already refused every other sender of that command (`seat-only`), so this is the second lock.
+        if ask.command == COMMAND_FACTS && Self::is_a_connection_seat(ask.who) {
+            return Ruling::Yes(Allowed::new());
+        }
         self.refusal(ask.who)
             .map_or(Ruling::Yes(Allowed::new()), |why| {
                 Ruling::No(Denied::fixed(why))

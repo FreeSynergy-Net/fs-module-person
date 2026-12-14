@@ -16,7 +16,7 @@ use crud_common::{refused, rev_of};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{ActivityFilter, By, Store};
 use fs_person::{ActorKind, MeRepo, NewProfile, PersonStore, ProfileRepo, ProfileWrite};
-use fs_person_service::{COMMAND_FACTS, COMMAND_KIND_CHANGE, Owner, PersonCore, PersonService};
+use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore, PersonService};
 use fs_rpc::{AllBots, Ports};
 use tokio::task::LocalSet;
 
@@ -37,10 +37,8 @@ async fn describing(repo: &Repo, account: &str, name: &str) -> String {
     format!("urn:uuid:{}", made.id)
 }
 
-async fn facts(source: &form_source::Client, account: &str) -> String {
-    let said = invoke(source, COMMAND_FACTS, account, &[]).await;
-    assert!(!said.failed, "{said:?}");
-    said.text
+async fn facts(repo: &Repo, account: &str) -> String {
+    common::seat::facts_as_group(repo, account).await
 }
 
 async fn mark(
@@ -70,8 +68,8 @@ async fn me_born_by_me_create_is_not_an_agent() {
             Some(ActorKind::Human)
         );
         assert_eq!(
-            facts(source, &me_urn(&repo).await).await,
-            "agent=no supervised=unknown"
+            facts(&repo, &me_urn(&repo).await).await,
+            "agent=no supervised=open"
         );
     });
 }
@@ -83,13 +81,10 @@ async fn a_profile_made_by_a_human_stays_unknown() {
         describing(&repo, OTHER, "Ana").await;
         let made = invoke(source, "person.profile.create", "", &[("name", "Bo")]).await;
         assert!(!made.failed, "{made:?}");
+        assert_eq!(facts(&repo, OTHER).await, "agent=open supervised=open");
         assert_eq!(
-            facts(source, OTHER).await,
-            "agent=unknown supervised=unknown"
-        );
-        assert_eq!(
-            facts(source, &made.record).await,
-            "agent=unknown supervised=unknown"
+            facts(&repo, &made.record).await,
+            "agent=open supervised=open"
         );
     });
 }
@@ -114,7 +109,7 @@ async fn a_first_mark_is_logged_and_facts_answers_from_it() {
         )
         .await;
         assert!(!done.failed, "{done:?}");
-        assert_eq!(facts(source, OTHER).await, "agent=no supervised=unknown");
+        assert_eq!(facts(&repo, OTHER).await, "agent=no supervised=open");
         let log = repo.0.activities(&ActivityFilter::default()).await.unwrap();
         assert_eq!(log.len(), before + 1, "the mark is not logged");
         let last = log.last().unwrap();
@@ -138,13 +133,13 @@ async fn human_to_ai_is_allowed_and_ai_to_human_is_refused() {
         let profile = describing(&repo, OTHER, "Sol").await;
         let first = mark(source, &repo, &profile, "core.human", "first guess").await;
         assert!(!first.failed, "{first:?}");
-        assert_eq!(facts(source, OTHER).await, "agent=no supervised=unknown");
+        assert_eq!(facts(&repo, OTHER).await, "agent=no supervised=open");
         let corrected = mark(source, &repo, &profile, "core.ai", "it is an assistant").await;
         assert!(!corrected.failed, "{corrected:?}");
-        assert_eq!(facts(source, OTHER).await, "agent=yes supervised=unknown");
+        assert_eq!(facts(&repo, OTHER).await, "agent=yes supervised=open");
         let back = mark(source, &repo, &profile, "core.human", "no").await;
         refused(&back, "form-source-rejected");
-        assert_eq!(facts(source, OTHER).await, "agent=yes supervised=unknown");
+        assert_eq!(facts(&repo, OTHER).await, "agent=yes supervised=open");
         let same = mark(source, &repo, &profile, "core.ai", "again").await;
         refused(&same, "form-source-rejected");
     });
@@ -160,7 +155,7 @@ async fn the_own_record_is_refused() {
             let a = mark(source, &repo, &record, "core.ai", "oops").await;
             refused(&a, "form-source-rejected");
         }
-        assert_eq!(facts(source, &me).await, "agent=no supervised=unknown");
+        assert_eq!(facts(&repo, &me).await, "agent=no supervised=open");
     });
 }
 
@@ -209,10 +204,7 @@ async fn stale_or_malformed_calls_write_nothing() {
             let a = invoke_expect(source, COMMAND_KIND_CHANGE, &profile, &args, expect).await;
             refused(&a, kind);
         }
-        assert_eq!(
-            facts(source, OTHER).await,
-            "agent=unknown supervised=unknown"
-        );
+        assert_eq!(facts(&repo, OTHER).await, "agent=open supervised=open");
         assert_eq!(rev_of(&repo, &profile).await, now, "a refused call wrote");
     });
 }
@@ -225,10 +217,7 @@ async fn records_that_disagree_answer_unknown() {
         let _two = describing(&repo, OTHER, "Ana (work)").await;
         let done = mark(source, &repo, &one, "core.human", "known").await;
         assert!(!done.failed, "{done:?}");
-        assert_eq!(
-            facts(source, OTHER).await,
-            "agent=unknown supervised=unknown"
-        );
+        assert_eq!(facts(&repo, OTHER).await, "agent=open supervised=open");
     });
 }
 

@@ -20,6 +20,7 @@ use fs_rpc::{NeighbourRead, NoPermits, Start, prepare_data_dir};
 use crate::core::PersonCore;
 use crate::owner::Owner;
 use crate::readers::shipped_readers;
+use crate::seats::shipped_seats;
 use crate::service::PersonService;
 
 /// The module over its store `objects.db` in [`Start::data`]; see [`build_over`].
@@ -51,9 +52,11 @@ pub async fn build_over<R: PersonRepo + 'static>(
     let owner = Owner::read(&*repo).await.map_err(io::Error::other)?;
     let core = PersonCore::new(repo.clone(), owner.clone()).finishing(start.underway());
     // The seat of a read link between modules needs its shipped profile known to the ports.
+    // A seat-only command (`person.facts`) is answered to the seat of the module its shipped table lists, nothing else.
     let ports = start
         .ports_with(owner)
-        .with_permits(NeighbourRead(NoPermits));
+        .with_permits(NeighbourRead(NoPermits))
+        .with_seat_profiles(shipped_seats().map_err(io::Error::other)?);
     if let Some(me) = start.self_caller() {
         let actor = ports.actor.actor(me);
         if actor == Actor::Person {

@@ -264,6 +264,7 @@ async fn expect_on_any_other_command_is_still_refused() {
         refused(&on_create, "form-source-unsupported");
         assert_eq!(repo.count().await.unwrap(), count, "a refused create wrote");
         let on_facts = invoke_expect(source, COMMAND_FACTS, &made.record, &[], &read).await;
-        refused(&on_facts, "form-source-unsupported");
+        // `person.facts` is for module seats only: the door refuses the owner (`seat-only`) before it looks at `expect`
+        refused(&on_facts, "form-source-forbidden");
     });
 }

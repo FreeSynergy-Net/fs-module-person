@@ -279,3 +279,5 @@ pub fn me() -> fs_rpc::Caller {
 pub fn started(data: impl Into<std::path::PathBuf>) -> fs_rpc::Start {
     fs_rpc::Start::new(data, OsUserIsPerson).with_self_caller(me())
 }
+
+pub mod seat;

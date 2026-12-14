@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use fs_person::PersonRepo;
 use fs_rpc::handled::{Handled, ReadForms};
-use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports, ReaderList};
+use fs_rpc::{Attested, Caller, CallerError, Guarded, PerConnection, Ports, ReaderList};
 use fs_types::PersonRef;
 
 use crate::core::PersonCore;
@@ -77,6 +77,19 @@ impl<R: PersonRepo + 'static> PersonService<R> {
     pub fn readable_by(self, readers: ReaderList) -> Self {
         Self {
             guarded: self.guarded.readable_by(readers),
+            ..self
+        }
+    }
+
+    /// The door for ONE peer the HOST has proven (`Attested::Module(provider)`: the seat of that module, held by the door to its
+    /// profile `seat.<provider>` of `data/seats.toml`). THE wiring point of the module seat: the starter, which owns the
+    /// connection, makes one such door per module that is linked or connected to this one and serves only that peer on it. Never
+    /// give it to a door that also serves a person's window. Until the starter hands an attestation nobody calls this, so a
+    /// seat-only command answers nobody (fail closed).
+    #[must_use]
+    pub fn attested_as(self, attested: Attested) -> Self {
+        Self {
+            guarded: self.guarded.with_attested(attested),
             ..self
         }
     }

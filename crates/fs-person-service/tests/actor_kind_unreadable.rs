@@ -10,12 +10,12 @@ mod crud_common;
 
 use std::sync::Arc;
 
-use common::{Repo, invoke, invoke_expect, serve_service};
+use common::{Repo, invoke_expect};
 use crud_common::{refused, rev_of};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_objects::{By, Store};
 use fs_person::{KIND_KEY, MeRepo, NewProfile, PersonStore, ProfileWrite};
-use fs_person_service::{COMMAND_FACTS, COMMAND_KIND_CHANGE, Owner, PersonCore};
+use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore};
 use tokio::task::LocalSet;
 
 /// An account that is not the owner.
@@ -30,10 +30,8 @@ async fn describing(repo: &Repo, account: &str, name: &str) -> String {
     format!("urn:uuid:{}", made.id)
 }
 
-async fn facts(source: &form_source::Client, account: &str) -> String {
-    let said = invoke(source, COMMAND_FACTS, account, &[]).await;
-    assert!(!said.failed, "{said:?}");
-    said.text
+async fn facts(repo: &Repo, account: &str) -> String {
+    common::seat::facts_as_group(repo, account).await
 }
 
 async fn mark(
@@ -81,18 +79,15 @@ async fn an_unreadable_stored_kind_is_unknown_and_blocks_every_mark() {
             let profile = describing(&repo, OTHER, "Sol").await;
             stamp(&repo, &profile, value.clone()).await;
             assert_eq!(
-                facts(source, OTHER).await,
-                "agent=unknown supervised=unknown",
+                facts(&repo, OTHER).await,
+                "agent=open supervised=open",
                 "{value}"
             );
             for to in ["core.human", "core.ai"] {
                 let a = mark(source, &repo, &profile, to, "first").await;
                 refused(&a, "form-source-rejected");
             }
-            assert_eq!(
-                facts(source, OTHER).await,
-                "agent=unknown supervised=unknown"
-            );
+            assert_eq!(facts(&repo, OTHER).await, "agent=open supervised=open");
         });
     }
 }
@@ -101,7 +96,6 @@ async fn an_unreadable_stored_kind_is_unknown_and_blocks_every_mark() {
 /// the start marks it. A fail-open default here would call an unmarked account "not an agent".
 #[tokio::test(flavor = "current_thread")]
 async fn a_legacy_me_before_its_mark_is_unknown() {
-    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let repo: Repo = Arc::new(PersonStore(
         fs_objects::TursoStore::open_in_memory().await.unwrap(),
     ));
@@ -109,14 +103,9 @@ async fn a_legacy_me_before_its_mark_is_unknown() {
     assert_eq!(born.anchor.kind, None);
     LocalSet::new()
         .run_until(async {
-            let service = common::open(repo.clone()).await;
-            let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
-                .await
-                .unwrap();
             assert_eq!(
-                facts(&c.client, &born.anchor.urn()).await,
-                "agent=unknown supervised=unknown"
+                facts(&repo, &born.anchor.urn()).await,
+                "agent=open supervised=open"
             );
         })
         .await;
