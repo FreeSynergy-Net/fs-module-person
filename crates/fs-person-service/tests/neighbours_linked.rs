@@ -54,8 +54,13 @@ impl Maker for Holder {
             let mut query = PageQuery::default();
             FORM_ROWS.clone_into(&mut query.form);
             "all".clone_into(&mut query.scope);
-            let seen = start.neighbours().page("Person", query).await;
-            let seen = seen.map(|p| p.records.len()).map_err(|no| no.kind);
+            let seen = start
+                .neighbours()
+                .page(&KindName::parse("Person").expect("a kind"), query)
+                .await;
+            let seen = seen
+                .map(|p| p.records.len())
+                .map_err(|no| no.kind().key().to_owned());
             self.answers
                 .lock()
                 .unwrap()

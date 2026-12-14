@@ -8,6 +8,7 @@
 //! not private, a store that fails or a birth that is refused make no module.
 //! Deviation: the owner of the start value ([`Start::owner`]) is never read, because this module IS the source of persons.
 
+use fs_interfaces::object::Keyed as _;
 use std::io;
 use std::sync::Arc;
 
@@ -58,7 +59,7 @@ pub async fn build_over<R: PersonRepo + 'static>(
         if actor == Actor::Person {
             core.ensure_me(me, actor, (start.clock())())
                 .await
-                .map_err(|r| io::Error::other(format!("{}: {}", r.kind, r.detail)))?;
+                .map_err(|r| io::Error::other(format!("{}: {}", r.kind().key(), r.detail())))?;
         }
     }
     // Only a stored anchor is told, never the one that is merely reserved for a birth.

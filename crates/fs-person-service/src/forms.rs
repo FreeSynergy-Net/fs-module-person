@@ -6,7 +6,7 @@
 #![allow(clippy::field_reassign_with_default)] // `Refusal` is `#[non_exhaustive]`: built by Default plus assignment
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Refusal, Value};
+use fs_interfaces::module::{NamedKind, Refusal, Value};
 
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
@@ -46,11 +46,7 @@ pub const PAGE_MAX: u32 = 500;
 
 /// A refusal of `kind` (without the prefix of the wire), with its status and a reason for people.
 pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refusal {
-    let mut r = Refusal::default();
-    kind.clone_into(&mut r.kind);
-    r.status = status;
-    r.detail = detail.into();
-    r
+    Refusal::from_wire(kind, status, &detail.into(), None)
 }
 
 /// A store that fails or holds something that is no anchor: told with its words, never guessed.
@@ -60,6 +56,21 @@ pub(crate) fn broken(e: &impl std::fmt::Display) -> Refusal {
         500,
         format!("the store of the module failed: {e}"),
     )
+}
+
+/// The store of this module has an owner that is no person of this module: a named state, not an internal fault (409).
+pub(crate) const ALREADY_OWNED: &NamedKind = &NamedKind::fixed("already-owned", 409);
+
+/// What the birth of "me" says when the store refuses it: "the store is owned by somebody else" is the named kind
+/// [`ALREADY_OWNED`] (the code is what a caller reads), every other failure of the store stays [`broken`].
+pub(crate) fn birth_broken(e: &fs_objects::Error) -> Refusal {
+    match e {
+        fs_objects::Error::Invalid(m) if m.contains("already owned") => Refusal::saying(
+            &ALREADY_OWNED,
+            "the store of the module already has another owner",
+        ),
+        other => broken(other),
+    }
 }
 
 /// `me.create` takes nothing: any value (an `actor`, an `owner`, whatever) is refused with its reason, before anything is written.

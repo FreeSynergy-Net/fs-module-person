@@ -13,8 +13,9 @@ mod common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, page, refused_at_the_door, serve_service};
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
 use fs_objects::TursoStore;
 use fs_person::{Anchor, MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, FORM_ME, Owner, PersonCore, PersonRules, PersonService};
@@ -24,10 +25,16 @@ use tokio::task::LocalSet;
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl<'a> Decide<Ask<'a>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
@@ -200,17 +207,17 @@ fn the_rules_know_the_owner_and_nobody_else() {
     };
     let cx = |actor, person| Context::from_connection(conn(), actor, person);
     let at = Utc::from_millis(0);
-    let asked = |c: &Context, command: &str| rules.may(&Ask::new(c, command, None, at));
+    let asked = |c: &Context, command: &str| rules.decide(&Ask::new(c, command, None, at));
     let me = cx(Actor::Person, owner.person());
     for command in [COMMAND_CREATE, "form.read", "change.revert", "me.delete"] {
-        assert!(asked(&me, command).is_allowed(), "{command}");
+        assert!(asked(&me, command).granted().is_some(), "{command}");
     }
     assert!(rules.hidden(&me, "r", "f").is_none());
     let bot = cx(Actor::Bot, owner.person());
     let stranger = cx(Actor::Person, Anchor::new().person_ref());
     for c in [&bot, &stranger] {
-        assert!(!asked(c, COMMAND_CREATE).is_allowed());
-        assert!(!asked(c, "form.read").is_allowed());
+        assert!(asked(c, COMMAND_CREATE).granted().is_none());
+        assert!(asked(c, "form.read").granted().is_none());
         assert_eq!(rules.hidden(c, "r", "f"), Some(HiddenReason::NoRight));
     }
 }

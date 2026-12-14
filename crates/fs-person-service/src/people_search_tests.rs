@@ -11,7 +11,13 @@ use fs_person::SampleRepo;
 use fs_rpc::{Caller, Start};
 use tokio::task::LocalSet;
 
+use fs_types::{CheckedName as _, KindName};
+
 use crate::{FORM_ROWS, Owner, PersonCore, build_over};
+
+fn person_kind() -> KindName {
+    KindName::parse("Person").expect("a kind")
+}
 
 fn search(text: &str) -> PageQuery {
     let mut spec = ConditionSpec::default();
@@ -35,14 +41,14 @@ async fn the_persons_are_found_by_the_shown_name_and_no_contact_is() {
                 .unwrap();
             let seat = service.guarded.ports().seat(&me, None).map(Rc::new);
             let over = service.guarded.linked(seat);
-            let found = over.page("Person", search("amara")).await.unwrap();
+            let found = over.page(&person_kind(), search("amara")).await.unwrap();
             assert_eq!(
                 found.records.len(),
                 1,
                 "the one person, not her contact cards"
             );
             // "John Q. Public" is a written-down contact: no person, never found
-            let none = over.page("Person", search("john")).await.unwrap();
+            let none = over.page(&person_kind(), search("john")).await.unwrap();
             assert_eq!(none.records.len(), 0);
             let repo = Arc::new(SampleRepo::new());
             let core = PersonCore::new(repo.clone(), Owner::read(&*repo).await.unwrap());

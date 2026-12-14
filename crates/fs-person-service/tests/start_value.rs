@@ -108,7 +108,8 @@ async fn a_failed_birth_makes_no_module() {
     assert!(repo.me().await.unwrap().is_none());
     let built = build_over(repo, &common::started("unused")).await;
     let error = built.err().expect("no module without its birth");
-    assert!(error.to_string().contains("already owned"), "{error}");
+    // a named state (code `already-owned`, 409), not an internal fault: the code is read, never the text
+    assert!(error.to_string().starts_with("already-owned"), "{error}");
 }
 
 /// The data folder is checked, not only made: behind a symbolic link there is no module and nothing is written.

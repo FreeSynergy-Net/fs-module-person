@@ -9,7 +9,10 @@
 //! Limit: under `OsUserIsPerson` a bot that runs as the same OS user counts as a person; the rules can only tell a bot when the
 //! port says so (`AllBots`, or a better port later).
 
-use fs_interfaces::module::{Actor, Ask, Caller, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::decision::{Decide, Ruling};
+use fs_interfaces::module::{
+    Actor, Allowed, Ask, Caller, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
 
 use crate::owner::Owner;
 
@@ -45,11 +48,19 @@ impl PersonRules {
     }
 }
 
-impl RightsRules for PersonRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        self.refusal(ask.who).map_or(Verdict::Allow, Verdict::deny)
-    }
+impl<'a> Decide<Ask<'a>> for PersonRules {
+    type Yes = Allowed;
+    type No = Denied;
 
+    fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        self.refusal(ask.who)
+            .map_or(Ruling::Yes(Allowed::new()), |why| {
+                Ruling::No(Denied::fixed(why))
+            })
+    }
+}
+
+impl RightsRules for PersonRules {
     fn hidden(&self, who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         self.refusal(who).map(|_| HiddenReason::NoRight)
     }

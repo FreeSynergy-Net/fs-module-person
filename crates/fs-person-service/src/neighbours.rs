@@ -8,7 +8,10 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{Actor, Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::decision::Decide;
+use fs_interfaces::module::{
+    Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
 use fs_kernel_rights::PublishedRead;
 use fs_rpc::NEIGHBOUR_READ;
 
@@ -18,11 +21,16 @@ use crate::published::PersonKinds;
 #[derive(Clone)]
 struct Shared(Arc<dyn RightsRules>);
 
-impl RightsRules for Shared {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        self.0.may(ask)
-    }
+impl<'a> Decide<Ask<'a>> for Shared {
+    type Yes = Allowed;
+    type No = Denied;
 
+    fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        self.0.decide(ask)
+    }
+}
+
+impl RightsRules for Shared {
     fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason> {
         self.0.hidden(who, record, field)
     }
@@ -56,11 +64,16 @@ impl ToNeighbours {
     }
 }
 
-impl RightsRules for ToNeighbours {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        self.rules_for(ask.who).may(ask)
-    }
+impl<'a> Decide<Ask<'a>> for ToNeighbours {
+    type Yes = Allowed;
+    type No = Denied;
 
+    fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        self.rules_for(ask.who).decide(ask)
+    }
+}
+
+impl RightsRules for ToNeighbours {
     /// The question of the whole context (no record) is the one the module asks before it reads at all: a neighbour's seat is
     /// let through it, and what it is shown is cut by the door and asked per record.
     fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason> {

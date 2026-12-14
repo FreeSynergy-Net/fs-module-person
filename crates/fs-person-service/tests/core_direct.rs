@@ -8,13 +8,13 @@ use std::sync::Arc;
 use fs_interfaces::module::{
     Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, admit_revert,
 };
-use fs_interfaces::object::{Command, Stamped};
+use fs_interfaces::object::{Command, Keyed as _, Stamped};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};
 use fs_rpc::Underway;
 use fs_rpc::handled::Handled;
-use fs_types::Utc;
+use fs_types::{CheckedName as _, CommandKey, KindName, Utc};
 use serde_json::json;
 use tokio::task::LocalSet;
 
@@ -36,7 +36,11 @@ async fn core() -> (
 
 /// What the wrapper would hand the core: the command, stamped with the context of the connection.
 fn call(cx: &Context, command: &str, record: Option<&str>) -> Stamped {
-    let mut sent = Command::new("Person", "Create", command);
+    let mut sent = Command::new(
+        KindName::parse("Person").expect("a kind"),
+        "Create",
+        &CommandKey::parse(command).expect("a key"),
+    );
     sent.what.record = record.map(str::to_owned);
     sent.stamped_by_connection(cx.clone(), Utc::from_millis(0))
 }
@@ -66,25 +70,32 @@ async fn narrower() {
     );
     let unknown = core.apply(&call(&cx, "me.delete", None)).await.unwrap_err();
     assert_eq!(
-        (unknown.kind.as_str(), unknown.status),
+        (unknown.kind().key(), unknown.status().code()),
         ("unknown-command", 404)
     );
     let on_record = core
         .apply(&call(&cx, "me.create", Some("urn:uuid:x")))
         .await
         .unwrap_err();
-    assert_eq!(on_record.kind, "bad-arguments");
+    assert_eq!(on_record.kind().key(), "bad-arguments");
     assert_eq!(core.command_of(&cx, "any").await.unwrap(), None);
     let Err(taken) = admit_revert(&core, &cx, "any").await else {
         panic!("nothing of this module can be taken back");
     };
-    assert_eq!((taken.kind.as_str(), taken.status), ("unknown-change", 404));
+    assert_eq!(
+        (taken.kind().key(), taken.status().code()),
+        ("unknown-change", 404)
+    );
     let none = core.changes(&cx, ChangesQuery::default()).await.unwrap();
     assert_eq!(none.changes.len(), 0);
     let blob = core.blob(&cx, "r", "f").await.unwrap_err();
-    assert_eq!(blob.kind, "unsupported");
+    assert_eq!(blob.kind().key(), "unsupported");
     let form = core.page(&cx, query("tiles@1.2.0")).await.unwrap_err();
-    assert_eq!(form.kind, "unknown-form", "tiles is no form of this module");
+    assert_eq!(
+        form.kind().key(),
+        "unknown-form",
+        "tiles is no form of this module"
+    );
 }
 
 fn profile(n: u8, name: &str, describes: Option<&str>) -> Profile {

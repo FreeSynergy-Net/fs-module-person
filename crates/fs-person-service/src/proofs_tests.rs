@@ -8,7 +8,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_interfaces::module::{Actor, PageQuery, Refusal, TargetType};
-use fs_interfaces::object::{Dispatch, Link, Proof, ProofAsk, Redeem, Sight};
+use fs_interfaces::object::Keyed as _;
+use fs_interfaces::object::{Dispatch, Link, ObjectRef, Proof, ProofAsk, Redeem, Sight};
 use fs_objects::{By, TursoStore};
 use fs_person::{
     NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,
@@ -16,7 +17,7 @@ use fs_person::{
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
-use fs_types::PersonRef;
+use fs_types::{CheckedName as _, KindName, PersonRef};
 use tokio::task::LocalSet;
 
 use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
@@ -69,7 +70,11 @@ fn owner_urn(owner: &PersonRef) -> String {
 }
 
 fn sight(kind: &str, record: &str) -> Sight {
-    Sight::new(kind, record, "get").unwrap()
+    Sight::new(
+        &ObjectRef::new(KindName::parse(kind).unwrap(), record),
+        "get",
+    )
+    .unwrap()
 }
 
 /// The program's own link to the module, as the person (or as whatever the root says the caller is). A proof lives only as
@@ -95,7 +100,7 @@ fn redeemer<R: PersonRepo + 'static>(service: &PersonService<R>, held_by: &str) 
 
 fn refused<T: std::fmt::Debug>(answer: Result<T, Refusal>, kind: &str, status: u16) {
     let no = answer.expect_err("refused");
-    assert_eq!((no.kind.as_str(), no.status), (kind, status));
+    assert_eq!((no.kind().key(), no.status().code()), (kind, status));
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -104,7 +109,7 @@ async fn the_neighbour_redeems_a_shown_person_once() {
         .run_until(async {
             let (service, ben, owner) = built().await;
             let (link, over) = (redeemer(&service, NEIGHBOUR), asker(&service));
-            assert_eq!(link.kinds(), ["Person"]);
+            assert_eq!(link.kinds(), [KindName::parse("Person").unwrap()]);
             let proof = prove(&over, "Person", &ben).await.unwrap();
             let redeem = Redeem::new(proof, sight("Person", &ben), Actor::Person, owner);
             let got = link.redeem(redeem.clone()).await.unwrap();
@@ -176,7 +181,7 @@ async fn the_sample_data_prove_nothing() {
             let shown = format!("urn:uuid:{}", sample_profiles()[0].id);
             let answer = prove(&asker(&sample), "Person", &shown).await;
             refused(answer, "unsupported", 501);
-            assert_eq!(redeemer(&sample, NEIGHBOUR).kinds(), [] as [String; 0]);
+            assert_eq!(redeemer(&sample, NEIGHBOUR).kinds(), [] as [KindName; 0]);
         })
         .await;
 }
@@ -191,7 +196,11 @@ async fn the_link_of_a_neighbour_only_redeems() {
             FORM_RECORD.clone_into(&mut query.form);
             query.source_type = TargetType::parse("Person");
             query.scope = ben;
-            refused(link.page("Person", query).await, "forbidden", 403);
+            refused(
+                link.page(&KindName::parse("Person").unwrap(), query).await,
+                "forbidden",
+                403,
+            );
         })
         .await;
 }

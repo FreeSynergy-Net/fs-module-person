@@ -10,8 +10,12 @@ mod common;
 use std::sync::Arc;
 
 use common::{invoke, serve_service};
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Actor, Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{
+    Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
+};
+use fs_interfaces::object::Keyed as _;
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::{COMMAND_CREATE, Owner, PersonCore, PersonService, build_over};
@@ -45,10 +49,16 @@ async fn writes(repo: &Repo) -> usize {
 /// Strategy (a wrong variant of `RightsRules`): refuses everything.
 struct DenyAll;
 
-impl RightsRules for DenyAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::deny("no-way")
+impl<'a> Decide<Ask<'a>> for DenyAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::No(Denied::fixed("no-way"))
     }
+}
+
+impl RightsRules for DenyAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         Some(HiddenReason::NoRight)
     }
@@ -145,7 +155,7 @@ async fn a_refusing_rule_stops_the_birth() {
         .await
         .unwrap_err();
     assert_eq!(
-        (refused.kind.as_str(), refused.status),
+        (refused.kind().key(), refused.status().code()),
         ("form-source-forbidden", 403)
     );
     assert!(repo.me().await.unwrap().is_none());
@@ -162,7 +172,7 @@ async fn the_birth_as_a_bot_is_refused() {
         .ensure_me(&common::me(), Actor::Bot, at())
         .await
         .unwrap_err();
-    assert_eq!(refused.status, 403);
+    assert_eq!(refused.status().code(), 403);
     assert_eq!(writes(&repo).await, 0);
 }
 

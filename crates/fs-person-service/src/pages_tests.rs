@@ -3,6 +3,7 @@
 //! Pattern: Contract test – `catalog/forms.json` is the declaration, the registry must agree with it.
 
 use fs_interfaces::module::{PageQuery, ServedKey, TargetType};
+use fs_interfaces::object::Keyed as _;
 use fs_objects::TursoStore;
 use fs_person::{PROFILE, PersonStore};
 use serde_json::Value;
@@ -120,6 +121,6 @@ fn a_named_type_gets_its_own_form_or_nothing() {
             continue; // a shared key: the other type has its own entry
         }
         let refused = ask(&form, Some(other)).unwrap_err();
-        assert_eq!(refused.kind, "unknown-form", "{form} for {other}");
+        assert_eq!(refused.kind().key(), "unknown-form", "{form} for {other}");
     }
 }

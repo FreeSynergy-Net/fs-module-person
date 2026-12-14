@@ -10,7 +10,7 @@ use fs_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::{ActorKind, PersonRepo};
 
 use crate::commands::no_expect;
-use crate::forms::{COMMAND_CREATE, broken, no_args, refuse};
+use crate::forms::{COMMAND_CREATE, birth_broken, broken, no_args, refuse};
 use crate::handler::Unit;
 
 /// `me.create`: the one person of this installation.
@@ -51,7 +51,7 @@ impl<R: PersonRepo + 'static> Unit<R> {
             .repo
             .create_me_as(self.owner.reserved().stating(ActorKind::Human))
             .await
-            .map_err(|e| broken(&e))?;
+            .map_err(|e| birth_broken(&e))?;
         // a legacy anchor without the property gets it the same way, once; one that states a kind is left as it is
         let anchor = if made.new || made.anchor.kind.is_some() {
             made.anchor

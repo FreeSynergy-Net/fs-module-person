@@ -13,14 +13,16 @@ mod common;
 use std::sync::Arc;
 
 use common::{Repo, invoke, seeded, serve_service};
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
 use fs_person::{Anchor, sample_anchor, sample_profiles};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore};
 use fs_rpc::handled::{Handled, ReadForms};
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
 use fs_types::Utc;
+use fs_types::{CheckedName as _, CommandKey};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 
@@ -30,10 +32,16 @@ const UNKNOWN: &str = "urn:uuid:01900000-0000-7000-8000-0000000000ee";
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl<'a> Decide<Ask<'a>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
@@ -46,7 +54,12 @@ impl Permits for ReadWords {
     fn permit<'a>(&'a self, _: &'a ProfileRef) -> Reply<'a, Permit> {
         let budget = Budget::of([(STEPS, 1000), (SECONDS, 3600)]);
         let keys = [WORDS[0], WORDS[1], WORDS[2], READ_COMMAND];
-        let permit = Permit::of(keys, Vec::new(), budget).expect("permit");
+        let permit = Permit::of(
+            keys.map(|k| CommandKey::parse(k).expect("a key")),
+            Vec::new(),
+            budget,
+        )
+        .expect("permit");
         Box::pin(std::future::ready(Ok(permit)))
     }
 }

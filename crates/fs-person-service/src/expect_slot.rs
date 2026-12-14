@@ -36,10 +36,13 @@ pub(crate) fn conflict(stale: &Stale) -> Refusal {
         object: format!("urn:uuid:{}", stale.current.id),
         undoes: None,
     };
-    let mut refusal = clash(&stale.by, &seen, &stale.paths);
-    refusal.detail = format!(
+    let clashed = clash(&stale.by, &seen, &stale.paths);
+    let detail = format!(
         "the record was changed since it was read; it is now at rev {}: read it again",
         stale.current.rev.wire()
     );
-    refusal
+    match clashed.clash() {
+        Some(conflict) => Refusal::conflict(&detail, conflict.clone()),
+        None => clashed,
+    }
 }

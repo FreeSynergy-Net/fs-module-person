@@ -5,7 +5,7 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::module::Refusal;
+use fs_interfaces::module::{Refusal, kinds};
 use fs_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, Dispatch, Keyed, Makers, Registry,
 };
@@ -37,9 +37,8 @@ impl Keyed for NameMaker {
 impl ConditionMaker for NameMaker {
     fn make(&self, bound: &Bound, _makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
         let bad = || {
-            Refusal::of(
-                "bad-arguments",
-                400,
+            Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "people.name takes one `text` and no parts",
             )
         };

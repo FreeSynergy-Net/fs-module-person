@@ -18,10 +18,11 @@ mod crud_common;
 
 use common::{Repo, invoke, page, page_with, seeded, serve_service};
 use crud_common::create;
+use fs_interfaces::decision::{Decide, Ruling, Why as _};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Ask, Caller, Connection, Context, HiddenReason, ModuleRead, PageQuery, RightsRules,
-    Verdict,
+    Actor, Allowed, Ask, Caller, Connection, Context, Denied, HiddenReason, ModuleRead, PageQuery,
+    RightsRules, Verdict,
 };
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
 use fs_person::{Anchor, ProfileRepo};
@@ -31,7 +32,8 @@ use fs_person_service::{
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
-use fs_types::{PersonRef, Utc};
+use fs_types::CheckedName as _;
+use fs_types::{CommandKey, PersonRef, Utc};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 
@@ -46,10 +48,16 @@ const KEYS: [&str; 5] = [
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl<'a> Decide<Ask<'a>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
@@ -74,10 +82,10 @@ fn reason(
 ) -> Option<String> {
     match core
         .rules()
-        .may(&Ask::new(cx, command, None, Utc::from_millis(0)))
+        .decide(&Ask::new(cx, command, None, Utc::from_millis(0)))
     {
-        Verdict::Allow => None,
-        Verdict::Deny { reason } => Some(reason),
+        Ruling::Yes(_) => None,
+        Ruling::No(denied) => Some(denied.code().as_str().to_owned()),
         _ => Some("unknown verdict".into()),
     }
 }
@@ -133,7 +141,12 @@ struct AllKeys;
 impl Permits for AllKeys {
     fn permit<'a>(&'a self, _: &'a ProfileRef) -> Reply<'a, Permit> {
         let budget = Budget::of([(STEPS, 1000), (SECONDS, 3600)]);
-        let permit = Permit::of(KEYS, Vec::new(), budget).expect("permit");
+        let permit = Permit::of(
+            KEYS.map(|k| CommandKey::parse(k).expect("a key")),
+            Vec::new(),
+            budget,
+        )
+        .expect("permit");
         Box::pin(std::future::ready(Ok(permit)))
     }
 }

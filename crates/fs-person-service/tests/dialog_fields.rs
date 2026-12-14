@@ -14,6 +14,7 @@ use crud_common::{create, id_of, rewrite, update};
 use fs_module::{CommandKind, DeclaredCommand, read_commands};
 use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
+use fs_types::CheckedName as _;
 use serde_json::Value;
 
 /// The profile commands of `catalog/commands.json` as the host reads them.
@@ -47,7 +48,7 @@ fn every_parameter_of_a_profile_command_names_a_field_the_record_form_serves() {
         .collect();
     let read = declared();
     for key in ["person.profile.create", "person.update"] {
-        let command = read.iter().find(|c| c.key == key).unwrap();
+        let command = read.iter().find(|c| c.key.as_str() == key).unwrap();
         assert!(!command.params.is_empty(), "{key}");
         for p in &command.params {
             assert!(
@@ -67,7 +68,7 @@ async fn each_parameter_writes_the_field_it_declares() {
     let declared = declared();
     let params = &declared
         .iter()
-        .find(|c| c.key == COMMAND_UPDATE)
+        .find(|c| c.key.as_str() == COMMAND_UPDATE)
         .unwrap()
         .params;
     connected!(source, repo, {

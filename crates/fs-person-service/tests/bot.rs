@@ -8,8 +8,9 @@
 mod common;
 
 use common::{invoke, page_with, refused_at_the_door, seeded, serve_service};
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, FORM_TILES, Owner, PersonCore, PersonService};
 use fs_rpc::{AllBots, FixedPerson, OsUserIsPerson, Ports};
 use tokio::task::LocalSet;
@@ -17,10 +18,16 @@ use tokio::task::LocalSet;
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl<'a> Decide<Ask<'a>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'a>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }

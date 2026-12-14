@@ -8,9 +8,10 @@ mod common;
 use std::sync::Arc;
 
 use common::{Row, Shown, field, invoke, page_typed, seeded, serve_service};
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict};
 use fs_module::{CommandKind, check_kind_names, check_sets, read_commands, read_kinds};
 use fs_person::{
     PersonRepo, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
@@ -27,8 +28,11 @@ fn the_people_kind_keeps_the_kit_rows() {
     let commands = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
     assert_eq!(kinds.len(), 1);
     let people = &kinds[0];
-    assert_eq!(people.kind, "people");
-    assert_eq!(people.object.as_deref(), Some("Person"));
+    assert_eq!(people.kind.to_string(), "people");
+    assert_eq!(
+        people.object.as_ref().map(ToString::to_string).as_deref(),
+        Some("Person")
+    );
     assert_eq!(people.names.as_deref(), Some("name"));
     assert_eq!(people.absent, [], "get, list and search, none absent");
     let types = type_registry();
@@ -47,14 +51,19 @@ struct Veil {
     covered: (String, &'static str),
 }
 
-impl RightsRules for Veil {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        if ask.record == Some(self.unread.as_str()) {
-            return Verdict::deny("veiled");
-        }
-        self.owner.may(ask)
-    }
+impl<'a> Decide<Ask<'a>> for Veil {
+    type Yes = Allowed;
+    type No = Denied;
 
+    fn decide(&self, ask: &Ask<'a>) -> Verdict {
+        if ask.record == Some(self.unread.as_str()) {
+            return Ruling::No(Denied::fixed("veiled"));
+        }
+        self.owner.decide(ask)
+    }
+}
+
+impl RightsRules for Veil {
     fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason> {
         if (record, field) == (self.covered.0.as_str(), self.covered.1) {
             return Some(HiddenReason::NoRight);

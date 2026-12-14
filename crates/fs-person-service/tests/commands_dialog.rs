@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
 use fs_person_service::{CREATE_ARGS, DELETE_ARGS, FACTS_ARGS, UPDATE_ARGS};
+use fs_types::CheckedName as _;
 use serde_json::Value;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
@@ -206,10 +207,10 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
     for c in &read {
         assert!(c.label.as_deref().unwrap().starts_with("person.cmd."));
         assert_eq!(c.revert, None, "{}", c.key);
-        assert_eq!(c.kind, kind_of(&c.key), "{}", c.key);
-        let want = if c.key.starts_with("people.") || c.key == "person.facts" {
+        assert_eq!(c.kind, kind_of(c.key.as_str()), "{}", c.key);
+        let want = if c.key.as_str().starts_with("people.") || c.key.as_str() == "person.facts" {
             Access::Read
-        } else if c.key == "person.delete" {
+        } else if c.key.as_str() == "person.delete" {
             Access::Delete
         } else {
             Access::Write
@@ -238,12 +239,15 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             }
         }
     }
-    let delete = read.iter().find(|c| c.key == "person.delete").unwrap();
+    let delete = read
+        .iter()
+        .find(|c| c.key.as_str() == "person.delete")
+        .unwrap();
     let taken: Vec<_> = delete.params.iter().map(|p| p.name.as_str()).collect();
     assert!(taken.is_empty(), "delete takes no argument: {taken:?}");
     let create = read
         .iter()
-        .find(|c| c.key == "person.profile.create")
+        .find(|c| c.key.as_str() == "person.profile.create")
         .unwrap();
     let required: Vec<_> = create
         .params

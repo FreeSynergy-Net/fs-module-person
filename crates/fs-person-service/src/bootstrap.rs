@@ -16,7 +16,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Actor, Applied, Ask, Caller, Context, ModuleRead, Refusal, Verdict};
+use fs_interfaces::decision::{Ruling, Why};
+use fs_interfaces::module::{Actor, Applied, Ask, Caller, Context, ModuleRead, Refusal};
 use fs_person::PersonRepo;
 use fs_types::Utc;
 
@@ -44,12 +45,18 @@ impl<R: PersonRepo + 'static> PersonCore<R> {
             actor,
             self.owner().person(),
         );
-        match self.rules().may(&Ask::new(&cx, COMMAND_CREATE, None, at)) {
-            Verdict::Allow => self.birth().await,
-            Verdict::Deny { reason } => Err(refuse(
+        match self
+            .rules()
+            .decide(&Ask::new(&cx, COMMAND_CREATE, None, at))
+        {
+            Ruling::Yes(_) => self.birth().await,
+            Ruling::No(denied) => Err(refuse(
                 "form-source-forbidden",
                 403,
-                format!("the service may not birth its own anchor: {reason}"),
+                format!(
+                    "the service may not birth its own anchor: {}",
+                    denied.code()
+                ),
             )),
             // a verdict this code does not know counts as a refusal (fail closed)
             _ => Err(refuse(

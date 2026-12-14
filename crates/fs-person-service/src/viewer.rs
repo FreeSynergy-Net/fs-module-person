@@ -30,7 +30,8 @@ impl<'a> Viewer<'a> {
         }
         let at = Self::now();
         let read = Ask::new(self.cx, READ_COMMAND, Some(account), at);
-        self.rules.may(&read).is_allowed() && self.rules.hidden(self.cx, account, NAME).is_none()
+        self.rules.decide(&read).granted().is_some()
+            && self.rules.hidden(self.cx, account, NAME).is_none()
     }
 
     fn now() -> Utc {
@@ -45,7 +46,7 @@ impl<'a> Viewer<'a> {
     pub(crate) fn may_name(&self, profile: &Profile) -> bool {
         let id = format!("urn:uuid:{}", profile.id);
         let read = Ask::new(self.cx, READ_COMMAND, Some(&id), Self::now());
-        self.rules.may(&read).is_allowed()
+        self.rules.decide(&read).granted().is_some()
             && ["label", NAME]
                 .iter()
                 .all(|field| self.rules.hidden(self.cx, &id, field).is_none())

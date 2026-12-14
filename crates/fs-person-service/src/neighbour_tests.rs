@@ -9,12 +9,13 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{Actor, Page, PageQuery, Refusal};
+use fs_interfaces::object::Keyed as _;
 use fs_interfaces::object::{Dispatch, Link};
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_objects::{By, TursoStore};
 use fs_person::{NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo};
 use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
-use fs_types::{BasicValue as _, CheckedName as _, KindName, PersonRef};
+use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
 
 use crate::published::{Accounts, PersonKinds};
@@ -56,11 +57,20 @@ fn link(service: &Stored, holder: &str, reads: &[&str]) -> Reader {
     door.reader_for(&held_by, &kinds(reads), &me())
 }
 
+/// The kinds as the door names them.
+fn names(words: &[&str]) -> Vec<KindName> {
+    words
+        .iter()
+        .map(|w| KindName::parse(w).expect("a kind"))
+        .collect()
+}
+
 async fn read(link: &Reader, kind: &str, form: &str, scope: &str) -> Result<Page, Refusal> {
     let mut query = PageQuery::default();
     form.clone_into(&mut query.form);
     scope.clone_into(&mut query.scope);
-    link.page(kind, query).await
+    link.page(&KindName::parse(kind).expect("a kind"), query)
+        .await
 }
 
 fn facts_of(page: &Page) -> Vec<(String, String)> {
@@ -145,7 +155,7 @@ async fn nothing_but_persons_and_their_facts_goes_out() {
         .run_until(async {
             let (service, owner) = built().await;
             let group = link(&service, GROUP, &["Person", "PersonFacts", "Profile"]);
-            assert_eq!(group.kinds(), ["Person", "PersonFacts"]);
+            assert_eq!(group.kinds(), names(&["Person", "PersonFacts"]));
             let me = owner.id.canonical();
             let stranger = "urn:uuid:01900000-0000-7000-8000-0000000000ff";
             for scope in [
@@ -176,7 +186,11 @@ async fn nothing_but_persons_and_their_facts_goes_out() {
                 let no = read(&group, kind, FORM_ROWS, "all")
                     .await
                     .expect_err("not read");
-                assert_eq!((no.kind.as_str(), no.status), ("forbidden", 403), "{kind}");
+                assert_eq!(
+                    (no.kind().key(), no.status().code()),
+                    ("forbidden", 403),
+                    "{kind}"
+                );
             }
         })
         .await;
@@ -190,7 +204,7 @@ async fn a_holder_gets_the_kinds_it_reads_only() {
             let (service, owner) = built().await;
             let me = owner.id.canonical();
             let people = link(&service, GROUP, &["Person"]);
-            assert_eq!(people.kinds(), ["Person"]);
+            assert_eq!(people.kinds(), names(&["Person"]));
             let scope = format!("facts:{me}");
             assert!(
                 read(&people, "PersonFacts", FORM_RECORD, &scope)
@@ -212,7 +226,11 @@ async fn the_link_of_a_neighbour_changes_nothing() {
             let (service, _) = built().await;
             let group = link(&service, GROUP, &["Person", "PersonFacts"]);
             let sent = group
-                .send(Order::new("Person", "Create", "me.create"))
+                .send(Order::new(
+                    KindName::parse("Person").expect("a kind"),
+                    "Create",
+                    &CommandKey::parse("me.create").expect("a key"),
+                ))
                 .await;
             assert!(sent.is_err());
         })

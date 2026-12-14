@@ -15,6 +15,7 @@ use fs_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify, read_commands,
 };
 use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ROWS, PROVIDER};
+use fs_types::CheckedName as _;
 use serde_json::Value;
 use tokio::task::LocalSet;
 
@@ -118,8 +119,8 @@ async fn the_suite_of_module_v1_passes_on_the_person_service() {
                 client: source.client.clone(),
             };
             let report = run_conformance(&fixture).await;
-            assert!(report.failures.is_empty(), "{:#?}", report.failures);
-            assert!(report.checked > 20, "{}", report.checked);
+            assert!(report.failures().is_empty(), "{:#?}", report.failures());
+            assert!(report.checked() > 20, "{}", report.checked());
         })
         .await;
 }
@@ -132,7 +133,7 @@ fn the_declared_commands_make_rule_11c_run() {
         .unwrap_or_default()
         .into_iter()
         .filter(|c| c.expect.is_required())
-        .map(|c| c.key)
+        .map(|c| c.key.as_str().to_owned())
         .collect();
     assert_eq!(
         required,

@@ -67,7 +67,7 @@ fn head(row: &Row, profile: &Profile) -> RecordView {
     ];
     // The revision of the record as the store has it: the token a caller of `person.update` / `person.delete` (both declare
     // `expect: required`) sends back as the expected revision of its invocation. Both profile views carry it.
-    view.revision = Some(RevisionToken::from_wire(profile.rev.wire()));
+    view.revision = RevisionToken::from_wire_text(&profile.rev.wire());
     if let Some(p) = &row.preview {
         view.values.push(Value::new(MEDIA, p));
     }
