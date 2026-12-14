@@ -1,4 +1,5 @@
-//! Waiting for the person "me": the module person creates it at its first start, so a missing one is mostly "not yet".
+//! Waiting for the person "me": it is made by the person's first act (the form "This is you", `me.create`), never by the service, so a
+//! missing one is "not yet" until the person has done that act.
 //!
 //! Pattern: Decorator (`LocalOwner`) - asks the inner source again until the window ends.
 
@@ -81,7 +82,7 @@ impl<O: LocalOwner> LocalOwner for Waiting<O> {
 #[must_use]
 pub fn no_me_message(last: &OwnerProblem) -> String {
     format!(
-        "person service has no \"me\" yet: start the person module first, it creates the anchor at its first start ({last})"
+        "person service has no \"me\" yet: \"me\" is made by your first act, not by the service: open the form \"This is you\" (start a program window, for example the people program) and confirm it ({last})"
     )
 }
 
@@ -143,6 +144,11 @@ mod tests {
         assert!(asked >= 2, "{asked}");
         let text = no_me_message(&why);
         assert!(text.contains(&format!("try {}", asked - 1)), "{text}");
-        assert!(text.contains("start the person module first"), "{text}");
+        assert!(text.contains("first act"), "{text}");
+        assert!(text.contains("start a program window"), "{text}");
+        assert!(
+            !text.contains("creates the anchor at its first start"),
+            "{text}"
+        );
     }
 }

@@ -1,4 +1,6 @@
 //! The anchor is born at the start of a LINKED module (a root that names a self caller), by the same birth and the same rules as `me.create`.
+//! The service BINARY never does this: on an installation "me" is made by the person's first act (the form "This is you", bound to
+//! `me.create`), never by the service.
 //!
 //! Pattern: Lazy Initialization (bootstrap) – the first start makes the one thing every other part needs (the anchor, "me"), every
 //! later start finds it and writes nothing (the repository answers `me-exists`). Deviation: it is not lazy at first use but at first

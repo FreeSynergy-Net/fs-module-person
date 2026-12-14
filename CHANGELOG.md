@@ -2,6 +2,17 @@
 
 Version = tag.
 
+## 0.6.4
+
+Additive (texts and tests; no rule changed). How "me" is born on a fresh install: by the first act of the person, never by the service.
+
+- The service binary still never makes "me" (F1, `serve.rs`; `ensure_me` stays for a linked root). The one way is the form `me` (declared since 1.0.0, in `catalog/forms.json` and the crate copy `data/forms.json`, identical), whose create entry is the command `me.create`. Its dialog title is now the text object `person.cmd.me-create`: "This is you" / "Das bist du" (en + de); the help says "the first act of the person". `me.create` keeps its rules: human only, owner only (`PersonRules`: a bot is refused `not-a-person`, a context for another person `not-the-owner`), no argument (nobody names an actor), a second call answers `me-exists` and writes nothing, the anchor says `core.human`. The name is not an argument of `me.create`; it is a profile (`person.profile.create` with `describes=me`).
+- The sentence a person sees when no "me" came (`no_me_message`) now says that "me" is made by the first act and tells the person to open the form "This is you" (start a program window). The docs of `client/waiting.rs` and `bootstrap.rs` say the same; they no longer claim the module makes "me" at its first start.
+- New test `tests/me_form.rs`: both catalog copies identical and the form bound to `me.create` with both languages; the first act births `core.human` once; the rules refuse a bot and a stranger.
+- Honest limit: the person stamp is the actor source (`OsUserIsPerson`, card C-1).
+- Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: "me" entsteht auf einer frischen Installation durch den ersten Akt der Person (die Form `me`, "Das bist du", Befehl `me.create`), nie durch den Dienst. Der Satz, den die Person ohne "me" sieht, sagt das und nennt die Form. Keine Regel geändert; neuer Test `tests/me_form.rs`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.6.3
 
 Additive. Person now PUBLISHES to its neighbours and names who may read it (fs-rpc 0.6.6 `ReaderList`), so a module that needs `person` (the group module) can read persons through a read link and not only redeem a proof.
