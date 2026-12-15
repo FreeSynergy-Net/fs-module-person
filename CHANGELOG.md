@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.7.1
+
+Pin-only patch (no code change). The `release` workflow of the tag v0.7.0 failed in the step "package module" (`fs-blueprint: commands.toml: command person.facts: unknown field seat_only`): the reusable workflows were pinned to fs-tool-release 75d96558, whose fs-blueprint predates `seat_only` (contract 0.7.0). All workflow pins now name fs-tool-release 8eff63f1 (fs-blueprint knows `seat_only`); semver.yml versions follow the manifest. The tag v0.7.0 stays as it is (a red run at a tag is never rerun); the module package comes from v0.7.1. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.7.0
 
 Working version, only lightly tested, may change. Breaking: the module is built on the 0.7.0 contract line (fs-interfaces, fs-module, fs-person-directory, fs-rpc, fs-kernel-rights, fs-kernel-service-kit and fs-kernel-service-shell, all 0.7.0). Written with AI help (Claude Sonnet 5.5, worker).
