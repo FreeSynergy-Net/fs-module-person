@@ -6,7 +6,7 @@
 #![allow(clippy::field_reassign_with_default)] // `Refusal` is `#[non_exhaustive]`: built by Default plus assignment
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_kernel_interfaces::module::{NamedKind, Refusal, Value};
+use fs_kernel_interfaces::module::{NamedKind, Refusal};
 
 /// Who the service says it is in `hello`.
 pub const PROVIDER: &str = "person";
@@ -81,20 +81,5 @@ pub(crate) fn birth_broken(e: &fs_objects::Error) -> Refusal {
             "the store of the module already has another owner",
         ),
         other => broken(other),
-    }
-}
-
-/// `me.create` takes nothing: any value (an `actor`, an `owner`, whatever) is refused with its reason, before anything is written.
-pub(crate) fn no_args(args: &[Value]) -> Result<(), Refusal> {
-    match args.first() {
-        None => Ok(()),
-        Some(a) => Err(refuse(
-            "bad-arguments",
-            400,
-            format!(
-                "unknown argument {:?}: {COMMAND_CREATE} takes none, nobody names an actor",
-                a.path
-            ),
-        )),
     }
 }
