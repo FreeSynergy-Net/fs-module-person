@@ -20,21 +20,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@8eff63f1195201368e3527a1b74cbd5b70cf97ad
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           cache-key: semver
       - name: semver fs-person
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@8eff63f1195201368e3527a1b74cbd5b70cf97ad
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-person
-          version: "0.7.1"
+          version: "0.7.2"
       - name: semver fs-person-service
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@8eff63f1195201368e3527a1b74cbd5b70cf97ad
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-person-service
-          version: "0.7.1"
+          version: "0.7.2"
       - name: semver fs-person-ai
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@8eff63f1195201368e3527a1b74cbd5b70cf97ad
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-person-ai
-          version: "0.7.1"
+          version: "0.7.2"
