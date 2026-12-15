@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.7.0
 
-Working version, only lightly tested, may change. Breaking: the module is built on the 0.7.0 contract line (fs-interfaces, fs-module, fs-person-directory 0.7.0; fs-rpc and the kit crates stay 0.6.x of the rpc repo's 0.7.0 line). Written with AI help (Claude Sonnet 5.5, worker).
+Working version, only lightly tested, may change. Breaking: the module is built on the 0.7.0 contract line (fs-interfaces, fs-module, fs-person-directory, fs-rpc, fs-kernel-rights, fs-kernel-service-kit and fs-kernel-service-shell, all 0.7.0). Written with AI help (Claude Sonnet 5.5, worker).
 
 - K2: a start NEVER births "me". `PersonCore::ensure_me`, `bootstrap.rs` and the birth in `build_over` are gone (also for a linked root that names a self caller): a start on an empty store leaves "me" missing, writes nothing (activity log: 0 entries) and the door answers as for any missing "me"; `me.create` WITH a name is the only birth (`Unit::birth` is used by it alone), which keeps the rules (human only, owner only) and makes "me" with its first profile. Reason: an unnamed "me" born at the start has no naming profile and made `group.create` refuse. Tests rewritten: `anchor_at_start`, `self_caller`, `start_value`, `actor_kind_unreadable`, `neighbours_linked` and the in-crate proofs/neighbour tests (they seed "me" before the start). Written with AI help (Claude Sonnet 5.5, worker).
 - `me.create` agrees with its declaration: `name` is required. A call without it where "me" does not exist yet is refused `name-required` (400) and writes nothing; where "me" exists it stays idempotent (`me-exists`, no refusal). (The start of a linked root no longer births either, see K2.) Written with AI help (Claude Sonnet 5.5, worker).
