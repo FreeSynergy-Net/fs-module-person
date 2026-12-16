@@ -9,7 +9,7 @@ use fs_lib_jscontact::card::{Address, EmailAddress, Map, Note, Organization, Pho
 use fs_objects::{Error, Result};
 
 use crate::fields::{address_text, name_text, shown_id};
-use crate::profile_write::{checked, name_of};
+use crate::profile_steps::{checked, name_of};
 use crate::shown_text::ShownText;
 use crate::{NewProfile, ProfilePatch};
 

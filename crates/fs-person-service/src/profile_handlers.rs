@@ -8,10 +8,11 @@ use fs_person::PersonRepo;
 
 use crate::commands::{
     COMMAND_DELETE, COMMAND_KIND_CHANGE, COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
-    choose, create, delete, update,
 };
 use crate::handler::Unit;
 use crate::kind_change::kind_change;
+use crate::me_choose::choose;
+use crate::write_commands::{create, delete, update};
 
 /// The handler of `person.profile.create`.
 pub(crate) struct ProfileCreate;

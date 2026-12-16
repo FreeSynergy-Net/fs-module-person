@@ -1,4 +1,5 @@
-//! The three write commands on profiles (and the name and arguments of the read `person.facts`): `person.profile.create`, `person.update`, `person.delete`.
+//! The names and arguments of the commands on profiles and the helpers they share (`person.profile.create`, `person.update`,
+//! `person.me.choose`, `person.delete`, and the read `person.facts`); the commands themselves are in `write_commands.rs` and `me_choose.rs`.
 //!
 //! Pattern: Command (one function per command over the port [`PersonRepo`]) + Adapter (the text values of the wire as a checked map,
 //! a failure of the store as a `Refusal`). Every value is text; an argument that is not named in `catalog/commands.json` or that comes
@@ -14,13 +15,10 @@ use std::collections::BTreeMap;
 
 use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
 use fs_objects::{By, ObjectId};
-use fs_person::{NewProfile, PersonRepo, Profile, ProfilePatch, Written};
+use fs_person::{PersonRepo, Profile};
 use fs_types::BasicValue as _;
 
-use crate::expect_slot::{conflict, expected};
 use crate::forms::{broken, refuse};
-use crate::limits::Limits;
-use crate::mine::describing_me;
 use crate::pages::profile_id;
 
 /// `person.profile.create`: a profile (a contact without an account); the answer is its id.
@@ -126,7 +124,7 @@ pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
 }
 
 /// `person.profile.create` is about the set: the new profile has no record yet.
-fn set_level(c: &Invocation) -> Result<(), Refusal> {
+pub(crate) fn set_level(c: &Invocation) -> Result<(), Refusal> {
     if c.record.as_deref().is_some_and(|r| !r.is_empty()) {
         return Err(bad(format!(
             "{} is about the set: `record` must be empty",
@@ -145,7 +143,7 @@ pub(crate) fn chosen(c: &Invocation) -> Result<ObjectId, Refusal> {
 }
 
 /// A write needs the store to have its owner: the anchor is born first (`me.create`, never a start).
-async fn needs_me<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
+pub(crate) async fn needs_me<R: PersonRepo + ?Sized>(repo: &R) -> Result<(), Refusal> {
     match repo.me().await.map_err(|e| broken(&e))? {
         Some(_) => Ok(()),
         None => Err(refuse(
@@ -188,175 +186,4 @@ pub(crate) fn made(profile: &Profile, text: &str) -> Applied {
     done.record = format!("urn:uuid:{}", profile.id);
     text.clone_into(&mut done.text);
     done
-}
-
-/// `person.profile.create`: `name` (required) and optional `email`, `phone`, `organization`, `title`, `address`, `describes` (only `me`).
-pub(crate) async fn create<R: PersonRepo + ?Sized>(
-    repo: &R,
-    cx: &Context,
-    c: &Invocation,
-) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &CREATE_ARGS)?;
-    set_level(c)?;
-    let name = got.remove("name").unwrap_or_default();
-    if name.trim().is_empty() {
-        return Err(bad("`name` is missing or empty"));
-    }
-    // `describes` is deprecated and takes NO value any more, "me" included: `person.profile.create` is not human only, so it must not be a
-    // way to become "me" (the person's own act is `me.create` and `person.me.choose`). An empty value is harmless.
-    if let Some(value) = got.remove("describes").filter(|v| !v.is_empty()) {
-        return Err(bad(format!(
-            "`describes` is deprecated and takes no value ({value:?}); the first profile of \"me\" is made by me.create, an existing one is chosen with {COMMAND_ME_CHOOSE}"
-        )));
-    }
-    let notes = notes_of(&mut got)?;
-    writable(repo)?;
-    needs_me(repo).await?;
-    let mut given = |field: &str| got.remove(field).filter(|t| !t.is_empty());
-    let new = NewProfile {
-        name,
-        email: given("email"),
-        phone: given("phone"),
-        organization: given("organization"),
-        title: given("title"),
-        address: given("address"),
-        notes,
-        describes: None,
-    };
-    let profile = repo
-        .create_profile(&by_of(cx), new)
-        .await
-        .map_err(|e| store_failed(&e))?;
-    Ok(made(&profile, "profile-created"))
-}
-
-/// The `notes` argument (if any), within the limit of the module's data (`data/limits.toml`, never above the floor of the code).
-fn notes_of(got: &mut BTreeMap<String, String>) -> Result<Option<String>, Refusal> {
-    let Some(text) = got.remove("notes") else {
-        return Ok(None);
-    };
-    Limits::shipped().check_notes(&text).map_err(bad)?;
-    Ok(Some(text))
-}
-
-/// `person.update`: the chosen record and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`, `notes`; an empty one but `name` removes it.
-pub(crate) async fn update<R: PersonRepo + ?Sized>(
-    repo: &R,
-    cx: &Context,
-    c: &Invocation,
-) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &UPDATE_ARGS)?;
-    let id = chosen(c)?;
-    writable(repo)?;
-    let expected = expected(c)?;
-    let patch = ProfilePatch {
-        name: got.remove("name"),
-        email: got.remove("email"),
-        phone: got.remove("phone"),
-        organization: got.remove("organization"),
-        title: got.remove("title"),
-        address: got.remove("address"),
-        notes: notes_of(&mut got)?,
-    };
-    if patch.is_empty() {
-        return Err(bad(
-            "the change names no field (name, email, phone, organization, title, address, notes)",
-        ));
-    }
-    if patch.name.as_deref().is_some_and(|n| n.trim().is_empty()) {
-        return Err(bad("`name` is empty: a profile needs a name"));
-    }
-    match repo
-        .update_profile(&by_of(cx), id, expected, patch)
-        .await
-        .map_err(|e| store_failed(&e))?
-    {
-        Written::Done(profile) => Ok(made(&profile, "profile-updated")),
-        Written::Stale(stale) => Err(conflict(&stale)),
-        _ => Err(no_profile(id)),
-    }
-}
-
-/// `person.me.choose`: the existing profile `id` is the one that describes "me". The person's own act (`human_only` in the
-/// declaration, the door refuses a bot, an AI seat and a run before this runs). Refused 422 `rejected` where ANOTHER profile already
-/// describes "me" (a move from one to the other is not offered: card in CHECKLIST.md); the same profile again answers as done and
-/// writes nothing. It takes no `expect`: the revision it writes against is the one it reads just now.
-pub(crate) async fn choose<R: PersonRepo + ?Sized>(
-    repo: &R,
-    cx: &Context,
-    c: &Invocation,
-) -> Result<Applied, Refusal> {
-    let mut got = text_args(&c.args, &CHOOSE_ARGS)?;
-    set_level(c)?;
-    let wanted = got.remove("id").unwrap_or_default();
-    if wanted.trim().is_empty() {
-        return Err(bad("`id` is missing: the profile that is me"));
-    }
-    let id = profile_id(wanted.trim())
-        .ok_or_else(|| bad("`id` is the id of a profile (urn:uuid:...)"))?;
-    writable(repo)?;
-    needs_me(repo).await?;
-    let me = repo
-        .me()
-        .await
-        .map_err(|e| broken(&e))?
-        .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
-    let profile = repo
-        .get(id)
-        .await
-        .map_err(|e| broken(&e))?
-        .ok_or_else(|| no_profile(id))?;
-    let describing = describing_me(repo).await?;
-    if describing.contains(&id) {
-        return Ok(made(&profile, "me-chosen"));
-    }
-    if !describing.is_empty() {
-        return Err(refuse(
-            "rejected",
-            422,
-            "a profile already describes \"me\": there is one profile of me; moving it to another is not offered yet",
-        ));
-    }
-    match repo
-        .describe_profile(&by_of(cx), id, profile.rev, &me)
-        .await
-        .map_err(|e| store_failed(&e))?
-    {
-        Written::Done(done) => Ok(made(&done, "me-chosen")),
-        Written::Stale(stale) => Err(conflict(&stale)),
-        _ => Err(no_profile(id)),
-    }
-}
-
-/// `person.delete`: the chosen record. "Me" is never deleted.
-pub(crate) async fn delete<R: PersonRepo + ?Sized>(
-    repo: &R,
-    cx: &Context,
-    c: &Invocation,
-) -> Result<Applied, Refusal> {
-    text_args(&c.args, &DELETE_ARGS)?;
-    let id = chosen(c)?;
-    writable(repo)?;
-    let expected = expected(c)?;
-    if let Some(me) = repo.me().await.map_err(|e| broken(&e))?
-        && me.id == id
-    {
-        return Err(refuse(
-            "rejected",
-            422,
-            "the one person of this installation (me) is never deleted",
-        ));
-    }
-    match repo
-        .delete_profile(&by_of(cx), id, expected)
-        .await
-        .map_err(|e| store_failed(&e))?
-    {
-        Written::Done(()) => {}
-        Written::Stale(stale) => return Err(conflict(&stale)),
-        _ => return Err(no_profile(id)),
-    }
-    let mut done = Applied::default();
-    "profile-deleted".clone_into(&mut done.text);
-    Ok(done)
 }

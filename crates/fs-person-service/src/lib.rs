@@ -37,6 +37,7 @@ mod kind_change;
 mod limits;
 #[cfg(feature = "maker")]
 mod maker;
+mod me_choose;
 mod me_create;
 mod mine;
 mod names;
@@ -63,6 +64,7 @@ mod seats;
 mod service;
 mod unmarked;
 mod viewer;
+mod write_commands;
 
 pub use ai_change::{
     AI_RENAME_ARGS, AI_SET_MODEL_ARGS, AI_SET_ROLE_ARGS, AI_SET_TRANSPORT_ARGS, COMMAND_AI_RENAME,

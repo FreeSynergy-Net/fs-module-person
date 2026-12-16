@@ -35,7 +35,7 @@ macro_rules! profile_ports {
                 by: &fs_objects::By,
                 new: crate::NewProfile,
             ) -> fs_objects::Result<crate::Profile> {
-                crate::profile_write::create_in(&self.0, by, new).await
+                crate::profile_steps::create_in(&self.0, by, new).await
             }
 
             async fn update_profile(
@@ -45,7 +45,7 @@ macro_rules! profile_ports {
                 expected: fs_types::Revision,
                 patch: crate::ProfilePatch,
             ) -> fs_objects::Result<crate::Written<crate::Profile>> {
-                crate::profile_write::update_in(&self.0, by, id, expected, patch).await
+                crate::profile_steps::update_in(&self.0, by, id, expected, patch).await
             }
 
             async fn delete_profile(
@@ -54,7 +54,7 @@ macro_rules! profile_ports {
                 id: fs_objects::ObjectId,
                 expected: fs_types::Revision,
             ) -> fs_objects::Result<crate::Written<()>> {
-                crate::profile_write::delete_in(&self.0, by, id, expected).await
+                crate::profile_steps::delete_in(&self.0, by, id, expected).await
             }
 
             async fn describe_profile(
@@ -64,7 +64,7 @@ macro_rules! profile_ports {
                 expected: fs_types::Revision,
                 whom: &crate::Anchor,
             ) -> fs_objects::Result<crate::Written<crate::Profile>> {
-                crate::profile_write::describe_in(&self.0, by, id, expected, whom).await
+                crate::profile_steps::describe_in(&self.0, by, id, expected, whom).await
             }
         }
     };
