@@ -52,21 +52,29 @@ async fn the_list_is_empty_and_offers_new() {
     });
 }
 
-/// `describes=me` as the first profile works and makes exactly one profile describing "me": a wrong rule would refuse the way out.
+/// `describes=me` is refused (the param is deprecated and takes no value: `person.profile.create` is not human only, so it must not be a way to become
+/// "me"), nothing is written; the way out of this state is `me.create` (the repair below) or `person.me.choose`.
 #[tokio::test(flavor = "current_thread")]
-async fn the_first_profile_may_describe_me() {
+async fn describes_me_is_refused_even_where_nobody_is_me() {
     profileless!(source, repo, {
         let made = create(source, &[("name", "Me Myself"), ("describes", "me")]).await;
-        assert!(!made.failed, "{made:?}");
-        assert_eq!(repo.count().await.unwrap(), 1);
-        let anchor = repo.me().await.unwrap().unwrap();
-        let p = repo.get(id_of(&made.record)).await.unwrap().unwrap();
-        assert_eq!(p.describes.as_deref(), Some(anchor.urn().as_str()));
-        assert_eq!(p.card.display_name(), "Me Myself");
-        // exactly one: a second one describing "me" is still refused
-        let again = create(source, &[("name", "Again"), ("describes", "me")]).await;
-        refused(&again, "form-source-rejected");
-        assert_eq!(repo.count().await.unwrap(), 1);
+        refused(&made, "form-source-bad-arguments");
+        assert!(made.detail.contains("person.me.choose"), "{made:?}");
+        assert_eq!(repo.count().await.unwrap(), 0, "the refused call wrote");
+        // an empty value is harmless
+        let ok = create(source, &[("name", "Contact"), ("describes", "")]).await;
+        assert!(!ok.failed, "{ok:?}");
+        let p = repo.get(id_of(&ok.record)).await.unwrap().unwrap();
+        assert_eq!(p.describes, None);
+        // the person's own act makes it me
+        let chosen = invoke(
+            source,
+            fs_person_service::COMMAND_ME_CHOOSE,
+            "",
+            &[("id", &ok.record)],
+        )
+        .await;
+        assert!(!chosen.failed, "{chosen:?}");
     });
 }
 

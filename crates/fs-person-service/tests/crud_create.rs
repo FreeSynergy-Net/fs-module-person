@@ -122,14 +122,14 @@ async fn update_without_a_record_is_refused_and_my_profile_stays() {
     });
 }
 
-/// `describes=me` twice: the second is refused when it is made (422 with the reason, not only later at `person.update`), and nothing is written.
+/// `describes=me` is refused (deprecated, takes no value), also where a profile of me exists, and nothing is written.
 #[tokio::test(flavor = "current_thread")]
 async fn a_second_profile_of_me_is_refused() {
     connected!(source, repo, {
         // the first profile of "me" is the one the birth made ("Ana")
         assert_eq!(repo.count().await.unwrap(), 1);
         let second = create(source, &[("name", "Me Again"), ("describes", "me")]).await;
-        refused(&second, "form-source-rejected");
+        refused(&second, "form-source-bad-arguments");
         assert_eq!(repo.count().await.unwrap(), 1, "the refused call wrote");
         // a contact without `describes` is still fine
         assert!(!create(source, &[("name", "Contact")]).await.failed);

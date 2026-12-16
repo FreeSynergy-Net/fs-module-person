@@ -203,6 +203,11 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
             for (answer, why) in [
                 (invoke(s, COMMAND_CREATE, "", &[]).await, "human-only"),
                 (create(s, &[("name", "Intruder")]).await, NOT_A_PERSON),
+                // `describes=me` is no way for a bot to become "me": refused, nothing written
+                (
+                    create(s, &[("name", "Intruder"), ("describes", "me")]).await,
+                    NOT_A_PERSON,
+                ),
                 (
                     invoke(s, COMMAND_UPDATE, &id, &[("name", "Hacked")]).await,
                     NOT_A_PERSON,

@@ -73,8 +73,8 @@ pub const KIND_CHANGE_ARGS: [&str; 2] = ["to", "reason"];
 /// The arguments `person.facts` takes: none, the person is the record.
 pub const FACTS_ARGS: [&str; 0] = [];
 
-/// The only value of `describes` that is taken: the profile then describes the one person of this installation. DEPRECATED
-/// (0.7.3): the param `describes` of `person.profile.create` stays as an alias; the way to say "this existing profile is me" is
+/// The old value of `describes`. DEPRECATED, and no longer taken (every value is refused, "me" included, since `person.profile.create`
+/// is not human only); the param stays so that an old caller gets the reason; the way to say "this existing profile is me" is
 /// `person.me.choose`, and the first profile of "me" is made by `me.create`.
 pub const DESCRIBES_ME: &str = "me";
 
@@ -202,29 +202,13 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
     if name.trim().is_empty() {
         return Err(bad("`name` is missing or empty"));
     }
-    let describes = match got.remove("describes").as_deref() {
-        None | Some("") => None,
-        Some(DESCRIBES_ME) => {
-            let me = repo
-                .me()
-                .await
-                .map_err(|e| broken(&e))?
-                .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
-            if !describing_me(repo).await?.is_empty() {
-                return Err(refuse(
-                    "rejected",
-                    422,
-                    "a profile already describes \"me\": change it (person.update) instead of making a second one",
-                ));
-            }
-            Some(me.urn())
-        }
-        Some(other) => {
-            return Err(bad(format!(
-                "`describes` is deprecated and takes only {DESCRIBES_ME:?}, not {other:?}; to say that an existing profile is me, use {COMMAND_ME_CHOOSE}"
-            )));
-        }
-    };
+    // `describes` is deprecated and takes NO value any more, "me" included: `person.profile.create` is not human only, so it must not be a
+    // way to become "me" (the person's own act is `me.create` and `person.me.choose`). An empty value is harmless.
+    if let Some(value) = got.remove("describes").filter(|v| !v.is_empty()) {
+        return Err(bad(format!(
+            "`describes` is deprecated and takes no value ({value:?}); the first profile of \"me\" is made by me.create, an existing one is chosen with {COMMAND_ME_CHOOSE}"
+        )));
+    }
     let notes = notes_of(&mut got)?;
     writable(repo)?;
     needs_me(repo).await?;
@@ -237,7 +221,7 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
         title: given("title"),
         address: given("address"),
         notes,
-        describes,
+        describes: None,
     };
     let profile = repo
         .create_profile(&by_of(cx), new)
@@ -334,7 +318,7 @@ pub(crate) async fn choose<R: PersonRepo + ?Sized>(
         ));
     }
     match repo
-        .describe_profile(&by_of(cx), id, profile.rev, me.urn())
+        .describe_profile(&by_of(cx), id, profile.rev, &me)
         .await
         .map_err(|e| store_failed(&e))?
     {

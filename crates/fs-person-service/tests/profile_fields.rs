@@ -85,24 +85,27 @@ async fn choosing_the_profile_of_me() {
     });
 }
 
-/// The deprecated text `describes`: "me" still works where nobody is me yet, is refused where somebody is, and any other text is
-/// refused with a text that says it is deprecated and names the new command.
+/// The deprecated `describes` takes no value: "me" and any other text are refused (400, with a text that names `person.me.choose`),
+/// also right after the profile of me was deleted (the case a bypass of the human-only `person.me.choose` would use); nothing is
+/// written. An empty value is harmless.
 #[tokio::test(flavor = "current_thread")]
-async fn the_deprecated_describes_alias() {
+async fn the_deprecated_describes_takes_no_value() {
     connected!(source, repo, {
-        let foo = create(source, &[("name", "Foo"), ("describes", "foo")]).await;
-        refused(&foo, "form-source-bad-arguments");
-        assert!(foo.detail.contains("deprecated"), "{foo:?}");
-        assert!(foo.detail.contains("person.me.choose"), "{foo:?}");
-        let second = create(source, &[("name", "Me2"), ("describes", "me")]).await;
-        refused(&second, "form-source-rejected");
         let ana = repo.page(0, 10).await.unwrap().remove(0);
         let gone = delete(source, &repo, &format!("urn:uuid:{}", ana.id), &[]).await;
         assert!(!gone.failed, "{gone:?}");
-        let me = create(source, &[("name", "Me2"), ("describes", "me")]).await;
-        assert!(!me.failed, "{me:?}");
-        let made = repo.get(id_of(&me.record)).await.unwrap().unwrap();
-        assert!(made.describes.is_some());
+        let before = repo.count().await.unwrap();
+        for value in ["foo", "me", "urn:uuid:01900000-0000-7000-8000-0000000000ff"] {
+            let a = create(source, &[("name", "Foo"), ("describes", value)]).await;
+            refused(&a, "form-source-bad-arguments");
+            assert!(a.detail.contains("deprecated"), "{a:?}");
+            assert!(a.detail.contains("person.me.choose"), "{a:?}");
+        }
+        assert_eq!(repo.count().await.unwrap(), before, "a refused call wrote");
+        let me = repo.me().await.unwrap().unwrap();
+        assert_eq!(me.profiles(&*repo).await.unwrap().len(), 0);
+        let empty = create(source, &[("name", "Foo"), ("describes", "")]).await;
+        assert!(!empty.failed, "{empty:?}");
     });
 }
 

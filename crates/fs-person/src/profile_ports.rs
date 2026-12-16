@@ -62,7 +62,7 @@ macro_rules! profile_ports {
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
                 expected: fs_types::Revision,
-                whom: String,
+                whom: &crate::Anchor,
             ) -> fs_objects::Result<crate::Written<crate::Profile>> {
                 crate::profile_write::describe_in(&self.0, by, id, expected, whom).await
             }

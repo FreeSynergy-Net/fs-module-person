@@ -13,11 +13,11 @@ use fs_objects::{
 };
 use fs_types::Revision;
 
-use crate::Profile;
 use crate::marks::{keep_marks, mark_envelope};
 use crate::profile::{CONTENT_TYPE, TYPE};
 use crate::profile_patch::{apply, fill_new};
 use crate::written::{Stale, Written};
+use crate::{Anchor, Profile};
 
 /// What a new profile (a contact without an account) is made of.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -120,8 +120,8 @@ pub trait ProfileWrite: Send + Sync {
         expected: Revision,
     ) -> Result<Written<()>>;
 
-    /// Make the existing profile `id`, which the caller read at revision `expected`, the one that describes the person `whom` (an IRI
-    /// such as `urn:uuid:...`: `Profile.describes` of the envelope; the card is not touched). It does not check that no other profile
+    /// Make the existing profile `id`, which the caller read at revision `expected`, the one that describes the person `whom` (the anchor; its IRI is
+    /// `Profile.describes` of the envelope; the card is not touched). It does not check that no other profile
     /// describes that person: that is the rule of the caller. New in 0.7.3, with a default that refuses, so an adapter written
     /// before it stays valid.
     ///
@@ -132,7 +132,7 @@ pub trait ProfileWrite: Send + Sync {
         by: &By,
         id: ObjectId,
         expected: Revision,
-        whom: String,
+        whom: &Anchor,
     ) -> Result<Written<Profile>> {
         let _ = (by, id, expected, whom);
         Err(Error::Invalid(
@@ -168,7 +168,7 @@ impl<R: ProfileWrite + ?Sized> ProfileWrite for &R {
         by: &By,
         id: ObjectId,
         expected: Revision,
-        whom: String,
+        whom: &Anchor,
     ) -> Result<Written<Profile>> {
         (**self).describe_profile(by, id, expected, whom).await
     }
@@ -330,7 +330,7 @@ pub(crate) async fn describe_in<S: Store + ?Sized>(
     by: &By,
     id: ObjectId,
     expected: Revision,
-    whom: String,
+    whom: &Anchor,
 ) -> Result<Written<Profile>> {
     let Some(mut object) = store.get(id).await? else {
         return Ok(Written::Unknown);
@@ -338,7 +338,7 @@ pub(crate) async fn describe_in<S: Store + ?Sized>(
     if object.envelope.object_type != TYPE {
         return Ok(Written::Unknown);
     }
-    object.envelope.describes = Some(whom);
+    object.envelope.describes = Some(whom.urn());
     let changed = Profile::from_object(&object)?;
     let write = Write::Put {
         expect: Some(expected.0),
