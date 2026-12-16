@@ -34,6 +34,7 @@ mod feed;
 mod forms;
 mod handler;
 mod kind_change;
+mod limits;
 #[cfg(feature = "maker")]
 mod maker;
 mod me_create;
@@ -78,8 +79,9 @@ pub use client::{
 #[allow(deprecated, reason = "re-exported until 0.7.0")]
 pub use client::{NOT_SET_UP_CODE, NotSetUp, Pending, installation_owner_late};
 pub use commands::{
-    COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
-    CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS, KIND_CHANGE_ARGS, UPDATE_ARGS,
+    CHOOSE_ARGS, COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_ME_CHOOSE,
+    COMMAND_PROFILE_CREATE, COMMAND_UPDATE, CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS,
+    KIND_CHANGE_ARGS, UPDATE_ARGS,
 };
 pub use core::PersonCore;
 pub use forms::{
@@ -87,6 +89,7 @@ pub use forms::{
     LEVEL, PAGE_MAX, PROVIDER, SCOPE_ALL,
 };
 pub use handler::Unit;
+pub use limits::{Limits, LimitsProblem, NOTES_HARD_MAX_BYTES};
 #[cfg(feature = "maker")]
 pub use maker::{PersonMaker, maker};
 pub use names::{PROGRAM, SAMPLE_PROGRAM, socket_program};

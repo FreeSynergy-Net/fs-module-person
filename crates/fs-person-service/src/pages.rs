@@ -22,12 +22,13 @@ use fs_person::{Anchor, PROFILE, PersonRepo, Profile, list_page, list_total};
 use fs_person_ai::AiCatalogs;
 
 use crate::ai_form::{AiChoicesForm, AiSettingsForm};
-use crate::commands::{COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
+use crate::commands::{COMMAND_DELETE, COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE};
 use crate::facts_form::FactsForm;
 use crate::forms::{
     FORM_AI_CHOICES, FORM_AI_SETTINGS, FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, KIND_AI_CHOICE,
     KIND_PERSON, KIND_PERSON_FACTS, PAGE_MAX, SCOPE_ALL, broken, refuse,
 };
+use crate::mine::describing_me;
 use crate::people::{PeopleForm, PersonForm};
 use crate::rows::{me_record, profile_record, profile_records, put_mark};
 use crate::unmarked::Unmarked;
@@ -174,6 +175,7 @@ async fn rows_page<R: PersonRepo + ?Sized>(repo: &R, q: &PageQuery) -> Result<Pa
     page.records = profile_records(&listing.profiles, me.as_ref());
     mark(repo, &listing.profiles, &mut page.records).await?;
     offer(repo, &mut page);
+    offer_choice(repo, &mut page).await?;
     page.total = u64::try_from(total).ok();
     page.next = listing.next.map(|n| n.to_string()).unwrap_or_default();
     Ok(page)
@@ -202,6 +204,21 @@ fn offer<R: PersonRepo + ?Sized>(repo: &R, page: &mut Page) {
     for record in &mut page.records {
         record.may = vec![COMMAND_UPDATE.to_owned(), COMMAND_DELETE.to_owned()];
     }
+}
+
+/// `person.me.choose` on every profile, but only while no profile describes "me" (the module's fact "nobody describes me", told through what it offers: a declared form has no field for it, and the contract has no field state). The wrapper
+/// strikes it for whoever may not (it is the person's own act).
+async fn offer_choice<R: PersonRepo + ?Sized>(repo: &R, page: &mut Page) -> Result<(), Refusal> {
+    if repo.is_sample() || page.records.is_empty() || !describing_me(repo).await?.is_empty() {
+        return Ok(());
+    }
+    if repo.me().await.map_err(|e| broken(&e))?.is_none() {
+        return Ok(());
+    }
+    for record in &mut page.records {
+        record.may.push(COMMAND_ME_CHOOSE.to_owned());
+    }
+    Ok(())
 }
 
 /// The id a scope names: `urn:uuid:<uuid>` (as in the rows) or the bare UUID.
@@ -241,6 +258,7 @@ async fn record_page<R: PersonRepo + ?Sized>(repo: &R, scope: &str) -> Result<Pa
         .collect();
     mark(repo, found.as_slice(), &mut page.records).await?;
     offer(repo, &mut page);
+    offer_choice(repo, &mut page).await?;
     page.total = Some(u64::from(!page.records.is_empty()));
     Ok(page)
 }

@@ -56,6 +56,16 @@ macro_rules! profile_ports {
             ) -> fs_objects::Result<crate::Written<()>> {
                 crate::profile_write::delete_in(&self.0, by, id, expected).await
             }
+
+            async fn describe_profile(
+                &self,
+                by: &fs_objects::By,
+                id: fs_objects::ObjectId,
+                expected: fs_types::Revision,
+                whom: String,
+            ) -> fs_objects::Result<crate::Written<crate::Profile>> {
+                crate::profile_write::describe_in(&self.0, by, id, expected, whom).await
+            }
         }
     };
 }

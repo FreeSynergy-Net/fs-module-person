@@ -1,0 +1,3 @@
+# The limits of the module as data (the shipped default). A value above the hard ceiling of the code is refused with the whole file.
+# notes-bytes: the most bytes of the notes of one profile (RFC 9553 `notes`, one free text).
+notes-bytes = 20000

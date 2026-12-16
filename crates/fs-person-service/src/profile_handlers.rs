@@ -7,8 +7,8 @@ use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_person::PersonRepo;
 
 use crate::commands::{
-    COMMAND_DELETE, COMMAND_KIND_CHANGE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, create, delete,
-    update,
+    COMMAND_DELETE, COMMAND_KIND_CHANGE, COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
+    choose, create, delete, update,
 };
 use crate::handler::Unit;
 use crate::kind_change::kind_change;
@@ -78,5 +78,22 @@ impl<R: PersonRepo + 'static> Handler<Unit<R>> for KindChange {
         let (repo, who) = (unit.repo.clone(), sent.who().clone());
         let what = sent.command().what.clone();
         Box::pin(unit.to_end(async move { kind_change(&*repo, &who, &what).await }))
+    }
+}
+
+/// The handler of `person.me.choose`.
+pub(crate) struct MeChoose;
+
+impl Keyed for MeChoose {
+    fn key(&self) -> &str {
+        COMMAND_ME_CHOOSE
+    }
+}
+
+impl<R: PersonRepo + 'static> Handler<Unit<R>> for MeChoose {
+    fn run<'a>(&'a self, unit: &'a Unit<R>, sent: &'a Stamped) -> Reply<'a, Applied> {
+        let (repo, who) = (unit.repo.clone(), sent.who().clone());
+        let what = sent.command().what.clone();
+        Box::pin(unit.to_end(async move { choose(&*repo, &who, &what).await }))
     }
 }

@@ -34,6 +34,8 @@ pub struct NewProfile {
     pub title: Option<String>,
     /// One postal address as one text (RFC 9553 `addresses`, `full`), if given.
     pub address: Option<String>,
+    /// The notes of the card (RFC 9553 `notes`), one free multi-line text, if given.
+    pub notes: Option<String>,
     /// Whom the profile describes (an IRI such as `urn:uuid:...`), or `None` for a written-down contact.
     pub describes: Option<String>,
 }
@@ -65,6 +67,8 @@ pub struct ProfilePatch {
     pub title: Option<String>,
     /// The new first postal address (one text); empty = remove it.
     pub address: Option<String>,
+    /// The new first note (RFC 9553 `notes`, one multi-line text); empty = remove it.
+    pub notes: Option<String>,
 }
 
 impl ProfilePatch {
@@ -77,6 +81,7 @@ impl ProfilePatch {
             && self.organization.is_none()
             && self.title.is_none()
             && self.address.is_none()
+            && self.notes.is_none()
     }
 }
 
@@ -114,6 +119,26 @@ pub trait ProfileWrite: Send + Sync {
         id: ObjectId,
         expected: Revision,
     ) -> Result<Written<()>>;
+
+    /// Make the existing profile `id`, which the caller read at revision `expected`, the one that describes the person `whom` (an IRI
+    /// such as `urn:uuid:...`: `Profile.describes` of the envelope; the card is not touched). It does not check that no other profile
+    /// describes that person: that is the rule of the caller. New in 0.7.3, with a default that refuses, so an adapter written
+    /// before it stays valid.
+    ///
+    /// # Errors
+    /// `Invalid` where the repository cannot do it (the default); the store fails.
+    async fn describe_profile(
+        &self,
+        by: &By,
+        id: ObjectId,
+        expected: Revision,
+        whom: String,
+    ) -> Result<Written<Profile>> {
+        let _ = (by, id, expected, whom);
+        Err(Error::Invalid(
+            "this repository cannot say whom a profile describes".into(),
+        ))
+    }
 }
 
 #[async_trait]
@@ -137,6 +162,15 @@ impl<R: ProfileWrite + ?Sized> ProfileWrite for &R {
         expected: Revision,
     ) -> Result<Written<()>> {
         (**self).delete_profile(by, id, expected).await
+    }
+    async fn describe_profile(
+        &self,
+        by: &By,
+        id: ObjectId,
+        expected: Revision,
+        whom: String,
+    ) -> Result<Written<Profile>> {
+        (**self).describe_profile(by, id, expected, whom).await
     }
 }
 
@@ -288,5 +322,35 @@ pub(crate) async fn delete_in<S: Store + ?Sized>(
             }
         }
         _ => Ok(Written::Unknown),
+    }
+}
+
+pub(crate) async fn describe_in<S: Store + ?Sized>(
+    store: &S,
+    by: &By,
+    id: ObjectId,
+    expected: Revision,
+    whom: String,
+) -> Result<Written<Profile>> {
+    let Some(mut object) = store.get(id).await? else {
+        return Ok(Written::Unknown);
+    };
+    if object.envelope.object_type != TYPE {
+        return Ok(Written::Unknown);
+    }
+    object.envelope.describes = Some(whom);
+    let changed = Profile::from_object(&object)?;
+    let write = Write::Put {
+        expect: Some(expected.0),
+        object,
+    };
+    match answer(store.write_by(by, vec![write]).await?)? {
+        Answer::Recorded(head) => Ok(Written::Done(Profile {
+            rev: Revision(head.revision),
+            ..changed
+        })),
+        Answer::Clash(by, paths) => Ok(stale_of(store, id, by, paths)
+            .await?
+            .map_or(Written::Unknown, |stale| Written::Stale(Box::new(stale)))),
     }
 }

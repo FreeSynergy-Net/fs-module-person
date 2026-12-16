@@ -4,6 +4,12 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 
 ## Open
 
+- [ ] Move "me" between profiles: `person.me.choose` refuses (422 `rejected`) while another profile describes me; an ATOMIC move (the old profile loses the link and the new one gets it in one write, human only) is a new command, not built.
+- [ ] Capability list: `person.me.choose` is not on the capability list of fs-kernel-interfaces 0.7.0 (a foreign crate); ask for it there (card in fs-kernel-interfaces), then take it out of `AWAITING_THE_LIST` in `tests/commands_known.rs`.
+- [ ] Field state for forms: the contract has no per-field state "shown / not shown, with a reason" (`HiddenReason` is only `NoRight`/`Sensitive`, and a command dialog has no record), and a declared form (`me@1.0.0`) takes no extra value (conformance rule "value paths are declared fields"). The module tells the fact "nobody describes me" through `may` (`person.me.choose` is on a profile's record only then); a host that wants to hide the deprecated `describes` param of `person.profile.create` needs a field state or a fact field in fs-kernel-interfaces (card there).
+- [ ] fs-lib-jscontact: a builder `Card::add_note` (like `add_email`); the module builds the note itself in one function (`profile_patch.rs`, `put_notes`) until it exists.
+- [ ] `describes` text param of `person.profile.create`: deprecated alias (takes only "me"); remove it in the next breaking release (the catalog format has no deprecation field, the hint text says it).
+- [ ] Refusal texts: the details of refusals are English strings in code (the module's way so far); a text catalog for refusals (en + de, by name) is not built.
 - [ ] AI actor identity: an AI actor is a card marked `core.ai` without an account; link it to its real account (SCIM/Kanidm) so `person.facts` answers `agent=yes` for the account, and move the holder check to the account kind (AK-7).
 - [ ] AI settings: `person.ai.create` writes card, mark and settings as three writes (best-effort cleanup); make them one `write_by` unit once the store port allows a mixed unit; also a model/transport pairing rule (a model of a provider only on a transport that serves it) as data.
 - [ ] AI holder accept: `person.ai.create` accepts only the caller as holder; a holder other than the caller must become pending until that holder accepts (holder-accept step), before V1.

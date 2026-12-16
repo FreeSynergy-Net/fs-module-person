@@ -5,7 +5,7 @@
 //! entries, and entries without a text, stay as they are. Deviation: none.
 
 use fs_lib_jscontact::Card;
-use fs_lib_jscontact::card::{Address, EmailAddress, Map, Organization, Phone, Title};
+use fs_lib_jscontact::card::{Address, EmailAddress, Map, Note, Organization, Phone, Title};
 use fs_objects::{Error, Result};
 
 use crate::fields::{address_text, name_text, shown_id};
@@ -37,6 +37,15 @@ fn add_address(card: &mut Card, text: &str) {
     address.type_ = Some("Address".into());
     address.full = Some(text.to_owned());
     card.addresses.insert(id, address);
+}
+
+/// Adds a note under the next free id.
+fn add_note(card: &mut Card, text: &str) {
+    let id = next_id(&card.notes, "n");
+    let mut note = Note::default();
+    note.type_ = Some("Note".into());
+    text.clone_into(&mut note.note);
+    card.notes.insert(id, note);
 }
 
 /// Sets the shown entry of `field` to `text`, makes one if none is shown, removes it if `text` is empty.
@@ -172,6 +181,20 @@ fn put_address(card: &mut Card, text: &str) {
     );
 }
 
+/// The ONE statement of how the notes of the module are the notes of the card (RFC 9553 `notes`, a map of `Note`): the notes
+/// field is the `note` text of the SHOWN note (the same entry the forms show first, `fields.rs`); an empty text removes it; further
+/// notes stay as they are. The text keeps its line breaks (only the ends are trimmed).
+fn put_notes(card: &mut Card, text: &str) {
+    set_shown(
+        card,
+        "notes",
+        |c| &mut c.notes,
+        text,
+        |n: &mut Note, t| t.clone_into(&mut n.note),
+        add_note,
+    );
+}
+
 /// Sets the name as one text. The name the forms show (`name_text`), sent back, changes nothing: it keeps its parts.
 fn put_name(card: &mut Card, text: &str) {
     if name_text(card).is_some_and(|shown| ShownText::new(&shown).is_sent_back(text)) {
@@ -183,13 +206,14 @@ fn put_name(card: &mut Card, text: &str) {
 }
 
 /// Puts every given text with the rule of its field; the ONE list of the fields that are the shown entry of a map.
-fn put_firsts(card: &mut Card, fields: [&Option<String>; 5]) {
+fn put_firsts(card: &mut Card, fields: [&Option<String>; 6]) {
     let puts = [
         put_email,
         put_phone,
         put_organization,
         put_title,
         put_address,
+        put_notes,
     ];
     for (text, put) in fields.into_iter().zip(puts) {
         if let Some(text) = text {
@@ -208,6 +232,7 @@ pub(crate) fn fill_new(card: &mut Card, new: &NewProfile) {
             &new.organization,
             &new.title,
             &new.address,
+            &new.notes,
         ],
     );
 }
@@ -226,6 +251,7 @@ pub(crate) fn apply(card: &mut Card, patch: &ProfilePatch, now: &str) -> Result<
             &patch.organization,
             &patch.title,
             &patch.address,
+            &patch.notes,
         ],
     );
     card.updated = Some(now.to_owned());

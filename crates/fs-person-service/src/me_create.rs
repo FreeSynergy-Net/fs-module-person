@@ -85,6 +85,7 @@ impl<R: PersonRepo + 'static> Unit<R> {
             organization: None,
             title: None,
             address: None,
+            notes: None,
             describes: Some(me.clone()),
         };
         self.repo

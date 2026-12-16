@@ -47,6 +47,7 @@ fn every_command_has_a_title_and_an_access() {
         ("me.create", "write"),
         ("person.profile.create", "write"),
         ("person.update", "write"),
+        ("person.me.choose", "write"),
         ("person.delete", "delete"),
         ("actor.kind.change", "write"),
         ("person.facts", "read"),
@@ -107,10 +108,10 @@ fn only_what_the_service_does_is_declared() {
         for p in c["params"].as_array().into_iter().flatten() {
             // one value per name: the service refuses a name twice, so nothing repeats; every value is text but a `limit`
             assert!(p.get("repeats").is_none(), "{p}");
-            let want = if p["path"] == "limit" {
-                "number"
-            } else {
-                "text"
+            let want = match p["path"].as_str().unwrap() {
+                "limit" => "number",
+                "notes" => "multiline",
+                _ => "text",
             };
             assert_eq!(p["type"], want, "{p}");
         }
@@ -181,10 +182,10 @@ fn a_group_is_one_run_of_the_order() {
     }
 }
 
-/// On what a command works: `me.create` and `person.profile.create` are about the set, `person.update` and `person.delete`
+/// On what a command works: `me.create`, `person.profile.create` and `person.me.choose` (it names its profile in `id`) are about the set, `person.update` and `person.delete`
 /// about one profile (`commands.rs`: the chosen record).
 fn kind_of(key: &str) -> CommandKind {
-    if key.ends_with(".create") {
+    if key.ends_with(".create") || key == "person.me.choose" {
         CommandKind::Set
     } else {
         CommandKind::Record
@@ -202,6 +203,7 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
             "me.create",
             "person.profile.create",
             "person.update",
+            "person.me.choose",
             "person.delete",
             "actor.kind.change",
             "person.facts",
@@ -231,7 +233,11 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         let (mut last, mut group) = (0.0, None::<&str>);
         let mut seen = BTreeSet::new();
         for p in &c.params {
-            let word = if p.name == "limit" { "number" } else { "text" };
+            let word = match p.name.as_str() {
+                "limit" => "number",
+                "notes" => "multiline",
+                _ => "text",
+            };
             assert_eq!(p.kind, Some(ParamKind::from_word(word)), "{}", p.name);
             assert!(!p.repeats && p.choices.is_empty() && p.default.is_empty());
             assert!(

@@ -22,6 +22,21 @@ fn keys() -> Vec<String> {
         .collect()
 }
 
+/// Keys the module declares that the capability list of the pinned fs-kernel-interfaces (0.7.0, a foreign crate that is not
+/// changed here) does not name yet: a card in CHECKLIST.md asks for them. The list may only get shorter; the next test turns red
+/// the day the list names one, so the entry is removed then.
+const AWAITING_THE_LIST: [&str; 1] = ["person.me.choose"];
+
+#[test]
+fn the_keys_that_await_the_list_are_still_unknown_to_it() {
+    for key in AWAITING_THE_LIST {
+        assert!(
+            !is_known(key),
+            "`{key}` is on the list now: take it out of AWAITING_THE_LIST"
+        );
+    }
+}
+
 #[test]
 fn every_command_key_is_on_the_capability_list() {
     let keys = keys();
@@ -32,7 +47,7 @@ fn every_command_key_is_on_the_capability_list() {
             "`{key}` is not a well-formed capability name"
         );
         assert!(
-            is_known(key),
+            is_known(key) || AWAITING_THE_LIST.contains(&key.as_str()),
             "`{key}` is not on the capability list of fs-kernel-interfaces"
         );
     }

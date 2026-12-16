@@ -29,8 +29,8 @@ use fs_kernel_interfaces::object::{
 };
 use fs_person::{Anchor, ProfileRepo};
 use fs_person_service::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE, FORM_ME, FORM_RECORD,
-    FORM_ROWS, FORM_TILES, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
+    FORM_ME, FORM_RECORD, FORM_ROWS, FORM_TILES, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore,
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
@@ -39,12 +39,13 @@ use fs_types::{CommandKey, PersonRef, Utc};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 
-const KEYS: [&str; 5] = [
+const KEYS: [&str; 6] = [
     READ_COMMAND,
     COMMAND_CREATE,
     COMMAND_PROFILE_CREATE,
     COMMAND_UPDATE,
     COMMAND_DELETE,
+    COMMAND_ME_CHOOSE,
 ];
 
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
@@ -207,6 +208,11 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
                     NOT_A_PERSON,
                 ),
                 (invoke(s, COMMAND_DELETE, &id, &[]).await, "human-only"),
+                // the choice of "who I am" is the person's own act: a bot whose run permits it is refused by the declaration
+                (
+                    invoke(s, COMMAND_ME_CHOOSE, "", &[("id", &id)]).await,
+                    "human-only",
+                ),
             ] {
                 assert!(answer.failed, "{answer:?}");
                 assert_eq!(answer.kind, "form-source-forbidden");

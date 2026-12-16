@@ -1,5 +1,5 @@
 # Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-person-service/data/commands.json is the embedded copy.
-# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create` and `person.delete` (they cannot be taken back); for all commands PersonRules refuse every non-person.
+# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create`, `person.me.choose` and `person.delete` (they cannot be taken back or change who the person is); for all commands PersonRules refuse every non-person.
 module = "person"
 contract = "person"
 contract_version = "0.0.5"
@@ -32,7 +32,7 @@ activity = "Create"
 call = "FormSource.invoke"
 label = "person.cmd.profile-create"
 access = "write"
-help = { topic = "person-profile-create", text = { en = "Create a profile, a contact card without an account (a profile is never a person). The name is required; e-mail, phone, organization, title and address (one text) are optional, one value each; describes=me makes it the profile of the one person of this installation. The answer is the id of the new profile (urn:uuid:...). Who may call is the owner, the same as for me.create.", de = "Legt ein Profil an, eine Kontaktkarte ohne Konto (ein Profil ist nie eine Person). Der Name ist Pflicht; E-Mail, Telefon, Organisation, Titel und Adresse (ein Text) sind frei, je ein Wert; describes=me macht es zum Profil der einen Person dieser Installation. Die Antwort ist die Id des neuen Profils (urn:uuid:...). Rufen darf der Eigentuemer, wie bei me.create." } }
+help = { topic = "person-profile-create", text = { en = "Create a profile, a contact card without an account (a profile is never a person). The name is required; e-mail, phone, organization, title and address (one text) are optional, one value each; `notes` is one free multi-line text (RFC 9553 notes; the most bytes is data of the module, `limits.toml`). The param `describes` is DEPRECATED: it takes only \"me\" (the profile of the one person of this installation, refused where another profile already is) and any other text is refused; to say that an EXISTING profile is me use person.me.choose (the first profile of me is made by me.create). The answer is the id of the new profile (urn:uuid:...). Who may call is the owner, the same as for me.create.", de = "Legt ein Profil an, eine Kontaktkarte ohne Konto (ein Profil ist nie eine Person). Der Name ist Pflicht; E-Mail, Telefon, Organisation, Titel und Adresse (ein Text) sind frei, je ein Wert; `notes` ist ein freier mehrzeiliger Text (RFC 9553 notes; die groesste Laenge in Bytes ist Daten des Moduls, `limits.toml`). Der Parameter `describes` ist VERALTET: er nimmt nur \"me\" (das Profil der einen Person dieser Installation, abgelehnt wo schon ein anderes Profil es ist), jeder andere Text wird abgelehnt; um zu sagen, dass ein BESTEHENDES Profil ich ist, nimm person.me.choose (das erste Profil von me macht me.create). Die Antwort ist die Id des neuen Profils (urn:uuid:...). Rufen darf der Eigentuemer, wie bei me.create." } }
 
 [[commands.params]]
 path = "name"
@@ -89,11 +89,20 @@ hint = "person.hint.address"
 order = 6
 
 [[commands.params]]
+path = "notes"
+type = "multiline"
+group = "person.group.notes"
+label = "person.param.notes"
+hint = "person.hint.notes"
+order = 7
+
+# DEPRECATED (0.7.3): kept as an alias, it takes only "me"; the catalog format has no deprecation field, the hint says it. Use person.me.choose.
+[[commands.params]]
 path = "describes"
 type = "text"
 label = "person.describes"
 hint = "person.hint.describes"
-order = 7
+order = 8
 
 [[commands]]
 capability = "person.update"
@@ -103,7 +112,7 @@ call = "FormSource.invoke"
 label = "person.cmd.update"
 access = "write"
 expect = "required"
-help = { topic = "person-update", text = { en = "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title or address removes it (only the first of each is the field here); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `expect` is refused. At least one field is needed, so send only the fields that changed. The sample data is read only.", de = "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel oder eine leere Adresse entfernt sie (hier ist nur die jeweils erste das Feld); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `expect` wird abgelehnt. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
+help = { topic = "person-update", text = { en = "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title, address or notes removes it (only the first of each is the field here; `notes` is one multi-line text); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `expect` is refused. At least one field is needed, so send only the fields that changed. The sample data is read only.", de = "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel, eine leere Adresse oder leere Notizen entfernt sie (hier ist nur die jeweils erste das Feld; `notes` ist ein mehrzeiliger Text); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `expect` wird abgelehnt. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar." } }
 
 [[commands.params]]
 path = "name"
@@ -157,6 +166,32 @@ group = "person.group.address"
 label = "person.param.address"
 hint = "person.hint.update-address"
 order = 6
+
+[[commands.params]]
+path = "notes"
+type = "multiline"
+group = "person.group.notes"
+label = "person.param.notes"
+hint = "person.hint.update-notes"
+order = 7
+
+[[commands]]
+capability = "person.me.choose"
+object = "Profile"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.me-choose"
+access = "write"
+help = { topic = "person-me-choose", text = { en = "Say that an EXISTING profile is me: the profile `id` (urn:uuid:...) becomes the profile that describes the one person of this installation. It is the person's own act (a bot, an AI seat and a run are refused by the door). Refused 422 `rejected` where ANOTHER profile already describes me (there is one profile of me; moving it from one profile to another is not offered yet); the same profile again answers as done and writes nothing. `me.create` makes the first profile of me; this command is for the case that no profile describes me any more (for example after it was deleted). The module offers this command on a profile (in the `may` of its record) only while no profile describes me. The sample data is read only.", de = "Sagt, dass ein BESTEHENDES Profil ich ist: das Profil `id` (urn:uuid:...) wird das Profil, das die eine Person dieser Installation beschreibt. Das ist der eigene Akt der Person (ein Bot, ein KI-Platz und ein Lauf werden von der Tuer abgelehnt). Abgelehnt mit 422 `rejected`, wo schon ein ANDERES Profil mich beschreibt (es gibt ein Profil von mir; es von einem Profil zum anderen zu verschieben wird noch nicht angeboten); dasselbe Profil noch einmal antwortet als erledigt und schreibt nichts. `me.create` macht das erste Profil von mir; dieser Befehl ist fuer den Fall, dass kein Profil mich mehr beschreibt (zum Beispiel nach dem Loeschen). Das Modul bietet diesen Befehl an einem Profil (im `may` seines Eintrags) nur an, solange kein Profil mich beschreibt. Die Beispieldaten sind nur lesbar." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+required = true
+label = "person.param.me-choose-id"
+hint = "person.hint.me-choose-id"
+order = 1
 
 [[commands]]
 capability = "person.delete"

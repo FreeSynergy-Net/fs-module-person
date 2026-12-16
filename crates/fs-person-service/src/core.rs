@@ -30,7 +30,7 @@ use fs_rpc::handled::Parts;
 use fs_types::Utc;
 
 use crate::ai_create::COMMAND_AI_CREATE;
-use crate::commands::COMMAND_PROFILE_CREATE;
+use crate::commands::{COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE};
 use crate::feed::Written;
 use crate::forms::{COMMAND_CREATE, LEVEL, PROVIDER, broken, refuse};
 use crate::handler::{Unit, handlers};
@@ -61,7 +61,11 @@ pub struct PersonCore<R> {
 fn declared() -> Declaration {
     // the commands on the whole set (the two creates) are `Set`, every other one works on one record: `expect: required` is for a record only
     let commands = read_commands(include_str!("../data/commands.json"), |key| {
-        if key == COMMAND_CREATE || key == COMMAND_PROFILE_CREATE || key == COMMAND_AI_CREATE {
+        if key == COMMAND_CREATE
+            || key == COMMAND_PROFILE_CREATE
+            || key == COMMAND_ME_CHOOSE
+            || key == COMMAND_AI_CREATE
+        {
             CommandKind::Set
         } else {
             CommandKind::Record

@@ -22,7 +22,7 @@ use crate::me_create::MeCreate;
 use crate::names_find_handler::NamesFind;
 use crate::names_get_handler::NamesGet;
 use crate::owner::Owner;
-use crate::profile_handlers::{Delete, KindChange, ProfileCreate, Update};
+use crate::profile_handlers::{Delete, KindChange, MeChoose, ProfileCreate, Update};
 
 /// What a command works on: the repository, the owner of this installation (for the birth) and where a write runs to its end.
 pub struct Unit<R> {
@@ -59,9 +59,10 @@ impl<R> Unit<R> {
 
 /// Every command of the module: the ONE place of registration.
 pub(crate) fn handlers<R: PersonRepo + 'static>() -> Handlers<Unit<R>> {
-    let all: [Box<dyn Handler<Unit<R>>>; 13] = [
+    let all: [Box<dyn Handler<Unit<R>>>; 14] = [
         Box::new(MeCreate),
         Box::new(ProfileCreate),
+        Box::new(MeChoose),
         Box::new(Update),
         Box::new(Delete),
         Box::new(Facts),
@@ -112,7 +113,8 @@ mod tests {
 
     /// What cannot be taken back (the one birth, a delete) and who says what an actor is (the kind change) is declared as a person's own act, and nothing else is.
     #[test]
-    fn exactly_the_birth_the_delete_the_kind_change_and_the_ai_commands_are_declared_human_only() {
+    fn exactly_the_birth_the_delete_the_choice_of_me_the_kind_change_and_the_ai_commands_are_declared_human_only()
+     {
         let file: Value =
             serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
         let human_only: BTreeSet<&str> = file["commands"]
@@ -133,6 +135,7 @@ mod tests {
                 "person.ai.set-role",
                 "person.ai.set-transport",
                 "person.delete",
+                "person.me.choose",
             ])
         );
     }

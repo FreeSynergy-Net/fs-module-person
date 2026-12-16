@@ -19,6 +19,7 @@ use fs_types::BasicValue as _;
 
 use crate::expect_slot::{conflict, expected};
 use crate::forms::{broken, refuse};
+use crate::limits::Limits;
 use crate::mine::describing_me;
 use crate::pages::profile_id;
 
@@ -29,6 +30,9 @@ pub const COMMAND_UPDATE: &str = "person.update";
 /// `person.delete`: delete the chosen profile, never "me".
 pub const COMMAND_DELETE: &str = "person.delete";
 
+/// `person.me.choose`: an EXISTING profile is the one that describes "me" (the person of this installation). The person's own act.
+pub const COMMAND_ME_CHOOSE: &str = "person.me.choose";
+
 /// `actor.kind.change`: mark ANOTHER record (the chosen profile, the actor) as `core.human` or `core.ai`, for a reason; a first mark, or
 /// `core.human` -> `core.ai` (the safe side); never on the own record, never `core.ai` -> `core.human`.
 pub const COMMAND_KIND_CHANGE: &str = "actor.kind.change";
@@ -37,17 +41,28 @@ pub const COMMAND_KIND_CHANGE: &str = "actor.kind.change";
 pub const COMMAND_FACTS: &str = "person.facts";
 
 /// The arguments `person.profile.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
-pub const CREATE_ARGS: [&str; 7] = [
+pub const CREATE_ARGS: [&str; 8] = [
     "name",
     "email",
     "phone",
     "organization",
     "title",
     "address",
+    "notes",
     "describes",
 ];
 /// The arguments `person.update` takes (the same list is in `catalog/commands.json`).
-pub const UPDATE_ARGS: [&str; 6] = ["name", "email", "phone", "organization", "title", "address"];
+pub const UPDATE_ARGS: [&str; 7] = [
+    "name",
+    "email",
+    "phone",
+    "organization",
+    "title",
+    "address",
+    "notes",
+];
+/// The arguments `person.me.choose` takes: the profile that is me (a profile id, `urn:uuid:...`).
+pub const CHOOSE_ARGS: [&str; 1] = ["id"];
 /// The arguments `person.delete` takes: none, the profile is the record. (The revision the caller saw is not an argument but the
 /// expected revision of the invocation, see `expect_slot`.)
 pub const DELETE_ARGS: [&str; 0] = [];
@@ -58,7 +73,9 @@ pub const KIND_CHANGE_ARGS: [&str; 2] = ["to", "reason"];
 /// The arguments `person.facts` takes: none, the person is the record.
 pub const FACTS_ARGS: [&str; 0] = [];
 
-/// The only value of `describes` that is taken: the profile then describes the one person of this installation.
+/// The only value of `describes` that is taken: the profile then describes the one person of this installation. DEPRECATED
+/// (0.7.3): the param `describes` of `person.profile.create` stays as an alias; the way to say "this existing profile is me" is
+/// `person.me.choose`, and the first profile of "me" is made by `me.create`.
 pub const DESCRIBES_ME: &str = "me";
 
 pub(crate) fn bad(why: impl Into<String>) -> Refusal {
@@ -204,10 +221,11 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
         }
         Some(other) => {
             return Err(bad(format!(
-                "`describes` takes only {DESCRIBES_ME:?}, not {other:?}"
+                "`describes` is deprecated and takes only {DESCRIBES_ME:?}, not {other:?}; to say that an existing profile is me, use {COMMAND_ME_CHOOSE}"
             )));
         }
     };
+    let notes = notes_of(&mut got)?;
     writable(repo)?;
     needs_me(repo).await?;
     let mut given = |field: &str| got.remove(field).filter(|t| !t.is_empty());
@@ -218,6 +236,7 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
         organization: given("organization"),
         title: given("title"),
         address: given("address"),
+        notes,
         describes,
     };
     let profile = repo
@@ -227,7 +246,16 @@ pub(crate) async fn create<R: PersonRepo + ?Sized>(
     Ok(made(&profile, "profile-created"))
 }
 
-/// `person.update`: the chosen record and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`; an empty one but `name` removes it.
+/// The `notes` argument (if any), within the limit of the module's data (`data/limits.toml`, never above the floor of the code).
+fn notes_of(got: &mut BTreeMap<String, String>) -> Result<Option<String>, Refusal> {
+    let Some(text) = got.remove("notes") else {
+        return Ok(None);
+    };
+    Limits::shipped().check_notes(&text).map_err(bad)?;
+    Ok(Some(text))
+}
+
+/// `person.update`: the chosen record and at least one of `name`, `email`, `phone`, `organization`, `title`, `address`, `notes`; an empty one but `name` removes it.
 pub(crate) async fn update<R: PersonRepo + ?Sized>(
     repo: &R,
     cx: &Context,
@@ -244,10 +272,11 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         organization: got.remove("organization"),
         title: got.remove("title"),
         address: got.remove("address"),
+        notes: notes_of(&mut got)?,
     };
     if patch.is_empty() {
         return Err(bad(
-            "the change names no field (name, email, phone, organization, title, address)",
+            "the change names no field (name, email, phone, organization, title, address, notes)",
         ));
     }
     if patch.name.as_deref().is_some_and(|n| n.trim().is_empty()) {
@@ -259,6 +288,57 @@ pub(crate) async fn update<R: PersonRepo + ?Sized>(
         .map_err(|e| store_failed(&e))?
     {
         Written::Done(profile) => Ok(made(&profile, "profile-updated")),
+        Written::Stale(stale) => Err(conflict(&stale)),
+        _ => Err(no_profile(id)),
+    }
+}
+
+/// `person.me.choose`: the existing profile `id` is the one that describes "me". The person's own act (`human_only` in the
+/// declaration, the door refuses a bot, an AI seat and a run before this runs). Refused 422 `rejected` where ANOTHER profile already
+/// describes "me" (a move from one to the other is not offered: card in CHECKLIST.md); the same profile again answers as done and
+/// writes nothing. It takes no `expect`: the revision it writes against is the one it reads just now.
+pub(crate) async fn choose<R: PersonRepo + ?Sized>(
+    repo: &R,
+    cx: &Context,
+    c: &Invocation,
+) -> Result<Applied, Refusal> {
+    let mut got = text_args(&c.args, &CHOOSE_ARGS)?;
+    set_level(c)?;
+    let wanted = got.remove("id").unwrap_or_default();
+    if wanted.trim().is_empty() {
+        return Err(bad("`id` is missing: the profile that is me"));
+    }
+    let id = profile_id(wanted.trim())
+        .ok_or_else(|| bad("`id` is the id of a profile (urn:uuid:...)"))?;
+    writable(repo)?;
+    needs_me(repo).await?;
+    let me = repo
+        .me()
+        .await
+        .map_err(|e| broken(&e))?
+        .ok_or_else(|| refuse("unknown-record", 404, "\"me\" is not created yet"))?;
+    let profile = repo
+        .get(id)
+        .await
+        .map_err(|e| broken(&e))?
+        .ok_or_else(|| no_profile(id))?;
+    let describing = describing_me(repo).await?;
+    if describing.contains(&id) {
+        return Ok(made(&profile, "me-chosen"));
+    }
+    if !describing.is_empty() {
+        return Err(refuse(
+            "rejected",
+            422,
+            "a profile already describes \"me\": there is one profile of me; moving it to another is not offered yet",
+        ));
+    }
+    match repo
+        .describe_profile(&by_of(cx), id, profile.rev, me.urn())
+        .await
+        .map_err(|e| store_failed(&e))?
+    {
+        Written::Done(done) => Ok(made(&done, "me-chosen")),
         Written::Stale(stale) => Err(conflict(&stale)),
         _ => Err(no_profile(id)),
     }
