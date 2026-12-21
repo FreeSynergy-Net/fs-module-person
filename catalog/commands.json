@@ -727,7 +727,21 @@
           "version": 1
         }
       ],
-      "standard": "person"
+      "standard": "person",
+      "words": [
+        {
+          "ask": "person.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        },
+        {
+          "ask": "person.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "purge"
+        }
+      ]
     }
   ],
   "module": "person",

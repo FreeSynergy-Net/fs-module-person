@@ -367,6 +367,11 @@ old_keys = [
   { word = "update", key = "person.update" },
   { word = "delete", key = "person.delete" },
 ]
+# the people-in-person door: delete and purge (the real loss) are the person's own act and need the revision the person saw (tighten-only, advisors 21.12.)
+words = [
+  { word = "delete", human_only = true, expect = "required", ask = "person.ask.delete" },
+  { word = "purge", human_only = true, expect = "required", ask = "person.ask.delete" },
+]
 
 [[kinds.field]]
 name = "name"
