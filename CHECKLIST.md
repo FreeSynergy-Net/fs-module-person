@@ -4,6 +4,7 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 
 ## Open
 
+- [ ] 21.12. Object layer step 1f (joint advisor answer 21.12.2026, `ideas/PREP-1f-person-sheet.md` §6): the profile becomes flat fields in the host store, JSContact import/export moves to the format package `fs-format-jscontact` (codec JSContact <-> profile fields, on `fs-lib-jscontact`, vCard via an existing crate, not own code); then delete `profile_patch.rs` and the hand CRUD in `commands.rs`; addresses and emails with a type become owned part records (Address kind); keys `person.profile.create`, `person.update`, `person.delete` stay as deprecated aliases of the shared words. Waits for steps 1a, 1b and 1e (C1); no migration.
 - [ ] V1 (N1): "at most one profile describes me" is check-then-write (`person.me.choose`, and `me.create` repair): concurrent calls on two profiles can both pass the check; the store must enforce it atomically (one write unit that checks and sets, or a unique constraint on the link).
 - [ ] V1 (N2): `ProfileWrite::describe_profile` takes the typed `&Anchor` now (done); `NewProfile.describes` and `Profile.describes` are still an IRI text: make them the typed anchor ref.
 - [ ] Move "me" between profiles: `person.me.choose` refuses (422 `rejected`) while another profile describes me; an ATOMIC move (the old profile loses the link and the new one gets it in one write, human only) is a new command, not built.
