@@ -618,7 +618,6 @@
   "kinds": [
     {
       "kind": "people",
-      "names": "name",
       "object": "Person",
       "sets": [
         {
@@ -691,6 +690,13 @@
           "basic": "multilineText",
           "label": "person.param.notes",
           "name": "notes"
+        },
+        {
+          "basic": "reference",
+          "label": "person.describes",
+          "name": "describes",
+          "read_only": true,
+          "target": "Person"
         }
       ],
       "kind": "profile",

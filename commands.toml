@@ -410,6 +410,14 @@ name = "notes"
 basic = "multilineText"
 label = "person.param.notes"
 
+# whom the profile describes: written only by me.create and person.me.choose, never by update (advisors 21.12.: else the anchor rule could be dodged by re-pointing it)
+[[kinds.field]]
+name = "describes"
+basic = "reference"
+target = "Person"
+read_only = true
+label = "person.describes"
+
 # AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.create"
