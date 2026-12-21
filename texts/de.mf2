@@ -120,3 +120,4 @@ person.hint.notes = Freier Text zu diesem Kontakt; er darf mehrere Zeilen haben
 person.hint.update-notes = Neue Notizen; leer entfernt sie
 person.param.me-choose-id = Profil
 person.hint.me-choose-id = Die Id des Profils, das ich bin (urn:uuid:...)
+person.profile = Profil

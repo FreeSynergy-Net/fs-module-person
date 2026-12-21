@@ -5,6 +5,7 @@ contract = "person"
 contract_version = "0.0.5"
 scope = "own-contract"
 form_source_level = 1
+rights = "owner-only"
 
 [[commands]]
 capability = "me.create"
@@ -350,8 +351,64 @@ hint = "person.hint.limit"
 [[kinds]]
 kind = "people"
 object = "Person"
-names = "name"
 sets = [{ set = "records.read", version = 1 }]
+
+# 1f (object layer, step 1): the contact profile as a hosted kind. Flat fields in the store (advisors 21.12., G1 = A); JSContact is import/export only.
+# The host serves create / update / delete / restore from this sheet. The old hand commands stay until the host replaces them (old_keys = their deprecated names).
+[[kinds]]
+kind = "profile"
+object = "ContactProfile"
+extends = ["Profile"]
+label = "person.profile"
+names = "name"
+sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
+old_keys = [
+  { word = "create", key = "person.profile.create" },
+  { word = "update", key = "person.update" },
+  { word = "delete", key = "person.delete" },
+]
+
+[[kinds.field]]
+name = "name"
+basic = "text"
+required = true
+label = "person.name"
+
+[[kinds.field]]
+name = "emails"
+basic = "text"
+multiple = true
+label = "person.param.email"
+
+[[kinds.field]]
+name = "phones"
+basic = "text"
+multiple = true
+label = "person.param.phone"
+
+[[kinds.field]]
+name = "organizations"
+basic = "text"
+multiple = true
+label = "person.param.organization"
+
+[[kinds.field]]
+name = "titles"
+basic = "text"
+multiple = true
+label = "person.param.title"
+
+# an address is an owned Address kind later (advisors 21.12.); until that kind exists it is one text per item
+[[kinds.field]]
+name = "addresses"
+basic = "text"
+multiple = true
+label = "person.param.address"
+
+[[kinds.field]]
+name = "notes"
+basic = "multilineText"
+label = "person.param.notes"
 
 # AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]

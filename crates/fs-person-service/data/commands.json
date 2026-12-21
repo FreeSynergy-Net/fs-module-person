@@ -626,9 +626,106 @@
           "version": 1
         }
       ]
+    },
+    {
+      "extends": [
+        "Profile"
+      ],
+      "fields": [
+        {
+          "basic": "objectId",
+          "label": "object.id",
+          "name": "id",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "object.published",
+          "name": "published",
+          "read_only": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "object.updated",
+          "name": "updated",
+          "read_only": true
+        },
+        {
+          "basic": "text",
+          "label": "person.name",
+          "name": "name",
+          "required": true
+        },
+        {
+          "basic": "text",
+          "label": "person.param.email",
+          "multiple": true,
+          "name": "emails"
+        },
+        {
+          "basic": "text",
+          "label": "person.param.phone",
+          "multiple": true,
+          "name": "phones"
+        },
+        {
+          "basic": "text",
+          "label": "person.param.organization",
+          "multiple": true,
+          "name": "organizations"
+        },
+        {
+          "basic": "text",
+          "label": "person.param.title",
+          "multiple": true,
+          "name": "titles"
+        },
+        {
+          "basic": "text",
+          "label": "person.param.address",
+          "multiple": true,
+          "name": "addresses"
+        },
+        {
+          "basic": "multilineText",
+          "label": "person.param.notes",
+          "name": "notes"
+        }
+      ],
+      "kind": "profile",
+      "label": "person.profile",
+      "names": "name",
+      "object": "ContactProfile",
+      "old_keys": [
+        {
+          "key": "person.profile.create",
+          "word": "create"
+        },
+        {
+          "key": "person.update",
+          "word": "update"
+        },
+        {
+          "key": "person.delete",
+          "word": "delete"
+        }
+      ],
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        }
+      ],
+      "standard": "person"
     }
   ],
   "module": "person",
+  "rights": "owner-only",
   "scope": "own-contract",
   "version": "0.8.0"
 }
