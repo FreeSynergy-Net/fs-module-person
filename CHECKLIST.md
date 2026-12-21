@@ -56,3 +56,168 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] `NotSetUp::message()` still returns the hard-coded English sentence (`no_me_message`); make it a text object (same as the existing card about the sentence). (superseded by P5-1: `Pending` is deprecated in 0.6.6, the code is not fixed)
 - [ ] `Attested::Module` wiring: `PersonService::attested_as` is the point; the starter must hand one door per linked/connected module (rpc card L5-P2b `callers_of`, C1). Until then `person.facts` answers nobody.
 - [ ] `fs-blueprint commands` does not know the command field `seat_only` yet (fs-tool-release): `catalog/commands.json` and `data/commands.json` are written to the shape the generator will give; `fs-blueprint commands . --check` is red until the tool reads the field.
+- [ ] 21.12. A card that becomes sensitive loses its same-person links and rejections (as in the old people core repo crud file) when used with the person-match part
+- [ ] 21.12. Absorbed profile as tombstone that resolves to the survivor · references in other modules are not rewritten; the store answers through the tombstone (decision needed)
+- [ ] 21.12. Acceptance: contacts and groups on an empty database · create, edit, search, delete; group created, renamed, member added with role, role changed, removed, searched, deleted
+- [ ] 21.12. Account link commands on the person module · person.account.link and unlink, human-only and people-only, unique both ways; only a person's confirm sets a suggested match
+- [ ] 21.12. Actor-kind change and AI actor creation commands exist but no form offers them · no way in the window to create an AI actor or change a kind, and there is no command-line route to call a module command
+- [ ] 21.12. AI actor kind not in people list rows · The people list rows carry no kind field; the kind lives in the person actor-kind field and the AI mark comes from the profile mark only
+- [ ] 21.12. AI actors share through the owning group's consent · to be confirmed with the AI-actor cut (decision needed)
+- [ ] 21.12. AI settings form served by module · The module must serve the AI settings form person.ai.settings@1.0 through forms.json
+- [ ] 21.12. AK-4 person actor kinds not started (order SN-6, person 0.6.0 prep, AK-4)
+- [ ] 21.12. Allow inheriting a field the template does not show yet · currently refused; a later change lets the store check against template kinds
+- [ ] 21.12. Anchor "me" has no reference name · the group owner shows as raw urn:uuid with ref-no-owner because the anchor me has no name in the person service; the fix is folded into person 0.6.7 after L5 and L6; the duplicate card "Membership.who ref-no-owner" in fs-groups should be closed
+- [ ] 21.12. Anniversaries keep their own calendar system · a birthday or anniversary keeps its calendar scale and computes the next occurrence itself; missing days follow data rules
+- [ ] 21.12. Answer the "me" anchor with the anchor's own record · the record page answers the asker's own id; owner proves the anchor once; full security review
+- [ ] 21.12. Architecture decision addenda 0085 and 0095 · AI becomes a kind and legal form becomes a kind; the addenda must be written
+- [ ] 21.12. Attach a contact card to a real person's share · a card holds at most one store-private attachment to a share; shown side by side at attach; never automatic
+- [ ] 21.12. Attested callers and redeem path · The attested-as call has no caller until the starter hands over the module attestation; the 0.7.0 release note must name the redeem path for a bot seat without identity
+- [ ] 21.12. Audit of profile changes needs an actor in the port first · profile changes are not logged yet because the port carries no actor or time; add the actor first, then the log row
+- [ ] 21.12. Blocker: the person service opens the storage without encryption and without an opt-out (serve.rs:103), so marked profiles are refused on write (EncryptionRequired, ADR 0029 point 3); set up encrypted storage
+- [ ] 21.12. Bug: deleting the profile of me did not ask who I am · after deleting the profile that describes me the window did not ask for a new one
+- [ ] 21.12. Bug: non-Gregorian dates are dropped in the person field helper · the day-of helper shows nothing for dates in other calendar systems
+- [ ] 21.12. Bug: the people test refused a new person five times · the create command was refused with bad arguments for the name and describes fields; the describes field is a one-word text; a long description text is missing
+- [ ] 21.12. Catalog version differs from package version · The person catalog declares 0.0.3 while the package is 0.3.1; the event module requires at least 0.1.0; a gate against the tag is needed
+- [ ] 21.12. Check read paths and export of marked values · Not checked: whether a marked value is shown or leaves the device on read or export
+- [ ] 21.12. Checkbox only while no profile describes me · a served fact tells the form whether a profile already describes me
+- [ ] 21.12. CI of the mark-fix branch not read · Branch CI was broken by the rename at that time and was not read
+- [ ] 21.12. Command to mark two profiles as the same person · profile.relate writes the person's private note, human and in person; the AI may only propose
+- [ ] 21.12. Compare-and-set update returns 501 · the expect parameter is not implemented
+- [ ] 21.12. Create dialog with a yes-or-no flag for "this profile is me" · a new flag parameter replaces the text parameter "me"; the old text form is a deprecated alias for one release
+- [ ] 21.12. Create writes are not atomic · The create command performs three writes that are not atomic
+- [ ] 21.12. Deceased account holders · memorial state and heirs are out of scope, a card
+- [ ] 21.12. Decide the seat rule for supervised persons in person.facts · On the 0.7.0 line the command person.facts answers only module seats; supervised persons stay open until someone decides the seat rule (decision needed)
+- [ ] 21.12. Deferred from this step · same-template decision (a decision object), local profile, three-state form field, migration of the describes field (a card)
+- [ ] 21.12. Deleting a template in one store transaction · children are detached and the template removed together; ticked sensitive fields are kept; a stale child refuses the whole delete
+- [ ] 21.12. Deleting the survivor deletes its tombstones · no merged-away id outlives the person's delete
+- [ ] 21.12. Describes note kept as my own note after attach · once attached the attachment is the proof and the old note stays only as my note
+- [ ] 21.12. Door-level test for a seat without name keys · a test row over the real ports for a seat that lacks the names keys is still missing
+- [ ] 21.12. Eight named proof rows for person templates · kind rule, no owner oracle, blind readers, start values, live change, delete, late field, broken chain
+- [ ] 21.12. Enum match candidates to objects · 3 kind-A; command dispatch, served form, contact collections
+- [ ] 21.12. Explicit command to lift a sensitive mark · There is no way to lift a mark on purpose; it should be a per-field command with confirmation and a log entry, never a side effect of an edit
+- [ ] 21.12. Facet counts and first-page latency · counts come from the same query after the read rule; the latency budget (under 200 ms for 5000 contacts) is an acceptance check, not a unit test
+- [ ] 21.12. Facts answer and form from one function · Person facts answer and the PersonFacts form must come from one function
+- [ ] 21.12. Facts seat-only until V1 · person facts stay seat-only until V1; AI status is read over the socket and group reads person facts through a names read kind
+- [ ] 21.12. Federated real persons via signed AS2 share activities · an offer, update and undo from a remote actor, stored privately on the card; server down means empty after a short grace
+- [ ] 21.12. Fields ticked at first template choice · Proposal: non-sensitive fields inherit, sensitive fields start empty when a template is chosen (decision needed)
+- [ ] 21.12. First module moved onto kinds sheets · the module with the smallest hand-written description is moved first and its repeated base fields are removed
+- [ ] 21.12. Gate: no seat_only person before group 0.4.0 · No released person with seat_only facts before group 0.4.0 is released; the two stay in sync (decision needed)
+- [ ] 21.12. Gesture answer and previews as reads, with door rules · the UI asks which option is allowed and why; checks run in order (see, rights, relation, compatible); full security review
+- [ ] 21.12. Grace default for shares that stop · zero days on delete, seven days as unverified when the server is unreachable; data default (decision needed)
+- [ ] 21.12. Holder check before v1 · the holder-accept step must exist before v1 (security)
+- [ ] 21.12. Human-only choose action for describing oneself · the person describing themselves should be a separate human-only action, not a plain update; field state through the module; a notes ceiling
+- [ ] 21.12. Identity link through a one-time token · A platform account becomes a profile of the one person only after proof from inside our program; token short-lived, single-use, bound to person and service
+- [ ] 21.12. Interfaces version floor card · the person module's direct interfaces floor should be 0.6.14 (reached through the person-directory 0.6.19 crate); a card for it
+- [ ] 21.12. Inventory of every owner and person-reference caller · count every owner-port caller and every place data is stamped with an attribution; a code search found nothing
+- [ ] 21.12. Invitation with a one-time link token and two-sided confirmation (must) · a token can be forwarded or opened by the wrong person, so after someone accepts I confirm that this is the person of the card; a refusal ends the token; test T32
+- [ ] 21.12. Lib version bump for the person module · the person module moves to the library version 0.1 (two literal changes); later an additive 0.1.1 for the marks and vCard
+- [ ] 21.12. Lock keeps an older rpc copy beside the new one · the person service still pulls the older rpc copy beside the newer one; the lock gate warns, card in the checklist
+- [ ] 21.12. LS-8 F7: person and planning Cargo.lock hold interfaces 0.5.4 and 0.5.5; the 0.5.5 patch is silently unused
+- [ ] 21.12. Make persons provable to neighbour modules · the person service gets a redeemable proof so group can check that a person exists; full security review
+- [ ] 21.12. Mark-removal review item PE-4: after keep_marks re-validate the card; test all five fields, in-place edit and storage as the service does; add a command to lift a mark; move the rule after the jscontact library; justify the pattern line
+- [ ] 21.12. me.create must reject the expect field; one review line open · task · open
+- [ ] 21.12. Merge across different owners is accountable · the absorbed owner's log records the merge without the survivor's id; the undo right is kept for the undo window
+- [ ] 21.12. Merge only within the same kind · lean yes, the second view agreed; across kinds the right gesture is template (decision needed)
+- [ ] 21.12. Merge test cases T13 to T26 · conflicts block merge, references resolve to survivor, unmerge restores, owners get the same refusal, AI draft changes nothing, different people refused
+- [ ] 21.12. Migration of the person module's profile record · its AS2 profile and public describes field move to the new shape
+- [ ] 21.12. Module services assume one process each (person, planning, group, event, board, settings), spawn each other, and own the database by lock · part of the same process-model inventory (decision needed)
+- [ ] 21.12. More tests for mark handling · Add a table test over all five fields, an in-place change test, and a test on a store opened like the service that pins the refusal for content-only marks
+- [ ] 21.12. Move the mark keep-rule into the shared JSContact library · The keep rule and mark walk belong in fs-lib-jscontact so every program gets them; the module keeps only the envelope step, after the next library version
+- [ ] 21.12. Names-2 review step S1 (run and other person through people get and list and search) still open
+- [ ] 21.12. Neighbour hint text still says the person service creates the anchor at its first start · the hint in the owner client is stale
+- [ ] 21.12. Neighbour mark copy in the person module · The neighbours file of the person module has a copy of the neighbour-mark rule; use the rpc crate's one rule instead (design rule 8).
+- [ ] 21.12. New notes field on the profile · multi-line text on the profile record, in create, update and the manager form
+- [ ] 21.12. New parent fields start empty in children · New fields added to a parent kind start empty in existing children, never inherited; inherit only by the person's explicit tick; test
+- [ ] 21.12. Old crate names in docs · Thirteen README and checklist lines still use old crate names (docs-follow)
+- [ ] 21.12. Old crate names in prose and sample data · Seven test doc and assert lines and the first line of the sample-data source still name old crates
+- [ ] 21.12. Organisation contact cards · an organisation without an account is a contact card of its own kind, fields from the group sheet
+- [ ] 21.12. Pattern sentence for the mark module · The name "Memento" fits loosely; the deviation sentence should say that nothing is restored as a whole (cosmetic)
+- [ ] 21.12. People and group command coverage not traced · Three read commands of people and seven declared keys of groups have no direct implementation hit by name; still to trace
+- [ ] 21.12. Person 0.3.1 release: CI at head, land, tag, approve twice, wait for registry · the person branch's CI was still queued at the last look; after landing, approve the signing gate twice
+- [ ] 21.12. Person 0.7.0 content on next/0.7.0 · Adoption, seat-only facts, names routes, AI slice (a and b1), facts text and the holder check are on branch next/0.7.0 at cf9107cd; the 0.7.0 tag waits (started)
+- [ ] 21.12. Person 0.7.2 check · the service starts and forms read; commands not verified; recheck on a clean modules directory and with starter forms
+- [ ] 21.12. Person actor-kind rules and the person 0.6.x record of kinds · a human may change to ai; ai to human is refused; not on own record; checklist text "change between fixed abilities is refused" is wrong and needs a card
+- [ ] 21.12. Person AI form branch · person next/0.7.0 branch for the AI form (person-070-ai-form 35fe9949) waits for a row and landing
+- [ ] 21.12. Person and group modules take the actor kind · Person module gets kind and history and AI status from the ability; group module gets actor kind and the legal-form rename; the old fields are replaced
+- [ ] 21.12. Person bootstrap open site · the first start of the person service is a machine seat; decided to stay open and be replaced by one function in rpc that gives a service its own context
+- [ ] 21.12. Person C-1 seat-identity security card · no value for supervised before the seat rule is in force; supervised_is_always_unknown stays; the card belongs in the person CHECKLIST and in interfaces
+- [ ] 21.12. Person client looks for the service in the wrong place · The client looks next to the caller or in the system bin folder; the package installs it under the modules folder, so a module can never restart the person service
+- [ ] 21.12. Person command keys, forms and list columns grow · a new command, form or column adds arms in several places
+- [ ] 21.12. Person commands use the expectation · Person update and delete drop the revision argument and require the expectation; the revision is served from the record view; tests updated; a real save with a stale 409 passes against person revision 9c79e852; person 0.6.0 not tagged (started)
+- [ ] 21.12. Person first-start form work owed · a first-start form that asks for a name (the first-start step) and a first-start form for the person's own profile are pending
+- [ ] 21.12. Person held branch and waiting tag · the person hold branch (9a12a57b) waits for the person tag; release 0.6.7 and 0.7.0 path
+- [ ] 21.12. Person mark and phone fields: the module fills mark and phones, but the real store marks nothing until an account source exists (card AK-7); PersonRepo takes AccountFacts · open
+- [ ] 21.12. Person module bootstrap context not tied to a connection · the anchor birth at first start builds a context outside the door; under owner-only rules this is refused and the service does not start; must tie the context to a held connection or birth outside the rule
+- [ ] 21.12. Person module builds from a start value and answers who "me" is · the person service is one build function used by the service binary and by the maker; OS user handed in as the person source; full security review
+- [ ] 21.12. Person module deletes its hex carrier · the person module deletes its own hex carrier and uses the shared text carrier functions; both after the next additive release of the interfaces
+- [ ] 21.12. Person names (list and record forms, text and limit parameters) on main; no tag until blockers M1 to M3 are done · open
+- [ ] 21.12. Person next line forward merge and re-pin · the person next-0.7.0 line must merge forward the names (0.6.7) and AI (0.6.8) work and re-pin to interfaces 25fb5d99
+- [ ] 21.12. Person privacy FULL review before its tag · the FULL review of person (privacy) is required before the 0.7.0 tag
+- [ ] 21.12. Person purpose-signed pin release · the person module needs a purpose-signed release before the packages 0.3.0 release; part of the cascade
+- [ ] 21.12. Person release for route RF-19 served forms as objects · the person commands are objects on main, but the served forms are not yet objects (started)
+- [ ] 21.12. Person release with the person.facts command · The person module needs a release with the person.facts command (main 678c0a06) and the names commands; person 0.6.0 tag still waits for the full review rows (started)
+- [ ] 21.12. Person rules against owner-only (OM-6 security item) · rules object must follow the same recipe as the group rule set and go through the security review
+- [ ] 21.12. Person sample data as data · Sample people in the person directory must be data, not a match; 24 movie people in a number range
+- [ ] 21.12. Person service ports for 0.6 (pin commit, requirement numbers, catalog check) after the rpc 0.6.0 head is named · open
+- [ ] 21.12. Person service repeated test rows through the door · tests through the door for person, group, event, planning and board must assert the first lock and the refusal kind; one door test with a bot that has a permitting run seat is still missing unless the helper exists
+- [ ] 21.12. Person service: search command missing · the person module has create, update and delete but no search; add a search command (text, cursor, limit) with an empty-store test
+- [ ] 21.12. Person trust rule for the calendar service: third place "beside the caller" is not checked by the system; delete it or prove it · decision-needed (decision needed)
+- [ ] 21.12. Person update touches only the first entry of a multi-value field · the person update command changes only the first map key, so the list shows a different value than the form prefills; forms take the first value and must not write untouched values
+- [ ] 21.12. Plan for the "me" consent step · the me form becomes an in-person form with the me-create action and consent texts (release 0.6.4, additive); the starter side is in the first-start branch
+- [ ] 21.12. Planning client demands exactly its own person-service version · a running service of another version is stopped and replaced; planning fails with cannot-restart (started)
+- [ ] 21.12. Privacy tests T27 to T31 · no answer reveals whether an address has an account, revocation empties all caches, two shares not linked, attachment never leaves the store, supervised accounts need the guardian
+- [ ] 21.12. Profile mine takes no program argument · The program identity comes from the door, never a parameter; the signature has no program argument
+- [ ] 21.12. Profile subject for state definitions · Actor states are profiles with subject actor-state; one state per track
+- [ ] 21.12. PT-3 three field states and person template rule · PT-3 becomes one shared Prototype object in fs-types for inherit, own and empty states; the person module keeps only the template rule (direct parent, same owner); FULL privacy review with PT-2b
+- [ ] 21.12. Recursive resolution, reported broken chain, change feed · resolution walks the template chain top-down; a missing template is reported, never hidden; a template change emits a change for each child that inherits the field
+- [ ] 21.12. Refusal wording for the person versus a profile · the refusal text says "the person" or "a profile" explicitly
+- [ ] 21.12. Relation rule for same template instance (must) · two profiles that only follow the same template are a relation only if that template describes exactly one real person; otherwise merge is refused
+- [ ] 21.12. Release pin of person never run in a real module tag · the release.yml pin to fs-tool-release 6798dba1 had not run in a real module tag run; fallback pin 05a4a6a4
+- [ ] 21.12. Remove same-person links and rejections when a card becomes sensitive · The old program removed them; the module has no links yet, so this comes with the person matching unit
+- [ ] 21.12. Rename fs-modules-person to fs-module-person · Module rename with the person service crate
+- [ ] 21.12. Repository renamed on GitHub · GitHub says the repo moved to fs-module-person; the old remote name works; remotes and references to update
+- [ ] 21.12. Resolved::new stays public with a doc line · only the store builds the root through resolve, so the rule's own-value check runs on the root too
+- [ ] 21.12. Restore of a deleted me profile · A restored me profile comes back without the me mark; the window asks who you are
+- [ ] 21.12. Review cards of the person client change not confirmed in the checklist · the review cards S36 to S39 stay open; not checked whether they are in the checklist
+- [ ] 21.12. Revocation empties inherited fields and purges caches · when a real person stops or narrows sharing, inherited fields become empty on every viewer's card and no cache keeps the values; tests T28
+- [ ] 21.12. Same-template after deletion · Deleting a profile copy must say what happens to sibling template answers; ask the person in the same question (decision needed)
+- [ ] 21.12. Same-template answer must not reveal owner · A different owner gets the same plain no as a different template, with no distinguishing error or log line
+- [ ] 21.12. Same-template question as a decision · belonging together is a yes or no answer that never shows the template or the owner; full review
+- [ ] 21.12. Same-user process may create me · The OS-user check lets any process of the same OS user call me.create, and a terminal is no proof of a human; card C-1
+- [ ] 21.12. Security review of kind change, fixed abilities and people-only rule · Full review before release
+- [ ] 21.12. Sensitive markers (Marken) as an extension trait in the person module (not yet there) · Decided 01.12.; pattern and interface first, after the decision on the contact library.
+- [ ] 21.12. Sensitivity from a data list; unknown property counts as sensitive · fail closed: any card property not on the open list starts empty in children, also any property added later
+- [ ] 21.12. Share grant object for persons (profile share) · a revocable grant from a real person of which profiles and fields may be seen by me; small contract with its own trait review
+- [ ] 21.12. Small follow-ups from the person registry review: the report names old heads and old pins; skipped check steps (package names allowlist, system packages, documentation checkout, blueprint drift) not proven green; no test run without fail-fast at the head; real publish to the registry only at the index run · Optional, not blocking.
+- [ ] 21.12. Split of a profile and unsplit · copy or move fields into a new profile, children moved by choice, one transaction and a way back
+- [ ] 21.12. Store for merge: tombstone, one-hop resolution, merge transaction and unmerge · merging two profiles into one survivor, the absorbed one becomes a tombstone that points to the survivor; full security review
+- [ ] 21.12. Supervised accounts need the guardian's consent · parked; only the consent rule is stated; a supervised account cannot be attached without the guardian
+- [ ] 21.12. Survivor must not gain rights through the absorbed profile (must) · a reader who could see only the absorbed profile reads nothing of the survivor unless the person shares it; the merge preview lists those shares as conflicts, default no
+- [ ] 21.12. Template field on person profiles with direct-parent and same-owner rule · a template must be an instance of the direct parent kind of the same owner; checked on every write; full security review
+- [ ] 21.12. Template link and owner kept private in the store, never on the wire · only the owner's view may name the template; the index of children is store-private and never listed
+- [ ] 21.12. Test client::a_service_of_another_version_is_used_and_not_stopped is flaky under load (two red runs with server-unresponsive, then green on the same head; the call time limit is 300 ms in tests/client.rs short())
+- [ ] 21.12. Test code calls the core directly · Person tests call apply and revert on the core without the guard wrapper; check whether that bypass matters
+- [ ] 21.12. The "me" form title is the raw id person.cmd.me-create and it has no explanation or input · the first-start window shows only two buttons, Confirm and Cancel, with a raw title
+- [ ] 21.12. The host has no person of its own; "me" is born in the person module, so build person first
+- [ ] 21.12. The next/0.7.0 line does not build on its own · no patch block is committed for the interfaces repo, so the registry index cannot find the interfaces crate; the integration run used a branch with a patch
+- [ ] 21.12. Trait review of merge and split additions · merge plan, split plan, gesture answer, tombstone pointer and the reverse pairs are reviewed before bodies
+- [ ] 21.12. Two profiles of one real person stay unlinked for me · unless the person marks both as me; the store knows server-side but never tells me; test T29 (decision needed)
+- [ ] 21.12. Two-sided invitation and attach packages (form side) · the people forms show the contact-card and shared marks, side-by-side choice, revoked state, invite and share dialogs
+- [ ] 21.12. Undo for task edit · Undo for the task edit command is a card
+- [ ] 21.12. Undo of merge (unmerge) as one revision · restores both profiles and the children while nothing changed since
+- [ ] 21.12. Validate the stored card after the keep step · The validity check runs before the marks are restored; the card that is written should be checked again
+- [ ] 21.12. Waiting decorator for the owner · the person client waits for the owner to answer within a time window, asks at least twice, then returns the last problem
+- [ ] 21.12. Who-are-you step when no profile describes me · the window asks: a new profile for me, or choose an existing one the person may use; a workflow with the same host mechanism as the first start
+- [ ] 21.12. Windows heartbeat of the person service: the service uses a null object instead of the real heartbeat; add the real heartbeat and a pipe service test on windows-latest · Depends on the newer heartbeat library; own package after the registry landing.
+- [ ] 21.12. Module person: windows-targets x86_64 with its next tag, after WIN-FINALIZE and the MSI proof
+- [ ] 21.12. People module review: me@1.0.0 · K1 people shows yellow form-no-component for me (fallback ADR 0098, name it in report); K2 person forms.json version "1.0" must be three-part; K3 test checks art of records and empty writes of create; K4 CHANGELOG text "no wire, no schema change" and test name; K5 channel name records is fixed (others: items, item)
+- [ ] 21.12. Person module CI check and small fixes · Read CI runs on the head after the first push; fix the German help text in the commands catalog, an old actor wording in the P9 test doc, the program test that depends on /usr/bin (Unix only), a duplicate constant, and check Windows (only checked by reading source)
+- [ ] 21.12. Person module helper: peer identity in the log · The peer (OS user) is not written to the log because the birth step runs with the anchor identity; add the peer to the log with the rights trail (security decision 8, SO_PEERCRED), then create the person with the actor
+- [ ] 21.12. Person module OM-5 done, OM-6 rules to check · OM-5 done 07.12. (person main fe01f0b0: PersonCore apply match turned into handler registry); OM-6 open: existing PersonRules to be checked against F-6 (security; "no rights check" applied only to the old program) (started)
+- [ ] 21.12. Person module pins jscontact library (M1)
+- [ ] 21.12. Person module review items (non-blocking, from the anchor-at-start review of person 0.0.3) · Five items: (1) honest text in bootstrap, service and changelog: there is no connection, PersonRules always lets through, the lock is the OS user (folder mode 0700); (2) README in English and German must mention the autostart and that the client "never creates it" (PersonServiceOwner, NoMe hint); (3) race test with two store handles calling ensure_me at once; (4) test p1_client_never_creates compares activity count before and after; (5) test that a failed autostart exits with code 1 through serve_with
+- [ ] 21.12. Person module: drop cards D-1 and D-3 · D-1: the drop guard must reset "asking" after a panic; D-3: the default two-second recheck interval is a code literal and must move to shipped settings data or be reworded; both at the person checklist · proposed repo: fs-module-person
+- [ ] 21.12. Person module: MeRepo still duplicated (R5-1) · R-5 done (fs-module-person main 444be165, a2 yes); R5-1: MeRepo still duplicated, goes away with OM-5
+- [ ] 21.12. Person module: move store tests from the people core (lossless store) · Store tests (double over undo, old negative-zero cards editable, RoleConfig large number) move to the person module (M1); vCard tests to the vCard step of the jscontact library; before the people core is deleted
+- [ ] 21.12. Person review r2: oracle in sample source test should use view.address from resolve · Test uses a mirrored rule "profiles 2 and 3 have the address of 1" instead
+- [ ] 21.12. person.update asks for id; person search command missing · The person update command asks for an id; a search command for persons does not exist yet · proposed repo: fs-module-person
