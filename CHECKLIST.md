@@ -221,3 +221,23 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 21.12. Person module: move store tests from the people core (lossless store) · Store tests (double over undo, old negative-zero cards editable, RoleConfig large number) move to the person module (M1); vCard tests to the vCard step of the jscontact library; before the people core is deleted
 - [ ] 21.12. Person review r2: oracle in sample source test should use view.address from resolve · Test uses a mirrored rule "profiles 2 and 3 have the address of 1" instead
 - [ ] 21.12. person.update asks for id; person search command missing · The person update command asks for an id; a search command for persons does not exist yet · proposed repo: fs-module-person
+- [ ] 21.12. "me" record missing from the people list · it is not listed ("no persons yet") although it exists
+- [ ] 21.12. FactsAsk port and PersonFacts typed client · in the person module client crate add the async port FactsAsk, the typed PersonFacts (agent and supervised parsed; missing or unknown is Unknown) and a fake; after the vault review
+- [ ] 21.12. Gate items before the person 0.7.0 tag · the release note must say facts fail closed until seat attestation; group 0.4.0 is released before or with person 0.7.0; a full test run before the tag
+- [ ] 21.12. Keep sensitive marks when a card is edited · edits through the person module could remove a sensitive mark from a card; the fix is built and reviewed but not landed (started)
+- [ ] 21.12. Names reads are open to any admitted caller of the same system user · the rules say so; confirm that this is acceptable (decision needed)
+- [ ] 21.12. People form texts · missing required fields should show a toast naming them (workflow); the selected row grows; the "belongs to person" field is wrong
+- [ ] 21.12. People self-service editing (create, update, delete for every record type) · people must be editable before the people package is tagged; the person update and profile-create commands and the input form are still open (started)
+- [ ] 21.12. Person 0.6.4 me form · the form me is declared with no name field; the name comes later through a profile-create chain
+- [ ] 21.12. Person 0.6.5 owner decorator · build it with a not-set-up-yet decorator; then catalog and packages swap their owner source to it
+- [ ] 21.12. Duplicate trusted-path in the starter · fs-trusted-path 0.6.7 duplicate stays in the starter until person 0.7.3
+- [ ] 21.12. Person facts command for the survey marking adapter · command facts with the agent and supervised answers; the client part belongs to the person module
+- [ ] 21.12. Person 0.6.7 first-act work and its keys for the forms
+- [ ] 21.12. Person maker and texts · the person and planning makers take their texts through the text objects
+- [ ] 21.12. Person release blockers · entry id and revision design, address line breaks, repin to interfaces 0.6.8, and the rpc page type
+- [ ] 21.12. Person texts · check the text prefix against the host reader; the texts build still uses loose keys without the .mf2b catalog
+- [ ] 21.12. Real run with 0.0.8 data under 0.3.1 not proven · behaviour of old data is inferred from code
+- [ ] 21.12. Sample people count in tests · movie sample people (0x40 to 0x57) require adapting person tests that count sample people after the 0.7.0 tag
+- [ ] 21.12. Person catalog types and texts · catalog/types.bin plus texts (MF2 person keys de and en, packed into catalog/texts) plus tiles@1.1.0 in forms.json are on main with CI green; open: review cards on the traversal test (limit as parameter) and a build folder per repo instead of the working directory; then the starter reads types.bin and texts, the release packages module packs texts, forms-run takes FieldInfo.label from the type catalog with fallback words; module languages stay en only until language packs exist (started)
+- [ ] 21.12. Person types.bin missing in the RPM build · the repo has catalog/types.bin but person RPM 0.0.3 had none; check whether catalog/ lies in the module folder, else generate it at build from TypeCatalog.describe; verify in a container
+- [ ] 21.12. person.update falls back to "me" without an id · picking another person without an id overwrites your own profile; a fix with a security review exists locally and must land before any people tag (started)
