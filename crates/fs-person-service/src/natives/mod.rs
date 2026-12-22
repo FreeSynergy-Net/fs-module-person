@@ -8,6 +8,7 @@ mod create;
 mod delete;
 mod facts;
 mod kind;
+mod people_pages;
 mod persons;
 
 pub use choose::MeChoose;
@@ -15,6 +16,7 @@ pub use create::MeCreate;
 pub use delete::Delete;
 pub use facts::Facts;
 pub use kind::KindChange;
+pub use people_pages::{FORM_PERSON, FORM_PERSONS, OnePerson, PeopleList};
 pub use persons::{PersonView, known};
 
 /// The object type of the anchor record (the person "me").

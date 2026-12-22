@@ -1108,6 +1108,7 @@ dependencies = [
 name = "fs-person-service"
 version = "0.8.0"
 dependencies = [
+ "async-trait",
  "capnp",
  "capnp-rpc",
  "fs-components-mf2",

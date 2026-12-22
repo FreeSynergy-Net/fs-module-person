@@ -46,6 +46,7 @@ fs-kernel-service-kit = { version = "0.14", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
+async-trait = "0.1"
 fs-kernel-types = { version = "0.2", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
 fs-kernel-module = { version = "0.8", registry = "freesynergy" }
