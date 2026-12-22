@@ -14,7 +14,7 @@ use fs_object_host::{
     handlers_of, shipped_words, with_natives,
 };
 use fs_objects::{By, ObjectId, TursoStore};
-use fs_person_service::natives::{Delete, KindChange, MeChoose, MeCreate};
+use fs_person_service::natives::{Delete, Facts, KindChange, MeChoose, MeCreate};
 use fs_record_words::{Fields, RecordUnit as _};
 use fs_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 
@@ -24,6 +24,7 @@ pub const CHOOSE: &str = "person.me.choose";
 pub const CREATE: &str = "me.create";
 pub const DELETE: &str = "person.delete";
 pub const KIND: &str = "actor.kind.change";
+pub const FACTS: &str = "person.facts";
 
 pub fn person_of(id: ObjectId) -> PersonRef {
     PersonRef {
@@ -85,6 +86,11 @@ pub fn world(with_anchor: bool) -> World {
         KindName::parse("ContactProfile").unwrap(),
         "Update",
     ));
+    facts.push(CommandFacts::new(
+        CommandKey::parse(FACTS).unwrap(),
+        KindName::parse("Person").unwrap(),
+        "View",
+    ));
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(
         vec![
@@ -92,6 +98,7 @@ pub fn world(with_anchor: bool) -> World {
             Box::new(MeCreate::over((*kind.kind).clone())),
             Box::new(Delete::over((*kind.kind).clone())),
             Box::new(KindChange::over((*kind.kind).clone())),
+            Box::new(Facts),
         ],
         sheet.declared_params(),
     );

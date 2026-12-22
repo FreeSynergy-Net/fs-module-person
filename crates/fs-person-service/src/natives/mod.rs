@@ -6,11 +6,13 @@
 mod choose;
 mod create;
 mod delete;
+mod facts;
 mod kind;
 
 pub use choose::MeChoose;
 pub use create::MeCreate;
 pub use delete::Delete;
+pub use facts::Facts;
 pub use kind::KindChange;
 
 /// The object type of the anchor record (the person "me").
