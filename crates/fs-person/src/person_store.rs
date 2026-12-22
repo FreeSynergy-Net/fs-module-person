@@ -5,8 +5,8 @@
 //! describe it). It is also exported as `StoreMe` ("me" in a store), so `MeRepo` over a store is written once. Deviation: none.
 
 use async_trait::async_trait;
+use fs_kernel_types::{Reference, Revision};
 use fs_objects::{By, ObjectId, Result, Store};
-use fs_types::{Reference, Revision};
 
 use crate::kind_write::{kind_of_account, mark_me_in, mark_profile_in};
 use crate::profile_ports::profile_ports;

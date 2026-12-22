@@ -9,7 +9,7 @@ use fs_kernel_interfaces::module::{Refusal, kinds};
 use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, Dispatch, Keyed, Makers, Registry,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// The key of the leaf; the list of the persons declares it in `filters`.
 pub(crate) const NAME_LEAF: &str = "people.name";

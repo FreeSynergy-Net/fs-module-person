@@ -17,6 +17,7 @@ use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{
     Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
+use fs_kernel_types::BasicValue as _;
 use fs_person::{ActorKind, KindWrite, MeRepo, PersonStore};
 use fs_person_ai::AiCatalogs;
 use fs_person_service::{
@@ -25,7 +26,6 @@ use fs_person_service::{
     PersonCore, PersonService,
 };
 use fs_rpc::{FixedPerson, OsUserIsPerson, Ports};
-use fs_types::BasicValue as _;
 use tokio::task::LocalSet;
 
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything: only the form and the commands decide.

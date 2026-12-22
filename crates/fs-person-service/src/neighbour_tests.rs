@@ -14,12 +14,12 @@ use fs_kernel_interfaces::object::Keyed as _;
 use fs_kernel_interfaces::object::{Dispatch, Link};
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
+use fs_kernel_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use fs_objects::{By, TursoStore};
 use fs_person::{
     MeRepo as _, NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo,
 };
 use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
-use fs_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
 use tokio::task::LocalSet;
 
 use crate::published::{Accounts, PersonKinds};
@@ -251,7 +251,7 @@ async fn the_link_of_a_neighbour_changes_nothing() {
 /// one id is never two kinds and `kind_of` never says another kind than the one kept.
 #[tokio::test(flavor = "current_thread")]
 async fn the_record_kinds_pass_the_conformance_kit() {
-    use fs_types::BasicValue as _;
+    use fs_kernel_types::BasicValue as _;
     LocalSet::new()
         .run_until(async {
             let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));

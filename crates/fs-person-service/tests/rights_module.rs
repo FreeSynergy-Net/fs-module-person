@@ -27,6 +27,8 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{
     Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS,
 };
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::{CommandKey, PersonRef, Utc};
 use fs_person::{Anchor, ProfileRepo};
 use fs_person_service::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE, COMMAND_UPDATE,
@@ -34,8 +36,6 @@ use fs_person_service::{
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
-use fs_types::CheckedName as _;
-use fs_types::{CommandKey, PersonRef, Utc};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 

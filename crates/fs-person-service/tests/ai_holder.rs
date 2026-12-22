@@ -56,7 +56,11 @@ const CHANGES: [(&str, &str, &str); 4] = [
 ];
 
 /// A person as the caller: its profile describes a made-up account of the given kind, as the store knows kinds of accounts.
-async fn account_of(repo: &Repo, name: &str, kind: ActorKind) -> (String, fs_types::PersonRef) {
+async fn account_of(
+    repo: &Repo,
+    name: &str,
+    kind: ActorKind,
+) -> (String, fs_kernel_types::PersonRef) {
     let me = repo.me().await.unwrap().unwrap();
     let by = By::new(me.urn(), me.person_ref());
     let account = format!("urn:uuid:{}", fs_objects::ObjectId::new());
@@ -73,7 +77,7 @@ async fn account_of(repo: &Repo, name: &str, kind: ActorKind) -> (String, fs_typ
 }
 
 /// What a call as `caller` (the owner when `None`) says.
-async fn call<F, Fut, T>(repo: &Repo, caller: Option<fs_types::PersonRef>, run: F) -> T
+async fn call<F, Fut, T>(repo: &Repo, caller: Option<fs_kernel_types::PersonRef>, run: F) -> T
 where
     F: FnOnce(form_source::Client) -> Fut,
     Fut: std::future::Future<Output = T>,

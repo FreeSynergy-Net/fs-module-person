@@ -13,10 +13,10 @@ use common::{Answer, invoke, seeded, serve_service};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::object::Answer as Tri;
 use fs_kernel_person_directory::{PersonNamesAnswer, PersonNamesPage};
+use fs_kernel_types::BasicValue as _;
 use fs_person::{PersonRepo, SampleRepo, sample_anchor, sample_profiles};
 use fs_person_service::{COMMAND_NAMES_FIND, COMMAND_NAMES_GET, Owner, PersonCore, PersonService};
 use fs_rpc::{OsUserIsPerson, Ports};
-use fs_types::BasicValue as _;
 use tokio::task::LocalSet;
 
 #[derive(Clone, Copy)]

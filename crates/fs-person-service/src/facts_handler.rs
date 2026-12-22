@@ -11,8 +11,8 @@
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_types::{BasicValue as _, Reference};
 use fs_person::{PersonRepo, facts_about};
-use fs_types::{BasicValue as _, Reference};
 
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
 use crate::forms::broken;

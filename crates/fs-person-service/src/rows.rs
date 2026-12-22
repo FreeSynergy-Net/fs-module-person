@@ -7,8 +7,8 @@
 
 use fs_kernel_interfaces::forms::{MARK_CHANNEL, MarkKey};
 use fs_kernel_interfaces::module::{RecordView, RevisionToken, Value};
+use fs_kernel_types::{CheckedName as _, DescribesType as _};
 use fs_person::{Anchor, Profile, ProfileType, RevisionWire as _, Row, State};
-use fs_types::{CheckedName as _, DescribesType as _};
 
 /// The picture of a profile (the `preview` channel of both forms).
 pub const MEDIA: &str = "media";

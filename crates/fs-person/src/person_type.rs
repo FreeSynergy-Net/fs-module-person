@@ -4,7 +4,7 @@
 //! person (the account is only an id): the name is read from a profile that describes it ([`crate::Person::naming`]), so there is
 //! never a second copy.
 
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 use crate::describe::PROGRAM;
 

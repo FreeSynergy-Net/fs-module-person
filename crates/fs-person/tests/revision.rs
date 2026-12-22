@@ -3,11 +3,11 @@
 //!
 //! Pattern: Scenario test; the counter-proof of each row is the same call with the revision the caller read.
 
+use fs_kernel_types::Revision;
 use fs_objects::{By, TursoStore};
 use fs_person::{
     MeRepo, NewProfile, PersonStore, ProfilePatch, ProfileWrite as _, RevisionWire as _, Written,
 };
-use fs_types::Revision;
 
 #[test]
 fn only_the_canonical_decimal_text_is_a_revision() {

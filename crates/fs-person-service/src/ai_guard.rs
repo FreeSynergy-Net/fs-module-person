@@ -9,9 +9,9 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_kernel_interfaces::module::{Context, Refusal};
+use fs_kernel_types::BasicValue as _;
 use fs_objects::ObjectId;
 use fs_person::{AiAnswer, PersonRepo};
-use fs_types::BasicValue as _;
 
 use crate::forms::{broken, refuse};
 

@@ -14,11 +14,11 @@ use std::sync::Arc;
 use common::{Repo, invoke, invoke_expect, serve_service};
 use crud_common::{refused, rev_of};
 use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_types::BasicValue as _;
 use fs_objects::{ActivityFilter, By, Store};
 use fs_person::{ActorKind, MeRepo, NewProfile, PersonStore, ProfileRepo, ProfileWrite};
 use fs_person_service::{COMMAND_KIND_CHANGE, Owner, PersonCore, PersonService};
 use fs_rpc::{AllBots, Ports};
-use fs_types::BasicValue as _;
 use tokio::task::LocalSet;
 
 /// An account that is not the owner: the one profiles can describe.
@@ -273,7 +273,7 @@ async fn a_card_stating_ai_that_describes_an_account_takes_no_mark_from_its_own_
         let card = repo.get(id).await.unwrap().unwrap();
         assert_eq!(card.kind(), Some(ActorKind::Ai));
         // the mark is the answer of the account the card describes, never the card's own kind
-        let account = fs_types::Reference::parse(OTHER).unwrap();
+        let account = fs_kernel_types::Reference::parse(OTHER).unwrap();
         let asked = fs_person::AccountFacts::ai_answer(&*repo, &account)
             .await
             .unwrap();

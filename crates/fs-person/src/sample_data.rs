@@ -11,8 +11,8 @@
 use fs_kernel_person_directory::{
     ExcerptValue, sample_address, sample_card, sample_name, sample_ref,
 };
+use fs_kernel_types::{BasicValue as _, ContactValue as _};
 use fs_objects::{Envelope, ObjectId, StoredObject};
-use fs_types::{BasicValue as _, ContactValue as _};
 use serde_json::{Map, Value, json};
 
 use crate::{Anchor, CONTENT_TYPE, PROFILE_TYPE, Profile};

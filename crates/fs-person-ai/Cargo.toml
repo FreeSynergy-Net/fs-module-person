@@ -19,7 +19,7 @@ serde_json = "1"
 toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
 # Versions from the registry `freesynergy` (ADR 0093): taken by a range, no `git`, no `rev`.
 fs-objects = { version = "0.5", registry = "freesynergy" }
-fs-types = { version = "0.2", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2", registry = "freesynergy" }
 
 [dev-dependencies]
 fs-objects = { version = "0.5", registry = "freesynergy", features = ["testing"] }

@@ -7,7 +7,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 
-use fs_types::{BasicValue, PersonArt, Reference};
+use fs_kernel_types::{BasicValue, PersonArt, Reference};
 
 use super::*;
 

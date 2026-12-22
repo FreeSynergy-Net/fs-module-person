@@ -1,15 +1,15 @@
 //! The description of a profile: what a generated frontend is told (ADR 0066).
 //!
-//! Pattern: Registry entry (trait first) – [`ProfileType`] implements `DescribesType` from `fs-types`, so
+//! Pattern: Registry entry (trait first) – [`ProfileType`] implements `DescribesType` from `fs-kernel-types`, so
 //! `TypeRegistry::register::<ProfileType>()` puts it in the catalog the module serves. Fields come from the table in
 //! `fields.rs`, labels are `person.<field>`.
 //!
 //! Differences to `fs-people-core` `person/describe.rs` (copy): (1) a newtype, because `Card` (fs-lib-jscontact) and
-//! `DescribesType` (fs-types) are both foreign here (orphan rule); (2) the type is called `Profile` (what is stored,
+//! `DescribesType` (fs-kernel-types) are both foreign here (orphan rule); (2) the type is called `Profile` (what is stored,
 //! ADR 0104), owner program `fs-person`; (3) no commands (create, change, find, delete, check, suggest are write steps
 //! or belong to M2/M3) and no kind selectors; (4) one more field, `describes`, a read-only reference to the person.
 
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 use crate::fields::{self, Field};
 

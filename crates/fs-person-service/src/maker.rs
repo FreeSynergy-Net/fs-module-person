@@ -10,8 +10,8 @@ use std::pin::Pin;
 
 use capnp::capability::Client;
 use fs_kernel_interfaces::object::Keyed;
+use fs_kernel_types::PersonRef;
 use fs_rpc::{Attested, Caller, CatalogFile, Made, Maker, Readable, ReaderList, Redeemable, Start};
-use fs_types::PersonRef;
 
 use crate::build::build;
 use crate::forms::PROVIDER;

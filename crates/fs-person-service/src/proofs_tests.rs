@@ -10,6 +10,7 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::{Actor, PageQuery, Refusal, TargetType};
 use fs_kernel_interfaces::object::Keyed as _;
 use fs_kernel_interfaces::object::{Dispatch, Link, ObjectRef, Proof, ProofAsk, Redeem, Sight};
+use fs_kernel_types::{CheckedName as _, KindName, PersonRef};
 use fs_objects::{By, TursoStore};
 use fs_person::{
     MeRepo as _, NewProfile, PersonRepo, PersonStore, ProfileRepo as _, ProfileWrite, SampleRepo,
@@ -17,7 +18,6 @@ use fs_person::{
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
-use fs_types::{CheckedName as _, KindName, PersonRef};
 use tokio::task::LocalSet;
 
 use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
@@ -69,7 +69,7 @@ async fn built_with_store() -> (
 }
 
 fn owner_urn(owner: &PersonRef) -> String {
-    use fs_types::BasicValue as _;
+    use fs_kernel_types::BasicValue as _;
     owner.id.canonical()
 }
 
@@ -130,7 +130,7 @@ async fn a_proof_is_good_for_nobody_else() {
             let (service, ben, owner) = built().await;
             let mut stranger = owner.clone();
             stranger.id =
-                fs_types::BasicValue::parse("urn:uuid:01900000-0000-7000-8000-0000000000ff")
+                fs_kernel_types::BasicValue::parse("urn:uuid:01900000-0000-7000-8000-0000000000ff")
                     .unwrap();
             let other = "urn:uuid:01900000-0000-7000-8000-000000000001";
             let wrong = [

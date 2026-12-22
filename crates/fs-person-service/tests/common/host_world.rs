@@ -9,6 +9,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{Command, CommandKey, Handlers, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
+use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 use fs_object_host::{
     HostRights, HostUnit, HostedKind, JsonSheet, Natives, SecretArgs, SheetSource as _, facts_of,
     handlers_of, shipped_words, with_natives,
@@ -16,7 +17,6 @@ use fs_object_host::{
 use fs_objects::{By, ObjectId, TursoStore};
 use fs_person_service::natives::{Delete, Facts, KindChange, MeChoose, MeCreate};
 use fs_record_words::{Fields, RecordUnit as _};
-use fs_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 
 pub const COMMANDS: &str = include_str!("../../../../catalog/commands.json");
 pub const FORMS: &str = include_str!("../../../../catalog/forms.json");

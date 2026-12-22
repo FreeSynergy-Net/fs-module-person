@@ -7,9 +7,9 @@
 use std::collections::BTreeSet;
 
 use fs_kernel_interfaces::forms::{Art, Channel, find_key};
+use fs_kernel_types::{BasicType, DescribesType as _};
 use fs_person::{DESCRIBES, ProfileType};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, FORM_TILES, record_fields};
-use fs_types::{BasicType, DescribesType as _};
 use serde_json::Value;
 
 fn catalog() -> Vec<Value> {

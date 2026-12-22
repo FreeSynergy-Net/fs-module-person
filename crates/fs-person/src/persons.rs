@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 
 use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_types::{BasicValue as _, Reference};
 use fs_objects::Result;
-use fs_types::{BasicValue as _, Reference};
 
 use crate::anchor_profiles::every_profile;
 use crate::{AccountFacts, PersonRepo, Profile, Row};

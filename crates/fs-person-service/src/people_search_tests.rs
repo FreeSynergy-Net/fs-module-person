@@ -11,7 +11,7 @@ use fs_person::SampleRepo;
 use fs_rpc::{Caller, Start};
 use tokio::task::LocalSet;
 
-use fs_types::{CheckedName as _, KindName};
+use fs_kernel_types::{CheckedName as _, KindName};
 
 use crate::{FORM_ROWS, Owner, PersonCore, build_over};
 

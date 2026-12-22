@@ -14,9 +14,9 @@
 use std::collections::BTreeMap;
 
 use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal, Value};
+use fs_kernel_types::BasicValue as _;
 use fs_objects::{By, ObjectId};
 use fs_person::{PersonRepo, Profile};
-use fs_types::BasicValue as _;
 
 use crate::forms::{broken, refuse};
 use crate::pages::profile_id;

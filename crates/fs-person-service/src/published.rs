@@ -11,9 +11,9 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, RwLock};
 
+use fs_kernel_types::{BasicValue as _, CheckedName as _, KindName};
 use fs_person::{Person, PersonRepo};
 use fs_rpc::{KindSet, RecordKinds};
-use fs_types::{BasicValue as _, CheckedName as _, KindName};
 
 use crate::forms::{FACTS_ID_PREFIX, KIND_PERSON, KIND_PERSON_FACTS};
 

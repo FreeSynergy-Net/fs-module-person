@@ -14,8 +14,8 @@ use fs_kernel_module::conformance::run_conformance;
 use fs_kernel_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify, read_commands,
 };
+use fs_kernel_types::CheckedName as _;
 use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ROWS, PROVIDER};
-use fs_types::CheckedName as _;
 use serde_json::Value;
 use tokio::task::LocalSet;
 

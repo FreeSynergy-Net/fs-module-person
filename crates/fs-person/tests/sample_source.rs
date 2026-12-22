@@ -9,9 +9,9 @@ use fs_kernel_person_directory::{
     ExcerptValue, PersonArt, PersonDirectory as _, Resolved, sample, sample_address, sample_card,
     sample_name, sample_ref,
 };
+use fs_kernel_types::{BasicValue as _, ContactValue as _};
 use fs_lib_jscontact::Card;
 use fs_person::{Profile, sample_anchor, sample_profiles};
-use fs_types::{BasicValue as _, ContactValue as _};
 
 fn iri(n: u8) -> String {
     sample_ref(n).unwrap().id.canonical()

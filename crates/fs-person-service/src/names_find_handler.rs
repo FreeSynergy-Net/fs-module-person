@@ -11,8 +11,8 @@
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_kernel_person_directory::{PersonName, PersonNamesPage};
+use fs_kernel_types::{BasicValue as _, PageCursor};
 use fs_person::{Person, PersonRepo};
-use fs_types::{BasicValue as _, PageCursor};
 
 use crate::commands::{bad, no_expect, text_args};
 use crate::forms::broken;

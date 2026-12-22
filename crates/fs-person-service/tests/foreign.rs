@@ -195,7 +195,7 @@ async fn the_reserved_anchor_is_the_one_that_is_born() {
 #[test]
 fn the_rules_know_the_owner_and_nobody_else() {
     use fs_kernel_interfaces::module::{Actor, Caller};
-    use fs_types::Utc;
+    use fs_kernel_types::Utc;
 
     let rt = tokio::runtime::Builder::new_current_thread()
         .build()

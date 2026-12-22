@@ -15,6 +15,7 @@ use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::object::{
     Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS,
 };
+use fs_kernel_types::{CheckedName as _, CommandKey, Utc};
 use fs_person::{Anchor, SampleRepo, sample_profiles};
 use fs_person_service::{
     COMMAND_FACTS, COMMAND_NAMES_FIND, COMMAND_NAMES_GET, Owner, PersonCore, PersonService,
@@ -22,7 +23,6 @@ use fs_person_service::{
 };
 use fs_rpc::handled::Handled;
 use fs_rpc::{Attested, FixedPerson, Guarded, OsUserIsPerson, Ports, ProviderName, SeatProfiles};
-use fs_types::{CheckedName as _, CommandKey, Utc};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 

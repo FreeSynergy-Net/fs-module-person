@@ -12,7 +12,7 @@ use super::{Repo, invoke, serve_service};
 /// two facts, `agent=<yes|no|open> supervised=<yes|no|open>`, for a test to compare (these words are the test's, not the wire).
 pub async fn facts_as_group(repo: &Repo, account: &str) -> String {
     use fs_kernel_interfaces::decision::Answer;
-    use fs_types::CheckedName as _;
+    use fs_kernel_types::CheckedName as _;
     let word = |a: Answer| match a {
         Answer::Yes => "yes",
         Answer::No => "no",

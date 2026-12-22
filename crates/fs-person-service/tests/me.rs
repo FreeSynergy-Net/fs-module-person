@@ -6,10 +6,10 @@ mod common;
 
 use common::{field, invoke, invoke_expect, page, serve};
 use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_types::PersonArt;
 use fs_objects::{ActivityFilter, By, Error, Query, Store};
 use fs_person::{Anchor, MeRepo};
 use fs_person_service::{COMMAND_CREATE, FORM_ME, FORM_ROWS, PROVIDER};
-use fs_types::PersonArt;
 use tokio::task::LocalSet;
 
 macro_rules! connected {

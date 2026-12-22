@@ -7,8 +7,8 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs_kernel_interfaces::module::{Ask, Context, READ_COMMAND, RightsRules};
+use fs_kernel_types::{Reference, Utc};
 use fs_person::{NAME, Profile};
-use fs_types::{Reference, Utc};
 
 /// The rules and who asks.
 pub(crate) struct Viewer<'a> {

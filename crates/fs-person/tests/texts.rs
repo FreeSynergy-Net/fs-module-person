@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 
 use fs_components_mf2::{Source, check_pairs};
+use fs_kernel_types::DescribesType as _;
 use fs_person::ProfileType;
-use fs_types::DescribesType as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");

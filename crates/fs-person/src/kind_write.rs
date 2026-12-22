@@ -6,9 +6,9 @@
 //! The rule of a change is [`ActorKind::becomes`]; this file only asks it.
 
 use async_trait::async_trait;
+use fs_kernel_types::{BasicValue as _, Reference, Revision};
 use fs_lib_jscontact::Card;
 use fs_objects::{By, Error, ObjectId, Outcome, Result, Store, Write};
-use fs_types::{BasicValue as _, Reference, Revision};
 use serde_json::json;
 
 use crate::profile::TYPE;

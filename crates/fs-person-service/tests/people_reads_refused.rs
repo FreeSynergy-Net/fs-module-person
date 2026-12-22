@@ -21,12 +21,12 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{
     Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS,
 };
+use fs_kernel_types::Utc;
+use fs_kernel_types::{CheckedName as _, CommandKey};
 use fs_person::{Anchor, sample_anchor, sample_profiles};
 use fs_person_service::{FORM_RECORD, FORM_ROWS, NOT_A_PERSON, NOT_THE_OWNER, Owner, PersonCore};
 use fs_rpc::handled::{Handled, ReadForms};
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
-use fs_types::Utc;
-use fs_types::{CheckedName as _, CommandKey};
 use tokio::sync::oneshot;
 use tokio::task::LocalSet;
 

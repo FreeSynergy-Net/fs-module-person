@@ -1,11 +1,11 @@
 //! P1 (`StoreOwner`) to P7 of the Geburtsstein (ENTWURF-stufe3-4 N2): the anchor, `MeRepo` and `StoreOwner` over a real store.
 
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem, fake::check};
+use fs_kernel_types::PersonArt;
 use fs_objects::{
     ActivityFilter, By, Error, OpenOptions, Outcome, Query, Store, StoredObject, TursoStore, Write,
 };
 use fs_person::{Anchor, MeRepo, StoreMe, StoreOwner};
-use fs_types::PersonArt;
 
 async fn store() -> TursoStore {
     TursoStore::open_in_memory().await.unwrap()

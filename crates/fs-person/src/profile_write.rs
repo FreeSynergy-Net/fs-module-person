@@ -4,8 +4,8 @@
 //! steps over `&S` that every adapter over an fs-objects store shares are in `profile_steps.rs`. Deviation: none.
 
 use async_trait::async_trait;
+use fs_kernel_types::Revision;
 use fs_objects::{By, Error, ObjectId, Result};
-use fs_types::Revision;
 
 use crate::written::Written;
 use crate::{Anchor, Profile};

@@ -9,8 +9,8 @@
 
 use fs_kernel_interfaces::module::{Invocation, Refusal};
 use fs_kernel_service_kit::change::{Seen, clash};
+use fs_kernel_types::Revision;
 use fs_person::{RevisionWire as _, Stale};
-use fs_types::Revision;
 
 use crate::commands::bad;
 

@@ -11,7 +11,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 /// The stable code a module answers on a read or a write while there is no "me" yet.
 #[deprecated(

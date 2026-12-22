@@ -15,10 +15,10 @@ use std::collections::BTreeMap;
 use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_interfaces::object::KindName;
+use fs_kernel_types::CheckedName as _;
 use fs_object_host::{HostRecord, HostUnit};
 use fs_person::{ActorKind, AiAnswer};
 use fs_record_words::Fields;
-use fs_types::CheckedName as _;
 
 use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, PROFILE_OBJECT};
 use crate::forms::broken;

@@ -11,9 +11,9 @@ use common::invoke;
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::owner::fake::check;
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_types::BasicValue as _;
 use fs_person_service::{COMMAND_CREATE, PersonServiceOwner};
 use fs_rpc::{RestartTimes, SingleTimes};
-use fs_types::BasicValue as _;
 
 const BIN: &str = env!("CARGO_BIN_EXE_fs-person-service");
 
@@ -105,7 +105,7 @@ fn tmp() -> tempfile::TempDir {
 /// The first question starts the service, which has no "me" (the binary never births it): the client reads the lack as `NoMe`
 /// and creates nothing. The person then makes "me" in the module (`me.create`, the real account flow); from then on the client
 /// reads it.
-fn started_with_me(owner: &PersonServiceOwner, stop: &Stop) -> fs_types::PersonRef {
+fn started_with_me(owner: &PersonServiceOwner, stop: &Stop) -> fs_kernel_types::PersonRef {
     let first = owner.owner();
     assert!(matches!(first, Err(OwnerProblem::NoMe { .. })), "{first:?}");
     let made = create_me(&stop.0);

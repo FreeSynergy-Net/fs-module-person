@@ -9,8 +9,8 @@
 
 use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_types::Reference;
 use fs_objects::Result;
-use fs_types::Reference;
 
 use crate::{AccountFacts, AiAnswer, Person, PersonRepo};
 

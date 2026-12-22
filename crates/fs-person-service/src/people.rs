@@ -9,8 +9,8 @@
 use fs_kernel_interfaces::forms::MARK_CHANNEL;
 use fs_kernel_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
 use fs_kernel_interfaces::object::{ConditionMaker, Registry, Reply};
+use fs_kernel_types::{BasicValue as _, CheckedName as _};
 use fs_person::{NAME, Naming, Person, PersonRepo};
-use fs_types::{BasicValue as _, CheckedName as _};
 
 use crate::forms::{SCOPE_ALL, broken, refuse};
 use crate::pages::{ServedForm, limit_of, place_of};

@@ -2,13 +2,13 @@
 //! RFC 9553 cards of the standard text and two more made with the library. One contact, two profiles of the anchor, one of
 //! another account. The list never shows a second person.
 
+use fs_kernel_types::DescribesType as _;
 use fs_lib_jscontact::Card;
 use fs_objects::{By, Envelope, Error, ObjectId, Query, Store, StoredObject, TursoStore, Write};
 use fs_person::{
     Anchor, CONTENT_TYPE, DESCRIBES, MeRepo, PROFILE_TYPE, ProfileRepo, ProfileType, Row, State,
     StoreMe, StoreProfiles,
 };
-use fs_types::DescribesType as _;
 use serde_json::json;
 
 const NOW: &str = "2026-11-25T10:00:00Z";

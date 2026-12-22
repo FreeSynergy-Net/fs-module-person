@@ -4,9 +4,9 @@
 //! `describes` link is the AS2 `Profile.describes` of the envelope. A profile is never a person (CLAUDE.md §8, ENTSCHEID
 //! person-frontend §2): the only person is the anchor.
 
+use fs_kernel_types::Revision;
 use fs_lib_jscontact::Card;
 use fs_objects::{Error, ObjectId, Result, StoredObject};
-use fs_types::Revision;
 
 use crate::describe::DESCRIBES;
 use crate::values::values_of;

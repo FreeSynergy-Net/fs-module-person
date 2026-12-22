@@ -42,7 +42,7 @@ macro_rules! profile_ports {
                 &self,
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
-                expected: fs_types::Revision,
+                expected: fs_kernel_types::Revision,
                 patch: crate::ProfilePatch,
             ) -> fs_objects::Result<crate::Written<crate::Profile>> {
                 crate::profile_steps::update_in(&self.0, by, id, expected, patch).await
@@ -52,7 +52,7 @@ macro_rules! profile_ports {
                 &self,
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
-                expected: fs_types::Revision,
+                expected: fs_kernel_types::Revision,
             ) -> fs_objects::Result<crate::Written<()>> {
                 crate::profile_steps::delete_in(&self.0, by, id, expected).await
             }
@@ -61,7 +61,7 @@ macro_rules! profile_ports {
                 &self,
                 by: &fs_objects::By,
                 id: fs_objects::ObjectId,
-                expected: fs_types::Revision,
+                expected: fs_kernel_types::Revision,
                 whom: &crate::Anchor,
             ) -> fs_objects::Result<crate::Written<crate::Profile>> {
                 crate::profile_steps::describe_in(&self.0, by, id, expected, whom).await

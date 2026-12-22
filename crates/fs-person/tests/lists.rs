@@ -122,7 +122,7 @@ async fn the_sample_is_in_the_order_of_the_store_and_always_the_same() {
         );
         // the sample is not stored: its revision is 0, the store counts the writes of its own
         for p in &mut a {
-            p.rev = fs_types::Revision(0);
+            p.rev = fs_kernel_types::Revision(0);
         }
         assert_eq!(a, b, "{offset}+{limit}");
         assert_eq!(b, again.page(offset, limit).await.unwrap());

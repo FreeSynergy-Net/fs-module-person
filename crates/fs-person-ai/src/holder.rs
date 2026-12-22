@@ -4,7 +4,7 @@
 //! reference text. Whether that person IS a human is a fact of the person module (its kind) and is asked by the command that
 //! creates the actor, not here: this object only says "this is a reference to a person". Deviation: none.
 
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 /// The reference to the person that holds an AI actor.
 #[derive(Clone, Debug, PartialEq, Eq)]

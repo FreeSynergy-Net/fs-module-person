@@ -10,8 +10,8 @@
 
 use fs_kernel_interfaces::module::{Page, PageQuery, RecordView, Refusal, Value};
 use fs_kernel_interfaces::object::Reply;
+use fs_kernel_types::{BasicValue as _, Reference};
 use fs_person::{Person, PersonRepo, facts_about};
-use fs_types::{BasicValue as _, Reference};
 
 use crate::forms::{FACTS_ID_PREFIX, FACTS_VALUE, KIND_PERSON_FACTS, broken};
 use crate::pages::ServedForm;

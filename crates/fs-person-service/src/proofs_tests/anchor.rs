@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{Actor, Context, ModuleRead as _, PageQuery, TargetType};
 use fs_kernel_interfaces::object::{Dispatch, Redeem};
+use fs_kernel_types::PersonRef;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
 use fs_rpc::{AllBots, Caller, Start};
-use fs_types::PersonRef;
 use tokio::task::LocalSet;
 
 use super::{
@@ -77,7 +77,7 @@ async fn another_person_proves_nothing() {
             let (_, ben, owner, repo) = built_with_store().await;
             let mut stranger = owner.clone();
             stranger.id =
-                fs_types::BasicValue::parse("urn:uuid:01900000-0000-7000-8000-0000000000ff")
+                fs_kernel_types::BasicValue::parse("urn:uuid:01900000-0000-7000-8000-0000000000ff")
                     .unwrap();
             // the rules know the stored owner, the connections of this root act for somebody else
             let mine = Owner::read(&*repo).await.unwrap();

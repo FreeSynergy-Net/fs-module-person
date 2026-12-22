@@ -4,12 +4,12 @@
 //! (`profile_ports`). Deviation: none. Deleting is `Write::Delete` of the store, nothing of our own; a profile is never a person, so
 //! none of these steps can touch "me" (a step on the id of the anchor finds no profile).
 
+use fs_kernel_types::Revision;
 use fs_lib_jscontact::Card;
 use fs_lib_jscontact::validate::validate;
 use fs_objects::{
     Activity, By, Envelope, Error, ObjectId, Outcome, Result, Store, StoredObject, Timestamp, Write,
 };
-use fs_types::Revision;
 
 use crate::marks::{keep_marks, mark_envelope};
 use crate::profile::{CONTENT_TYPE, TYPE};

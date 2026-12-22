@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 
 use fs_kernel_module::{Access, CommandKind, ParamKind, read_commands};
+use fs_kernel_types::CheckedName as _;
 use fs_person_service::{CREATE_ARGS, DELETE_ARGS, FACTS_ARGS, UPDATE_ARGS};
-use fs_types::CheckedName as _;
 use serde_json::Value;
 
 const EN: &str = include_str!("../../../texts/en.mf2");

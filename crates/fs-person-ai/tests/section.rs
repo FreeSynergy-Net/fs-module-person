@@ -2,11 +2,11 @@
 //!
 //! Pattern: Scenario test over a real (in-memory) store.
 
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_objects::{By, Envelope, ObjectId, Store as _, StoredObject, TursoStore};
 use fs_person_ai::{
     AiCatalogs, AiSettings, HolderRef, ModelKey, Replaced, make_in, of_in, replace_in, shipped_seed,
 };
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 fn settings(catalogs: &AiCatalogs) -> AiSettings {
     AiSettings {

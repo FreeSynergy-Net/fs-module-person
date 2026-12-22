@@ -23,11 +23,11 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{ConditionMaker, Handlers, Registry};
 use fs_kernel_module::{CommandKind, declaration, read_commands};
 use fs_kernel_service_kit::feed::Feeds;
+use fs_kernel_types::Utc;
 use fs_person::PersonRepo;
 use fs_person_ai::AiCatalogs;
 use fs_rpc::Underway;
 use fs_rpc::handled::Parts;
-use fs_types::Utc;
 
 use crate::ai_create::COMMAND_AI_CREATE;
 use crate::commands::{COMMAND_ME_CHOOSE, COMMAND_PROFILE_CREATE};

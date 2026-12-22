@@ -6,7 +6,7 @@
 use std::time::{Duration, Instant};
 
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 /// Pattern: Value Object - how often a source is asked, and for how long at most.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,7 +90,7 @@ pub fn no_me_message(last: &OwnerProblem) -> String {
 mod tests {
     use std::sync::atomic::{AtomicU32, Ordering};
 
-    use fs_types::{BasicValue, PersonArt, Reference};
+    use fs_kernel_types::{BasicValue, PersonArt, Reference};
 
     use super::*;
 

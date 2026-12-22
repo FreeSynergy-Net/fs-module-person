@@ -5,7 +5,7 @@
 //! that reads its values off a card. The description (`describe.rs`) and `values_of` walk the same rows, so what a frontend is told and what a
 //! form shows cannot drift apart. Copy of `fs-people-core` `person/fields.rs` (reading only; see the CHANGELOG for the differences).
 
-use fs_types::BasicType;
+use fs_kernel_types::BasicType;
 
 use fs_lib_jscontact::card::Card;
 use fs_lib_jscontact::validate::KINDS;

@@ -12,9 +12,9 @@ use std::collections::BTreeSet;
 
 use crud_common::{create, id_of, rewrite, update};
 use fs_kernel_module::{CommandKind, DeclaredCommand, read_commands};
+use fs_kernel_types::CheckedName as _;
 use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
-use fs_types::CheckedName as _;
 use serde_json::Value;
 
 /// The profile commands of `catalog/commands.json` as the host reads them.

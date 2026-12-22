@@ -19,10 +19,10 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_person_directory::facts_wire::from_text;
+use fs_kernel_types::CheckedName as _;
 use fs_person::{Anchor, SampleRepo, sample_anchor, sample_profiles};
 use fs_person_service::{COMMAND_FACTS, Owner, PersonCore, PersonService, shipped_seats};
 use fs_rpc::{AllBots, Attested, FixedPerson, OsUserIsPerson, Ports, ProviderName};
-use fs_types::CheckedName as _;
 use tokio::task::LocalSet;
 
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.

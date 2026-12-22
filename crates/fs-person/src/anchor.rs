@@ -3,8 +3,8 @@
 //! Pattern: Value Object – the anchor is its id (a UUIDv7); two anchors with the same id are the same person.
 
 use crate::kind::{self, ActorKind, KIND_KEY};
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_objects::{Envelope, ObjectId, StoredObject};
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use serde_json::json;
 
 /// The AS2 type of the anchor.

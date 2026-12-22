@@ -5,8 +5,8 @@
 
 use std::path::PathBuf;
 
+use fs_kernel_types::DescribesType as _;
 use fs_person::{PROFILE, ProfileType, read_type_catalog, type_catalog_bytes, values_of};
-use fs_types::DescribesType as _;
 
 fn file() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../catalog/types.bin")

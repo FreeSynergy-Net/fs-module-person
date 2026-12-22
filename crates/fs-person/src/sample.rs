@@ -7,8 +7,8 @@
 
 use async_trait::async_trait;
 use fs_kernel_person_directory::{FakeDirectory, PersonDirectory as _, Resolved};
+use fs_kernel_types::{PersonArt, PersonRef, Reference};
 use fs_objects::{ObjectId, Result};
-use fs_types::{PersonArt, PersonRef, Reference};
 
 use crate::sample_data::{sample_anchor, sample_profiles};
 use crate::{AccountFacts, AiAnswer, Anchor, Created, MeRepo, PersonRepo, Profile, ProfileRepo};
@@ -111,7 +111,7 @@ impl crate::ProfileWrite for SampleRepo {
         &self,
         _: &fs_objects::By,
         _: ObjectId,
-        _: fs_types::Revision,
+        _: fs_kernel_types::Revision,
         _: crate::ProfilePatch,
     ) -> Result<crate::Written<Profile>> {
         Err(read_only())
@@ -121,7 +121,7 @@ impl crate::ProfileWrite for SampleRepo {
         &self,
         _: &fs_objects::By,
         _: ObjectId,
-        _: fs_types::Revision,
+        _: fs_kernel_types::Revision,
     ) -> Result<crate::Written<()>> {
         Err(read_only())
     }

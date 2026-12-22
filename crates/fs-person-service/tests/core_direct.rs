@@ -9,12 +9,12 @@ use fs_kernel_interfaces::module::{
     Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, admit_revert,
 };
 use fs_kernel_interfaces::object::{Command, Keyed as _, Stamped};
+use fs_kernel_types::{CheckedName as _, CommandKey, KindName, Utc};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};
 use fs_rpc::Underway;
 use fs_rpc::handled::Handled;
-use fs_types::{CheckedName as _, CommandKey, KindName, Utc};
 use serde_json::json;
 use tokio::task::LocalSet;
 

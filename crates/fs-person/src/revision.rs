@@ -1,10 +1,10 @@
 //! The revision of a stored record as text on the wire.
 //!
-//! Pattern: Adapter (value object at the edge) – `fs_types::Revision` is the typed object everything inside works with; this
+//! Pattern: Adapter (value object at the edge) – `fs_kernel_types::Revision` is the typed object everything inside works with; this
 //! trait is the ONE place where it becomes decimal text (an answer) and is parsed back (an argument), so nobody compares text.
-//! Deviation: an extension trait, because `Revision` belongs to `fs-types` and has no wire form of its own.
+//! Deviation: an extension trait, because `Revision` belongs to `fs-kernel-types` and has no wire form of its own.
 
-use fs_types::Revision;
+use fs_kernel_types::Revision;
 
 /// The wire form of a [`Revision`]: canonical decimal text.
 pub trait RevisionWire: Sized {

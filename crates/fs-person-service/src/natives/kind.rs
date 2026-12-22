@@ -8,10 +8,10 @@
 
 use fs_kernel_interfaces::module::Applied;
 use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
+use fs_kernel_types::CheckedName as _;
 use fs_object_host::HostUnit;
 use fs_person::ActorKind;
 use fs_record_words::{Fields, RecordUnit as _, ResolvedKind, Write, WriteKind};
-use fs_types::CheckedName as _;
 
 use super::{ANCHOR_OBJECT, KIND_FIELD, KIND_REASON_FIELD};
 use crate::commands::{COMMAND_KIND_CHANGE, KIND_CHANGE_ARGS, bad, text_args};

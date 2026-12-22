@@ -6,8 +6,8 @@ mod common;
 
 use common::host_world::{CREATE, refused, rt, world};
 use fs_kernel_interfaces::object::KindName;
+use fs_kernel_types::CheckedName as _;
 use fs_object_host::Trashed;
-use fs_types::CheckedName as _;
 
 #[test]
 fn the_first_call_births_me_and_its_first_profile() {

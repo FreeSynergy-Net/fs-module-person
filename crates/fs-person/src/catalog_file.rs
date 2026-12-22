@@ -1,5 +1,5 @@
 //! The type catalog of the module as a file: `catalog/types.bin` (ADR 0087 section 4, an addition: the file is the answer of
-//! `TypeCatalog.describe` of `fs-types` `types.capnp`, in the same wire form).
+//! `TypeCatalog.describe` of `fs-kernel-types` `types.capnp`, in the same wire form).
 //!
 //! Pattern: Registry + Published Language – the catalog (`TypeRegistry`, with [`ProfileType`]) leaves the module only in the
 //! wire form of `types.capnp`. Deviation: as a file in the package instead of a call, so install and check need no running service.
@@ -7,8 +7,8 @@
 
 use capnp::message::{Builder, HeapAllocator, ReaderOptions};
 use capnp::serialize;
-use fs_types::TypeRegistry;
-use fs_types::types_capnp::type_catalog::describe_results;
+use fs_kernel_types::TypeRegistry;
+use fs_kernel_types::types_capnp::type_catalog::describe_results;
 
 use crate::{PersonType, ProfileType};
 

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use fs_kernel_interfaces::module::{Actor, PageQuery};
 use fs_kernel_interfaces::object::{Dispatch as _, Keyed, Registry};
+use fs_kernel_types::{CheckedName as _, KindName};
 use fs_objects::TursoStore;
 use fs_person::{MeRepo as _, PersonStore, SampleRepo};
 use fs_person_service::{FORM_ROWS, PROVIDER, build_over, maker};
@@ -18,7 +19,6 @@ use fs_rpc::{
     CatalogFile, Composition, FixedActor, KindSet, Made, Maker, Start, hold_linked, own_user_id,
     prepare_data_dir,
 };
-use fs_types::{CheckedName as _, KindName};
 
 /// What a holder was told when it asked for the persons.
 type Answers = Arc<Mutex<Vec<(String, Result<usize, String>)>>>;

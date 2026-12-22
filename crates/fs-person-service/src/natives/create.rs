@@ -8,10 +8,10 @@
 
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
+use fs_kernel_types::CheckedName as _;
 use fs_object_host::{HostUnit, Trashed};
 use fs_person::ActorKind;
 use fs_record_words::{Fields, RecordUnit as _, ResolvedKind, Write};
-use fs_types::CheckedName as _;
 
 use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, PROFILE_OBJECT};
 use crate::commands::{no_expect, text_args};

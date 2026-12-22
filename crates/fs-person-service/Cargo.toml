@@ -38,7 +38,7 @@ fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.8", registry = "freesynergy" }
 fs-objects = { version = "0.5", registry = "freesynergy" }
 # The hybrid (CUT-person-hybrid): the host that serves the sheet and the words this module answers itself.
-fs-object-host = { version = "0.3.1", registry = "freesynergy" }
+fs-object-host = { version = "0.4.1", registry = "freesynergy", default-features = false }
 fs-record-words = { version = "0.14", registry = "freesynergy" }
 # The change feed every module service shares.
 fs-kernel-service-kit = { version = "0.14", registry = "freesynergy" }
@@ -46,7 +46,7 @@ fs-kernel-service-kit = { version = "0.14", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
-fs-types = { version = "0.2", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
 fs-kernel-module = { version = "0.8", registry = "freesynergy" }
 uuid = { version = "1", optional = true }

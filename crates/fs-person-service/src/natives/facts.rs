@@ -13,8 +13,8 @@ use fs_kernel_interfaces::module::Applied;
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_person_directory::facts_wire::to_text;
+use fs_kernel_types::{BasicValue as _, Reference};
 use fs_object_host::HostUnit;
-use fs_types::{BasicValue as _, Reference};
 
 use super::persons::known;
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
