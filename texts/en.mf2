@@ -121,3 +121,4 @@ person.hint.update-notes = New notes; empty removes them
 person.param.me-choose-id = Profile
 person.hint.me-choose-id = The id of the profile that is me (urn:uuid:...)
 person.profile = Profile
+person.absent.delete = Profile deletion is the person's own act and goes through the command person.delete

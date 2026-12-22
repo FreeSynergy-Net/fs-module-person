@@ -354,7 +354,7 @@ object = "Person"
 sets = [{ set = "records.read", version = 1 }]
 
 # 1f (object layer, step 1): the contact profile as a hosted kind. Flat fields in the store (advisors 21.12., G1 = A); JSContact is import/export only.
-# The host serves create / update / delete / restore from this sheet. The old hand commands stay until the host replaces them (old_keys = their deprecated names).
+# The host serves create / update / restore / purge from this sheet; the natives (me.create, person.me.choose, person.delete ...) are the module's own. No old_keys: the old command keys end in the breaking release (CUT-person-hybrid).
 [[kinds]]
 kind = "profile"
 object = "ContactProfile"
@@ -362,14 +362,13 @@ extends = ["Profile"]
 label = "person.profile"
 names = "name"
 sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
-old_keys = [
-  { word = "create", key = "person.profile.create" },
-  { word = "update", key = "person.update" },
-  { word = "delete", key = "person.delete" },
+# The generic `delete` (it moves a record to the trash) does not exist for this kind: the me profile must never be trashed, so the trash is
+# entered only through the native `person.delete` (human-only, the revision the person saw, me refused). `purge` stays generic: only a
+# TRASHED profile can be purged, and the person's own act needs the revision the person saw (tighten-only; joint answer of the advisors, 22.12.).
+absent = [
+  { function = "delete", reason = "person.absent.delete" },
 ]
-# the people-in-person door: delete and purge (the real loss) are the person's own act and need the revision the person saw (tighten-only, advisors 21.12.)
 words = [
-  { word = "delete", human_only = true, expect = "required", ask = "person.ask.delete" },
   { word = "purge", human_only = true, expect = "required", ask = "person.ask.delete" },
 ]
 

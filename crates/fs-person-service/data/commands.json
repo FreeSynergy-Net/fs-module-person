@@ -627,6 +627,12 @@
       ]
     },
     {
+      "absent": [
+        {
+          "function": "delete",
+          "reason": "person.absent.delete"
+        }
+      ],
       "extends": [
         "Profile"
       ],
@@ -703,20 +709,6 @@
       "label": "person.profile",
       "names": "name",
       "object": "ContactProfile",
-      "old_keys": [
-        {
-          "key": "person.profile.create",
-          "word": "create"
-        },
-        {
-          "key": "person.update",
-          "word": "update"
-        },
-        {
-          "key": "person.delete",
-          "word": "delete"
-        }
-      ],
       "sets": [
         {
           "set": "records",
@@ -733,12 +725,6 @@
           "ask": "person.ask.delete",
           "expect": "required",
           "human_only": true,
-          "word": "delete"
-        },
-        {
-          "ask": "person.ask.delete",
-          "expect": "required",
-          "human_only": true,
           "word": "purge"
         }
       ]
@@ -747,5 +733,5 @@
   "module": "person",
   "rights": "owner-only",
   "scope": "own-contract",
-  "version": "0.8.1"
+  "version": "0.8.0"
 }
