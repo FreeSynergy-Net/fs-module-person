@@ -18,7 +18,7 @@ pub trait RevisionWire: Sized {
 
 impl RevisionWire for Revision {
     fn wire(&self) -> String {
-        self.0.to_string()
+        self.number().to_string()
     }
 
     fn from_wire(text: &str) -> Option<Self> {

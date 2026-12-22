@@ -93,7 +93,7 @@ async fn the_revision_the_dialog_read_is_applied_and_moves_on() {
         assert!(!done.failed, "{done:?}");
         let after = repo.get(id).await.unwrap().unwrap();
         assert_eq!(after.card.display_name(), "Ada Lovelace");
-        assert_ne!(after.rev.0.to_string(), read);
+        assert_ne!(after.rev.number().to_string(), read);
         // the same (old) revision again: stale
         let stale = invoke_expect(
             source,

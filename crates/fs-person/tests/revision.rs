@@ -69,7 +69,7 @@ async fn a_stale_revision_changes_and_deletes_nothing_and_hands_out_the_current_
                 stale.current, first,
                 "the stale answer is the current profile"
             );
-            assert_eq!(stale.by.revision, first.rev.0);
+            assert_eq!(stale.by.revision, first.rev.number());
         }
         other => panic!("not stale: {other:?}"),
     }

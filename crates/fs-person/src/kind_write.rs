@@ -123,7 +123,7 @@ pub(crate) async fn mark_profile_in<S: Store + ?Sized>(
     object.content = card.to_value();
     let changed = Profile::from_object(&object)?;
     let write = Write::Put {
-        expect: Some(expected.0),
+        expect: Some(expected.number()),
         object,
     };
     match store.write_by(by, vec![write]).await? {

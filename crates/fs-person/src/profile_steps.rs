@@ -131,7 +131,7 @@ pub(crate) async fn update_in<S: Store + ?Sized>(
     // written with the revision the CALLER read, not the one just read here: the compare is the atomic compare-and-set of the
     // store, so a change by someone else in between (or before the dialog was opened) is never overwritten (no lost update)
     let write = Write::Put {
-        expect: Some(expected.0),
+        expect: Some(expected.number()),
         object,
     };
     match answer(store.write_by(by, vec![write]).await?)? {
@@ -155,7 +155,7 @@ pub(crate) async fn delete_in<S: Store + ?Sized>(
         Some(o) if o.envelope.object_type == TYPE => {
             let write = Write::Delete {
                 id,
-                expect: Some(expected.0),
+                expect: Some(expected.number()),
             };
             match answer(store.write_by(by, vec![write]).await?)? {
                 Answer::Recorded(_) => Ok(Written::Done(())),
@@ -184,7 +184,7 @@ pub(crate) async fn describe_in<S: Store + ?Sized>(
     object.envelope.describes = Some(whom.urn());
     let changed = Profile::from_object(&object)?;
     let write = Write::Put {
-        expect: Some(expected.0),
+        expect: Some(expected.number()),
         object,
     };
     match answer(store.write_by(by, vec![write]).await?)? {
