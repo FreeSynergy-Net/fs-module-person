@@ -4,8 +4,10 @@
 //! Pattern: Command over the host's unit (Ports and Adapters): the host owns the one write path, a native only asks it.
 
 mod choose;
+mod create;
 
 pub use choose::MeChoose;
+pub use create::MeCreate;
 
 /// The object type of the anchor record (the person "me").
 pub const ANCHOR_OBJECT: &str = "Person";

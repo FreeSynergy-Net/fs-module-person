@@ -3,6 +3,7 @@
 What is left to complete THIS repo (see the rules of the central checklist; an item that changes two or more repos stays there).
 
 ## Open
+- [ ] 0.9.0 (breaking): delete `crates/fs-person-service/src/client` (installation_source, PersonServiceOwner, service_program, Waiting, Pending) with NO re-export; the host switches to `fs_kernel_service_shell::installation_source` in the same pin-round wave (advisor condition 22.12.; the move is 5b0d5d4c in fs-kernel-rpc).
 
 - [ ] V1 (N1): "at most one profile describes me" is check-then-write (`person.me.choose`, and `me.create` repair): concurrent calls on two profiles can both pass the check; the store must enforce it atomically (one write unit that checks and sets, or a unique constraint on the link).
 - [ ] V1 (N2): `ProfileWrite::describe_profile` takes the typed `&Anchor` now (done); `NewProfile.describes` and `Profile.describes` are still an IRI text: make them the typed anchor ref.
