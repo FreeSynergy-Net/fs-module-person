@@ -43,6 +43,8 @@ person.keywords = Keywords
 person.notes = Notes
 person.personal-info = Personal details
 person.describes = Describes
+person.actor-kind = Kind
+person.actor-kind-reason = Reason of the kind
 
 # Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
 person.cmd.me-create = Set up this installation

@@ -9,11 +9,11 @@
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
 use fs_object_host::{HostUnit, Trashed};
-use fs_person::{ActorKind, KIND_KEY};
+use fs_person::ActorKind;
 use fs_record_words::{Fields, RecordUnit as _, ResolvedKind, Write};
 use fs_types::CheckedName as _;
 
-use super::{ANCHOR_OBJECT, DESCRIBES, PROFILE_OBJECT};
+use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, PROFILE_OBJECT};
 use crate::commands::{no_expect, text_args};
 use crate::forms::{COMMAND_CREATE, NAME_REQUIRED, broken, refuse};
 use crate::me_create::ME_CREATE_ARGS;
@@ -73,7 +73,7 @@ impl Handler<HostUnit> for MeCreate {
                 ));
             }
             let mut says = Fields::new();
-            says.insert(KIND_KEY.into(), vec![ActorKind::Human.key().into()]);
+            says.insert(KIND_FIELD.into(), vec![ActorKind::Human.key().into()]);
             let anchor = unit.ensure_anchor(&person, &says).await?;
             if let Some(name) = name {
                 self.first_profile(unit, &anchor.stored.id, &name).await?;

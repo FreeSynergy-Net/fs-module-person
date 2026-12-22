@@ -210,7 +210,11 @@ fn the_list_has_the_columns_and_the_record_has_the_fields_of_the_decision() {
     let sent: BTreeSet<String> = record_fields().into_iter().collect();
     assert!(sent.contains(DESCRIBES));
     let left_out: Vec<_> = table.difference(&sent).cloned().collect();
-    assert_eq!(left_out, ["media", "prodId", "uid"]);
+    // the mark of the actor kind is a field of the hosted sheet (written by the natives), not of the old forms
+    assert_eq!(
+        left_out,
+        ["actorKind", "actorKindReason", "media", "prodId", "uid"]
+    );
     // the declared type of every field is the type the module describes it with
     for f in ProfileType::describe().fields {
         if let Some(declared) = record["fields"][&f.name].as_str() {

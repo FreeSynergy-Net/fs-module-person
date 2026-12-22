@@ -703,6 +703,18 @@
           "name": "describes",
           "read_only": true,
           "target": "Person"
+        },
+        {
+          "basic": "text",
+          "label": "person.actor-kind",
+          "name": "actorKind",
+          "read_only": true
+        },
+        {
+          "basic": "text",
+          "label": "person.actor-kind-reason",
+          "name": "actorKindReason",
+          "read_only": true
         }
       ],
       "kind": "profile",

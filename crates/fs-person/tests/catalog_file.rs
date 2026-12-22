@@ -106,7 +106,7 @@ fn every_label_is_person_and_multiple_follows_the_field_table() {
     for f in &profile.fields {
         assert!(f.label.starts_with("person."), "{}: {}", f.name, f.label);
         // every named field is also known to `values_of` (None only for the fields the card does not hold, e.g. describes)
-        if f.name != "describes" && f.name != "media" {
+        if !["describes", "media", "actorKind", "actorKindReason"].contains(&f.name.as_str()) {
             assert!(
                 values_of(&fs_person::sample_profiles()[0].card, &f.name).is_some(),
                 "{}",

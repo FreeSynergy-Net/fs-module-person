@@ -422,6 +422,19 @@ target = "Person"
 read_only = true
 label = "person.describes"
 
+# what the record says it is (core.human or core.ai) and why: written only by me.create and actor.kind.change, never by create or update
+[[kinds.field]]
+name = "actorKind"
+basic = "text"
+read_only = true
+label = "person.actor-kind"
+
+[[kinds.field]]
+name = "actorKindReason"
+basic = "text"
+read_only = true
+label = "person.actor-kind-reason"
+
 # AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.create"

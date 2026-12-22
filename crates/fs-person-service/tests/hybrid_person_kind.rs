@@ -5,7 +5,7 @@
 mod common;
 
 use common::host_world::{KIND, World, refused, rt, world};
-use fs_person::KIND_KEY;
+use fs_person_service::natives::KIND_FIELD;
 use fs_record_words::RecordUnit as _;
 
 fn marked(w: &World, id: &str) -> Option<String> {
@@ -13,7 +13,7 @@ fn marked(w: &World, id: &str) -> Option<String> {
         .unwrap()
         .expect("the record")
         .fields
-        .get(KIND_KEY)
+        .get(KIND_FIELD)
         .and_then(|v| v.first().cloned())
 }
 

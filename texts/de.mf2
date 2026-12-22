@@ -43,6 +43,8 @@ person.keywords = Stichwörter
 person.notes = Notizen
 person.personal-info = Persönliche Angaben
 person.describes = Beschreibt Person
+person.actor-kind = Art
+person.actor-kind-reason = Grund der Art
 
 # Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
 person.cmd.me-create = Diese Installation einrichten

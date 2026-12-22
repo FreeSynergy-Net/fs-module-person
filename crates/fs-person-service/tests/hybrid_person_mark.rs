@@ -1,11 +1,11 @@
-//! The kind mark (`freesynergy.net:actorKind`) is written only by `actor.kind.change` (and `me.create` for "me"): a generic create or
+//! The kind mark (the field `actorKind`) is written only by `actor.kind.change` (and `me.create` for "me"): a generic create or
 //! update can neither set nor change it (advisor MUST of 22.12.). Pattern: Conformance kit (one row per generic way in).
 #![allow(clippy::result_large_err)]
 
 mod common;
 
 use common::host_world::{KIND, World, rt, world};
-use fs_person::{KIND_KEY, KIND_REASON_KEY};
+use fs_person_service::natives::{KIND_FIELD, KIND_REASON_FIELD};
 use fs_record_words::RecordUnit as _;
 
 fn marked(w: &World, id: &str) -> Option<String> {
@@ -13,14 +13,14 @@ fn marked(w: &World, id: &str) -> Option<String> {
         .unwrap()
         .expect("the record")
         .fields
-        .get(KIND_KEY)
+        .get(KIND_FIELD)
         .and_then(|v| v.first().cloned())
 }
 
 #[test]
 fn a_generic_create_cannot_set_the_mark() {
     let w = world(true);
-    for key in [KIND_KEY, KIND_REASON_KEY] {
+    for key in [KIND_FIELD, KIND_REASON_FIELD] {
         assert!(
             w.run("profile.create", &[("name", "Ada"), (key, "core.human")])
                 .is_err(),
@@ -41,7 +41,7 @@ fn a_generic_update_cannot_set_or_change_the_mark() {
         &[("to", "core.ai"), ("reason", "checked")],
     )
     .expect("marked");
-    for (key, text) in [(KIND_KEY, "core.human"), (KIND_REASON_KEY, "I say so")] {
+    for (key, text) in [(KIND_FIELD, "core.human"), (KIND_REASON_FIELD, "I say so")] {
         let seen = w.revision(&id);
         assert!(
             w.run_on_with("profile.update", &id, Some(&seen), &[(key, text)])
@@ -71,13 +71,14 @@ fn a_changed_spelling_of_the_key_is_refused_like_the_key() {
     let id = w.profile("Bot");
     let seen = w.revision(&id);
     let variants = [
-        "FREESYNERGY.NET:ACTORKIND",
-        "freesynergy.net:actorkind",
-        " freesynergy.net:actorKind",
-        "freesynergy.net:actorKind ",
-        "freesynergy.net%3AactorKind",
-        "freesynergy.net:actorKind.0",
-        "x/freesynergy.net:actorKind",
+        "ACTORKIND",
+        "actorkind",
+        " actorKind",
+        "actorKind ",
+        "actor_kind",
+        "actor%4Bind",
+        "actorKind.0",
+        "x/actorKind",
     ];
     for key in variants {
         assert!(

@@ -16,11 +16,11 @@ use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_interfaces::object::KindName;
 use fs_object_host::{HostRecord, HostUnit};
-use fs_person::{ActorKind, AiAnswer, KIND_KEY};
+use fs_person::{ActorKind, AiAnswer};
 use fs_record_words::Fields;
 use fs_types::CheckedName as _;
 
-use super::{ANCHOR_OBJECT, DESCRIBES, PROFILE_OBJECT};
+use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, PROFILE_OBJECT};
 use crate::forms::broken;
 
 /// How many profiles one read of the unit takes (the host caps a page itself).
@@ -44,7 +44,7 @@ fn kind_name(object: &str) -> Result<KindName, Refusal> {
 /// The kind a record says it is (`None`: says nothing).
 pub(crate) fn stated(fields: &Fields) -> Option<ActorKind> {
     fields
-        .get(KIND_KEY)
+        .get(KIND_FIELD)
         .and_then(|v| v.first())
         .and_then(|k| k.parse().ok())
 }

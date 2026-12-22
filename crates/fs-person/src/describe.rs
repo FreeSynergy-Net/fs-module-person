@@ -68,11 +68,24 @@ impl DescribesType for ProfileType {
         for f in &fields::table() {
             t = t.field(describe_field(f));
         }
-        t.field(
+        let t = t.field(
             FieldDescription::new(DESCRIBES, BasicType::Reference)
                 .label(&format!("person.{DESCRIBES}"))
                 .target("Person")
                 .read_only(),
-        )
+        );
+        // What the record says it is and why: written only by the natives of the module (`me.create`, `actor.kind.change`).
+        [
+            ("actorKind", "person.actor-kind"),
+            ("actorKindReason", "person.actor-kind-reason"),
+        ]
+        .into_iter()
+        .fold(t, |t, (name, label)| {
+            t.field(
+                FieldDescription::new(name, BasicType::Text)
+                    .label(label)
+                    .read_only(),
+            )
+        })
     }
 }

@@ -23,3 +23,9 @@ pub const ANCHOR_OBJECT: &str = "Person";
 pub const PROFILE_OBJECT: &str = "ContactProfile";
 /// The field of a profile that says whom it describes (written only by the natives).
 pub const DESCRIBES: &str = "describes";
+
+/// The field of a record that says what the record is (`core.human` or `core.ai`): a field of the sheet, `read_only`, written only by the
+/// natives (`me.create` for "me", `actor.kind.change`). A valid field name, so the host can declare and project it.
+pub const KIND_FIELD: &str = "actorKind";
+/// The field with the reason of the last mark (a profile only).
+pub const KIND_REASON_FIELD: &str = "actorKindReason";
