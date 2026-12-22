@@ -34,6 +34,7 @@ mod feed;
 mod forms;
 mod handler;
 mod kind_change;
+pub mod layout;
 mod limits;
 #[cfg(feature = "maker")]
 mod maker;

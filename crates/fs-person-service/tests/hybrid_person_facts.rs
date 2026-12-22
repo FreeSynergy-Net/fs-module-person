@@ -7,7 +7,6 @@ mod common;
 use common::host_world::{CREATE, FACTS, KIND, World, describing, world};
 use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_person_directory::facts_wire::from_text;
-use fs_record_words::RecordUnit as _;
 
 fn agent(w: &World, record: &str) -> Answer {
     let done = w.run_on(FACTS, record, None).expect("an answer");
