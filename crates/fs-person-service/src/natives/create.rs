@@ -80,7 +80,12 @@ impl Handler<HostUnit> for MeCreate {
             }
             let mut done = Applied::default();
             done.record.clone_from(&anchor.stored.id);
-            (if there.is_some() { "me-exists" } else { "me-created" }).clone_into(&mut done.text);
+            (if there.is_some() {
+                "me-exists"
+            } else {
+                "me-created"
+            })
+            .clone_into(&mut done.text);
             Ok(done)
         })
     }

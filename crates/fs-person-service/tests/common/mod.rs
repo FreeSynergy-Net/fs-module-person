@@ -1,6 +1,8 @@
 //! Shared by the tests: a real service in a temporary folder, a page of records, one `invoke`.
 #![allow(dead_code)]
 
+pub mod host_world;
+
 use std::sync::Arc;
 
 use fs_kernel_interfaces::common_capnp::cursor;
