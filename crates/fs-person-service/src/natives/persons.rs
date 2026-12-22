@@ -49,6 +49,11 @@ pub(crate) fn stated(fields: &Fields) -> Option<ActorKind> {
         .and_then(|k| k.parse().ok())
 }
 
+/// The kind a projected value says (`None`: says nothing, or something this version does not read).
+pub(crate) fn stated_in(values: Option<&Vec<String>>) -> Option<ActorKind> {
+    values.and_then(|v| v.first()).and_then(|k| k.parse().ok())
+}
+
 /// The three-way answer of a kind.
 pub(crate) fn agent_of(kind: Option<ActorKind>) -> Answer {
     Answer::from(AiAnswer::from(kind))

@@ -8,6 +8,7 @@ mod create;
 mod delete;
 mod facts;
 mod kind;
+mod names;
 mod people_pages;
 mod persons;
 
@@ -16,6 +17,7 @@ pub use create::MeCreate;
 pub use delete::Delete;
 pub use facts::Facts;
 pub use kind::KindChange;
+pub use names::{NamesFind, NamesGet};
 pub use people_pages::{FORM_PERSON, FORM_PERSONS, OnePerson, PeopleList};
 pub use persons::{PersonView, known};
 

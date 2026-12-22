@@ -7,16 +7,19 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::{
     Actor, Applied, Caller, CommandFacts, Context, Declaration, Refusal,
 };
-use fs_kernel_interfaces::object::{Command, CommandKey, Handlers, KindName, Stamped};
+use fs_kernel_interfaces::object::{Command, CommandKey, KindName, Stamped};
 use fs_kernel_rights::RightsCatalog;
 use fs_kernel_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 use fs_object_host::{
-    HostRights, HostUnit, HostedKind, JsonSheet, Natives, SecretArgs, SheetSource as _, facts_of,
-    handlers_of, shipped_words, with_natives,
+    HostRights, HostUnit, HostedKind, JsonSheet, Natives, ObjectHost, SheetSource as _, facts_of,
+    shipped_words,
 };
-use fs_objects::{By, ObjectId, TursoStore};
-use fs_person_service::natives::{Delete, Facts, KindChange, MeChoose, MeCreate};
+use fs_objects::{ObjectId, TursoStore};
+use fs_person_service::natives::{
+    Delete, Facts, KindChange, MeChoose, MeCreate, NamesFind, NamesGet, OnePerson, PeopleList,
+};
 use fs_record_words::{Fields, RecordUnit as _};
+use fs_rpc::handled::Parts;
 
 pub const COMMANDS: &str = include_str!("../../../../catalog/commands.json");
 pub const FORMS: &str = include_str!("../../../../catalog/forms.json");
@@ -25,6 +28,8 @@ pub const CREATE: &str = "me.create";
 pub const DELETE: &str = "person.delete";
 pub const KIND: &str = "actor.kind.change";
 pub const FACTS: &str = "person.facts";
+pub const NAMES_GET: &str = "people.names.get";
+pub const NAMES_FIND: &str = "people.names.find";
 
 pub fn person_of(id: ObjectId) -> PersonRef {
     PersonRef {
@@ -42,7 +47,8 @@ pub fn rt() -> tokio::runtime::Runtime {
 
 pub struct World {
     pub unit: HostUnit,
-    pub handlers: Handlers<HostUnit>,
+    pub host: ObjectHost,
+    pub owner: PersonRef,
     pub kind: HostedKind,
     pub anchor: String,
 }
@@ -70,8 +76,7 @@ pub fn world(with_anchor: bool) -> World {
 pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
     let me: ObjectId = owner.strip_prefix("urn:uuid:").unwrap().parse().unwrap();
     let owner = person_of(me);
-    let unit = HostUnit::new(store, By::new("test", owner.clone()));
-    let sheet = JsonSheet::new("person", COMMANDS, FORMS);
+    let sheet = JsonSheet::new("person", &with_projections(), FORMS);
     let kinds = sheet.kinds().expect("the sheet");
     let kind = kinds
         .iter()
@@ -80,7 +85,6 @@ pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
         .clone();
     let rights =
         HostRights::named("owner-only", &RightsCatalog::standard(), &owner).expect("a rule");
-    let shared = handlers_of(&kinds, &shipped_words(), &rights).expect("the host starts");
     let mut facts: Vec<CommandFacts> = kinds.iter().flat_map(|k| facts_of(k).unwrap()).collect();
     facts.push(CommandFacts::new(
         CommandKey::parse(CHOOSE).unwrap(),
@@ -107,6 +111,13 @@ pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
         KindName::parse("Person").unwrap(),
         "View",
     ));
+    for key in [NAMES_GET, NAMES_FIND] {
+        facts.push(CommandFacts::new(
+            CommandKey::parse(key).unwrap(),
+            KindName::parse("Person").unwrap(),
+            "View",
+        ));
+    }
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(
         vec![
@@ -115,18 +126,42 @@ pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
             Box::new(Delete::over((*kind.kind).clone())),
             Box::new(KindChange::over((*kind.kind).clone())),
             Box::new(Facts),
+            Box::new(NamesGet),
+            Box::new(NamesFind),
         ],
         sheet.declared_params(),
     );
-    let floor = SecretArgs::from_kinds(&kinds);
-    let handlers = with_natives(shared, natives, &declared, &floor).expect("starts");
+    let natives = natives.with_projections(sheet.projections(&kinds).expect("the projections"));
+    let natives = natives.with_pages(vec![Box::new(PeopleList), Box::new(OnePerson)]);
+    let host = ObjectHost::start_with(
+        "person",
+        store,
+        owner.clone(),
+        rights,
+        declared,
+        kinds,
+        &shipped_words(),
+        natives,
+    )
+    .expect("the host starts");
+    let unit = Parts::unit(&host, &owner_context(&owner));
     let anchor = owner.id.canonical();
     World {
         unit,
-        handlers,
+        host,
+        owner,
         kind,
         anchor,
     }
+}
+
+/// The context of the owner of the installation: a person on a connection.
+pub fn owner_context(owner: &PersonRef) -> Context {
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    Context::from_connection(caller, Actor::Person, owner.clone())
 }
 
 pub fn stamped(key: &str, kind: &str, args: &[(&str, &str)], actor: Actor) -> Stamped {
@@ -165,7 +200,7 @@ pub fn stamped_on(
 
 impl World {
     pub fn run(&self, key: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
-        let handler = self.handlers.get(key).expect("a handler");
+        let handler = Parts::handlers(&self.host).get(key).expect("a handler");
         rt().block_on(handler.run(
             &self.unit,
             &stamped(key, "ContactProfile", args, Actor::Person),
@@ -187,7 +222,7 @@ impl World {
         expect: Option<&str>,
         args: &[(&str, &str)],
     ) -> Result<Applied, Refusal> {
-        let handler = self.handlers.get(key).expect("a handler");
+        let handler = Parts::handlers(&self.host).get(key).expect("a handler");
         let asked = stamped_on(
             key,
             "ContactProfile",
@@ -241,4 +276,19 @@ pub fn describing(w: &World, name: &str, account: &str) -> String {
         )
         .expect("describes");
     id
+}
+
+/// The sheet of the module with the projection `names` the S4 sheet will declare (the tool does not write the key yet).
+fn with_projections() -> String {
+    let mut sheet: serde_json::Value = serde_json::from_str(COMMANDS).expect("the sheet");
+    sheet["projections"] = serde_json::json!({
+        "names": {
+            "words": [NAMES_GET, NAMES_FIND],
+            "kinds": [
+                {"kind": "profile", "fields": ["name", "describes", "actorKind"]},
+                {"kind": "people", "fields": ["actorKind"]},
+            ],
+        }
+    });
+    sheet.to_string()
 }
