@@ -18,10 +18,10 @@ serde_json = "1"
 # The shipped catalogs and the seed are TOML (the external-file rule), read once at the edge.
 toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
 # Versions from the registry `freesynergy` (ADR 0093): taken by a range, no `git`, no `rev`.
-fs-objects = { version = "0.5", registry = "freesynergy" }
-fs-kernel-types = { version = "0.2", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-objects = { version = "0.5", registry = "freesynergy", features = ["testing"] }
+fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 serde_json = "1"
