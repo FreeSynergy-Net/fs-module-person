@@ -50,9 +50,25 @@ pub struct World {
 /// A fresh store whose owner is "me" (the anchor of kind `Person` born through `ensure_anchor` when `with_anchor`), the handlers of the
 /// sheet plus the native word.
 pub fn world(with_anchor: bool) -> World {
-    let rt = rt();
-    let store = Arc::new(rt.block_on(TursoStore::open_in_memory()).unwrap());
-    let me = ObjectId::new();
+    let store = Arc::new(rt().block_on(TursoStore::open_in_memory()).unwrap());
+    let w = world_over(store, &format!("urn:uuid:{}", ObjectId::new()));
+    if with_anchor {
+        let anchor = rt()
+            .block_on(
+                w.unit
+                    .ensure_anchor(&KindName::parse("Person").unwrap(), &Fields::new()),
+            )
+            .expect("the anchor")
+            .stored
+            .id;
+        return World { anchor, ..w };
+    }
+    w
+}
+
+/// The host over a store that exists already, its owner being the person `owner` (a urn:uuid); no anchor is born here.
+pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
+    let me: ObjectId = owner.strip_prefix("urn:uuid:").unwrap().parse().unwrap();
     let owner = person_of(me);
     let unit = HostUnit::new(store, By::new("test", owner.clone()));
     let sheet = JsonSheet::new("person", COMMANDS, FORMS);
@@ -104,14 +120,7 @@ pub fn world(with_anchor: bool) -> World {
     );
     let floor = SecretArgs::from_kinds(&kinds);
     let handlers = with_natives(shared, natives, &declared, &floor).expect("starts");
-    let anchor = if with_anchor {
-        rt.block_on(unit.ensure_anchor(&KindName::parse("Person").unwrap(), &Fields::new()))
-            .expect("the anchor")
-            .stored
-            .id
-    } else {
-        String::new()
-    };
+    let anchor = owner.id.canonical();
     World {
         unit,
         handlers,
