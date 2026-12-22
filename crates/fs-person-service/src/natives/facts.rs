@@ -9,18 +9,15 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_interfaces::module::Applied;
-use fs_kernel_interfaces::object::{Handler, Keyed, KindName, Reply, Stamped};
+use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_person_directory::facts_wire::to_text;
-use fs_object_host::{HostUnit, Trashed};
-use fs_person::{ActorKind, AiAnswer, KIND_KEY};
-use fs_types::{BasicValue as _, CheckedName as _, Reference};
+use fs_object_host::HostUnit;
+use fs_types::{BasicValue as _, Reference};
 
-use super::{ANCHOR_OBJECT, DESCRIBES, PROFILE_OBJECT};
+use super::persons::known;
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
-use crate::forms::broken;
 
 /// `person.facts`: what the person with the account `record` answers to "are you an agent, are you supervised".
 pub struct Facts;
@@ -29,17 +26,6 @@ impl Keyed for Facts {
     fn key(&self) -> &str {
         COMMAND_FACTS
     }
-}
-
-fn kind_of(object: &str) -> Result<KindName, fs_kernel_interfaces::module::Refusal> {
-    KindName::parse(object).map_err(|_| broken(&format!("{object} is no kind name")))
-}
-
-fn stated(fields: &fs_record_words::Fields) -> Option<ActorKind> {
-    fields
-        .get(KIND_KEY)
-        .and_then(|v| v.first())
-        .and_then(|k| k.parse().ok())
 }
 
 impl Handler<HostUnit> for Facts {
@@ -67,26 +53,11 @@ async fn about(
     unit: &HostUnit,
     account: &str,
 ) -> Result<PersonFactsAnswer, fs_kernel_interfaces::module::Refusal> {
-    let me = unit.anchor(&kind_of(ANCHOR_OBJECT)?).await?;
-    if let Some(me) = me.filter(|m| m.stored.id == account) {
-        return Ok(answer(stated(&me.stored.fields)));
-    }
-    let describing = unit
-        .referencing(
-            &kind_of(PROFILE_OBJECT)?,
-            DESCRIBES,
-            account,
-            Trashed::Without,
-        )
-        .await?;
-    let Some((first, rest)) = describing.split_first() else {
-        return Ok(PersonFactsAnswer::unknown());
-    };
-    let first = stated(&first.stored.fields);
-    let agree = rest.iter().all(|p| stated(&p.stored.fields) == first);
-    Ok(answer(if agree { first } else { None }))
-}
-
-fn answer(kind: Option<ActorKind>) -> PersonFactsAnswer {
-    PersonFactsAnswer::until_seat_rule(Answer::from(AiAnswer::from(kind)))
+    let persons = known(unit).await?;
+    Ok(persons
+        .iter()
+        .find(|p| p.account == account)
+        .map_or_else(PersonFactsAnswer::unknown, |p| {
+            PersonFactsAnswer::until_seat_rule(p.agent)
+        }))
 }

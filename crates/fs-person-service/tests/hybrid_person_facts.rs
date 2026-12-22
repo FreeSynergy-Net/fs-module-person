@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::host_world::{CREATE, FACTS, KIND, World, rt, world};
+use common::host_world::{CREATE, FACTS, KIND, World, describing, world};
 use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_person_directory::facts_wire::from_text;
 use fs_record_words::RecordUnit as _;
@@ -18,26 +18,6 @@ fn mark(w: &World, id: &str, to: &str) {
     let seen = w.revision(id);
     w.run_on_with(KIND, id, Some(&seen), &[("to", to), ("reason", "checked")])
         .expect("marked");
-}
-
-fn describing(w: &World, name: &str, account: &str) -> String {
-    let id = w.profile(name);
-    let _ = rt()
-        .block_on(
-            w.unit
-                .scoped(&w.kind.kind)
-                .write(vec![fs_record_words::Write::on(
-                    &id,
-                    &w.revision(&id),
-                    fs_record_words::WriteKind::Update({
-                        let mut f = fs_record_words::Fields::new();
-                        f.insert("describes".into(), vec![account.to_owned()]);
-                        f
-                    }),
-                )]),
-        )
-        .expect("describes");
-    id
 }
 
 #[test]

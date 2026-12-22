@@ -8,12 +8,14 @@ mod create;
 mod delete;
 mod facts;
 mod kind;
+mod persons;
 
 pub use choose::MeChoose;
 pub use create::MeCreate;
 pub use delete::Delete;
 pub use facts::Facts;
 pub use kind::KindChange;
+pub use persons::{PersonView, known};
 
 /// The object type of the anchor record (the person "me").
 pub const ANCHOR_OBJECT: &str = "Person";

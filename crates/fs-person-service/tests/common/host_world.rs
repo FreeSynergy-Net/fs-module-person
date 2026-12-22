@@ -213,3 +213,23 @@ pub fn refused(r: Result<Applied, Refusal>) -> String {
     let e = r.expect_err("a refusal");
     format!("{e:?}")
 }
+
+pub fn describing(w: &World, name: &str, account: &str) -> String {
+    let id = w.profile(name);
+    let _ = rt()
+        .block_on(
+            w.unit
+                .scoped(&w.kind.kind)
+                .write(vec![fs_record_words::Write::on(
+                    &id,
+                    &w.revision(&id),
+                    fs_record_words::WriteKind::Update({
+                        let mut f = fs_record_words::Fields::new();
+                        f.insert("describes".into(), vec![account.to_owned()]);
+                        f
+                    }),
+                )]),
+        )
+        .expect("describes");
+    id
+}
