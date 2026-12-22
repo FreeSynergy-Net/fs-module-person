@@ -617,6 +617,7 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {
+      "ai_access": "no",
       "extends": [],
       "fields": [
         {
@@ -629,6 +630,11 @@
       "kind": "people",
       "label": "person",
       "object": "Person",
+      "sees": [
+        {
+          "published": true
+        }
+      ],
       "sets": [
         {
           "set": "records.read",
@@ -644,6 +650,7 @@
           "reason": "person.absent.delete"
         }
       ],
+      "ai_access": "no",
       "extends": [
         "Profile"
       ],
@@ -754,6 +761,30 @@
     }
   ],
   "module": "person",
+  "projections": {
+    "names": {
+      "kinds": [
+        {
+          "fields": [
+            "name",
+            "describes",
+            "actorKind"
+          ],
+          "kind": "profile"
+        },
+        {
+          "fields": [
+            "actorKind"
+          ],
+          "kind": "people"
+        }
+      ],
+      "words": [
+        "people.names.get",
+        "people.names.find"
+      ]
+    }
+  },
   "rights": "owner-only",
   "scope": "own-contract",
   "version": "0.8.0"

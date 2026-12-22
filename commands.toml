@@ -351,6 +351,9 @@ hint = "person.hint.limit"
 [[kinds]]
 kind = "people"
 object = "Person"
+# the neighbour (the door-made read seat) reads the published persons whole; an AI reads none of them until the AI section of S4 says so
+ai_access = "no"
+sees = [{ published = true }]
 sets = [{ set = "records.read", version = 1 }]
 
 # what the anchor says it is (core.human): written only by me.create; the names projection of the host reads it
@@ -366,6 +369,8 @@ label = "person.actor-kind"
 kind = "profile"
 object = "ContactProfile"
 extends = ["Profile"]
+# a profile carries private records: no `published`, and an AI never reads it without the AI section of S4
+ai_access = "no"
 label = "person.profile"
 names = "name"
 sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
@@ -574,3 +579,12 @@ required = true
 label = "person.param.ai-role"
 hint = "person.hint.ai-role"
 order = 1
+
+# The narrow reading other modules get over the host (the natives `people.names.get` and `people.names.find`): the display name, the account
+# the profile describes and the mark. Nothing else of a profile leaves through it.
+[projections.names]
+words = ["people.names.get", "people.names.find"]
+kinds = [
+  { kind = "profile", fields = ["name", "describes", "actorKind"] },
+  { kind = "people", fields = ["actorKind"] },
+]

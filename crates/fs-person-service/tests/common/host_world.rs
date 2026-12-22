@@ -76,7 +76,7 @@ pub fn world(with_anchor: bool) -> World {
 pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
     let me: ObjectId = owner.strip_prefix("urn:uuid:").unwrap().parse().unwrap();
     let owner = person_of(me);
-    let sheet = JsonSheet::new("person", &with_projections(), FORMS);
+    let sheet = JsonSheet::new("person", COMMANDS, FORMS);
     let kinds = sheet.kinds().expect("the sheet");
     let kind = kinds
         .iter()
@@ -276,19 +276,4 @@ pub fn describing(w: &World, name: &str, account: &str) -> String {
         )
         .expect("describes");
     id
-}
-
-/// The sheet of the module with the projection `names` the S4 sheet will declare (the tool does not write the key yet).
-fn with_projections() -> String {
-    let mut sheet: serde_json::Value = serde_json::from_str(COMMANDS).expect("the sheet");
-    sheet["projections"] = serde_json::json!({
-        "names": {
-            "words": [NAMES_GET, NAMES_FIND],
-            "kinds": [
-                {"kind": "profile", "fields": ["name", "describes", "actorKind"]},
-                {"kind": "people", "fields": ["actorKind"]},
-            ],
-        }
-    });
-    sheet.to_string()
 }
