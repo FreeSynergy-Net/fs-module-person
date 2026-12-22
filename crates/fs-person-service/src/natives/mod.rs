@@ -6,10 +6,12 @@
 mod choose;
 mod create;
 mod delete;
+mod kind;
 
 pub use choose::MeChoose;
 pub use create::MeCreate;
 pub use delete::Delete;
+pub use kind::KindChange;
 
 /// The object type of the anchor record (the person "me").
 pub const ANCHOR_OBJECT: &str = "Person";
