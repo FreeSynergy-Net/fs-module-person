@@ -14,7 +14,7 @@ use fs_object_host::{
     handlers_of, shipped_words, with_natives,
 };
 use fs_objects::{By, ObjectId, TursoStore};
-use fs_person_service::natives::{MeChoose, MeCreate};
+use fs_person_service::natives::{Delete, MeChoose, MeCreate};
 use fs_record_words::{Fields, RecordUnit as _};
 use fs_types::{BasicValue as _, CheckedName as _, PersonArt, PersonRef, Reference, Utc};
 
@@ -22,6 +22,7 @@ pub const COMMANDS: &str = include_str!("../../../../catalog/commands.json");
 pub const FORMS: &str = include_str!("../../../../catalog/forms.json");
 pub const CHOOSE: &str = "person.me.choose";
 pub const CREATE: &str = "me.create";
+pub const DELETE: &str = "person.delete";
 
 pub fn person_of(id: ObjectId) -> PersonRef {
     PersonRef {
@@ -73,11 +74,17 @@ pub fn world(with_anchor: bool) -> World {
         KindName::parse("ContactProfile").unwrap(),
         "Create",
     ));
+    facts.push(CommandFacts::new(
+        CommandKey::parse(DELETE).unwrap(),
+        KindName::parse("ContactProfile").unwrap(),
+        "Delete",
+    ));
     let declared = Declaration::of(facts).expect("a declaration");
     let natives = Natives::of(
         vec![
             Box::new(MeChoose::over((*kind.kind).clone())),
             Box::new(MeCreate::over((*kind.kind).clone())),
+            Box::new(Delete::over((*kind.kind).clone())),
         ],
         sheet.declared_params(),
     );
@@ -100,6 +107,17 @@ pub fn world(with_anchor: bool) -> World {
 }
 
 pub fn stamped(key: &str, kind: &str, args: &[(&str, &str)], actor: Actor) -> Stamped {
+    stamped_on(key, kind, args, None, None, actor)
+}
+
+pub fn stamped_on(
+    key: &str,
+    kind: &str,
+    args: &[(&str, &str)],
+    record: Option<&str>,
+    expect: Option<&str>,
+    actor: Actor,
+) -> Stamped {
     let mut c = Command::new(
         KindName::parse(kind).unwrap(),
         "Update",
@@ -108,6 +126,10 @@ pub fn stamped(key: &str, kind: &str, args: &[(&str, &str)], actor: Actor) -> St
     for (path, text) in args {
         c = c.arg(path, text);
     }
+    if let Some(id) = record {
+        c = c.on(id);
+    }
+    c.what.expect = expect.and_then(fs_kernel_interfaces::module::RevisionToken::from_wire_text);
     let caller = Caller::Connection {
         system_id: "1000".into(),
         system_name: None,
@@ -125,6 +147,30 @@ impl World {
             &self.unit,
             &stamped(key, "ContactProfile", args, Actor::Person),
         ))
+    }
+    /// A word on one record, with the revision the caller saw (`None`: none sent).
+    pub fn run_on(
+        &self,
+        key: &str,
+        record: &str,
+        expect: Option<&str>,
+    ) -> Result<Applied, Refusal> {
+        let handler = self.handlers.get(key).expect("a handler");
+        let asked = stamped_on(
+            key,
+            "ContactProfile",
+            &[],
+            Some(record),
+            expect,
+            Actor::Person,
+        );
+        rt().block_on(handler.run(&self.unit, &asked))
+    }
+    pub fn revision(&self, id: &str) -> String {
+        rt().block_on(self.unit.scoped(&self.kind.kind).get(id))
+            .unwrap()
+            .unwrap()
+            .revision
     }
     pub fn profile(&self, name: &str) -> String {
         self.run("profile.create", &[("name", name)])
