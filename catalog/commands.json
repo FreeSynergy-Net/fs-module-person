@@ -617,14 +617,25 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "person.actor-kind",
+          "name": "actorKind",
+          "read_only": true
+        }
+      ],
       "kind": "people",
+      "label": "person",
       "object": "Person",
       "sets": [
         {
           "set": "records.read",
           "version": 1
         }
-      ]
+      ],
+      "standard": "person"
     },
     {
       "absent": [

@@ -353,6 +353,13 @@ kind = "people"
 object = "Person"
 sets = [{ set = "records.read", version = 1 }]
 
+# what the anchor says it is (core.human): written only by me.create; the names projection of the host reads it
+[[kinds.field]]
+name = "actorKind"
+basic = "text"
+read_only = true
+label = "person.actor-kind"
+
 # 1f (object layer, step 1): the contact profile as a hosted kind. Flat fields in the store (advisors 21.12., G1 = A); JSContact is import/export only.
 # The host serves create / update / restore / purge from this sheet; the natives (me.create, person.me.choose, person.delete ...) are the module's own. No old_keys: the old command keys end in the breaking release (CUT-person-hybrid).
 [[kinds]]
