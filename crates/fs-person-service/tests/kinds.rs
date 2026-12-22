@@ -26,16 +26,24 @@ const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 
 #[test]
 fn the_people_kind_keeps_the_kit_rows() {
-    let kinds = read_kinds(COMMANDS).unwrap();
+    let all = read_kinds(COMMANDS).unwrap();
     let commands = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
-    assert_eq!(kinds.len(), 1);
+    // The catalog holds the hand-written `people` kind and the hosted kind sheet `profile` (step 1f); the rows below are the
+    // hand-written one's (the host proves the sheet's own words).
+    let names: Vec<String> = all.iter().map(|k| k.kind.to_string()).collect();
+    assert_eq!(names, ["people", "profile"]);
+    let kinds: Vec<_> = all
+        .into_iter()
+        .filter(|k| k.kind.to_string() == "people")
+        .collect();
     let people = &kinds[0];
     assert_eq!(people.kind.to_string(), "people");
     assert_eq!(
         people.object.as_ref().map(ToString::to_string).as_deref(),
         Some("Person")
     );
-    assert_eq!(people.names.as_deref(), Some("name"));
+    // The hosted host refuses a kind that names a field it does not have; `people` (the anchor, read-only) names none.
+    assert_eq!(people.names.as_deref(), None);
     assert_eq!(people.absent, [], "get, list and search, none absent");
     let types = type_registry();
     let field_of = |object: &str, field: &str| {

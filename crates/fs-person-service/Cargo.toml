@@ -24,9 +24,9 @@ maker = []
 client = ["dep:uuid", "dep:fs-trusted-path"]
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.8.0", registry = "freesynergy" }
+fs-person = { path = "../fs-person", version = "0.8.1", registry = "freesynergy" }
 # The AI section of an AI actor: its settings, its catalogs (data) and its seed.
-fs-person-ai = { path = "../fs-person-ai", version = "0.8.0", registry = "freesynergy" }
+fs-person-ai = { path = "../fs-person-ai", version = "0.8.1", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
 fs-rpc = { version = "0.14", registry = "freesynergy" }
 # The shipped list of readers (data/readers.toml) is TOML (the external-file rule); read once at the edge.

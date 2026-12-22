@@ -25,7 +25,7 @@ fs-objects = { version = "0.5", registry = "freesynergy" }
 fs-types = { version = "0.2", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.8", registry = "freesynergy" }
 # The AI section of a person-kind actor: its own objects and the port the store implements.
-fs-person-ai = { path = "../fs-person-ai", version = "0.8.0", registry = "freesynergy" }
+fs-person-ai = { path = "../fs-person-ai", version = "0.8.1", registry = "freesynergy" }
 
 [dev-dependencies]
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy", features = ["fake"] }

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.8.1
+
+- Added (AI help, Claude Sonnet 5.5, c2; step 1f of the object layer): the kind sheet `profile` (object `ContactProfile`, extends `Profile`, flat fields name / emails / phones / organizations / titles / addresses / notes, package `rights = "owner-only"`) in `commands.toml` and so in `catalog/commands.json`. Its `words` facts: `delete` and `purge` are human-only and need the revision the person saw (`expect = "required"`, `ask = person.ask.delete`), tighten-only. `old_keys` name the three existing hand commands (`person.profile.create`, `person.update`, `person.delete`), which stay and still answer. No Rust code changes; the host (fs-object-host 0.3.0) reads the sheet; the native words move to it in a later release.
+
 ## 0.8.0
 
 - Changed (breaking, with the rest of 0.8.0; AI help, Claude Sonnet 5.5, c2; the pin round of the 0.8 family, strategy order 22.12.): the pins move to the current family: `fs-types` 0.2 (`Reference` normalisation, `Revision` read/number), `fs-objects` 0.5, `fs-kernel-interfaces`/`fs-kernel-module`/`fs-kernel-person-directory` 0.8, the rpc family (`fs-rpc`, `fs-kernel-rights`, `fs-kernel-service-kit`, `fs-kernel-service-shell`, `fs-trusted-path`) 0.14, `fs-components-mf2`/`-words` 0.14. `fs-person` and `fs-person-service` re-export the new `fs-types`, so a caller on the old family does not build against them. `catalog/types.bin` is renewed (the type description of fs-types 0.2). No change of a command, a field or a word. The `profile` kind sheet is NOT in this release (the next patch).

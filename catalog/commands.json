@@ -747,5 +747,5 @@
   "module": "person",
   "rights": "owner-only",
   "scope": "own-contract",
-  "version": "0.8.0"
+  "version": "0.8.1"
 }
