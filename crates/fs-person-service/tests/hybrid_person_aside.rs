@@ -122,3 +122,50 @@ fn a_second_set_aside_never_overwrites_the_first() {
     assert_ne!(kept[0], kept[1]);
     assert!(kept[0].exists() && kept[1].exists());
 }
+
+/// A leftover log beside NO main file (the start died between the two steps of an older order) is set aside, so a fresh store opened at
+/// the same path never replays it.
+#[test]
+fn a_stray_log_beside_a_missing_store_is_set_aside_not_replayed() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("person.db");
+    let mut wal = file.as_os_str().to_owned();
+    wal.push("-wal");
+    let wal = std::path::PathBuf::from(wal);
+    std::fs::write(&wal, b"old log").unwrap();
+    let aside = rt()
+        .block_on(set_aside_if_old(&file, OpenOptions::default()))
+        .unwrap()
+        .expect("the stray log is set aside");
+    assert!(!wal.exists(), "no log stays at the store's path");
+    let mut moved = aside.as_os_str().to_owned();
+    moved.push("-wal");
+    assert_eq!(
+        std::fs::read(std::path::PathBuf::from(moved)).unwrap(),
+        b"old log"
+    );
+}
+
+/// The main file goes LAST: if a companion cannot be moved the main file is still where it was (nothing is half moved).
+#[test]
+fn when_a_companion_cannot_be_moved_the_main_file_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("person.db");
+    let runtime = rt();
+    runtime.block_on(old_store(&file, ObjectId::new()));
+    let mut wal = file.as_os_str().to_owned();
+    wal.push("-shm");
+    std::fs::write(&wal, b"log").unwrap();
+    // a directory sits where the moved log would go: the rename fails
+    let mut blocker = file.as_os_str().to_owned();
+    blocker.push(".set-aside-0.8-shm");
+    std::fs::create_dir(&blocker).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    let got = runtime.block_on(set_aside_if_old(&file, OpenOptions::default()));
+    assert!(got.is_err(), "{got:?}");
+    assert_eq!(
+        std::fs::read(&file).unwrap(),
+        before,
+        "the main file did not move"
+    );
+}

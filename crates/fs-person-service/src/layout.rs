@@ -46,14 +46,36 @@ fn aside_name(path: &Path) -> PathBuf {
     named(n)
 }
 
+/// Move the companions of `path` (`-wal`, `-shm`, `-log`) next to `target`; each that exists, in this order, stops at the first failure.
+fn move_companions(path: &Path, target: &Path) -> std::io::Result<bool> {
+    let mut moved = false;
+    for companion in ["-wal", "-shm", "-log"] {
+        let mut from = path.as_os_str().to_owned();
+        from.push(companion);
+        let from = PathBuf::from(from);
+        if from.exists() {
+            let mut to = target.as_os_str().to_owned();
+            to.push(companion);
+            std::fs::rename(&from, PathBuf::from(to))?;
+            moved = true;
+        }
+    }
+    Ok(moved)
+}
+
 /// If the file at `path` is a store of the 0.8.0 layout, move it (and its companions `-wal`, `-shm`, `-log`) aside and return the new
 /// name; otherwise touch nothing and return `None`. The file is opened read only: nothing of it is written.
 ///
+/// Order matters: the COMPANIONS go first and the main file LAST. A start that dies between the two steps still finds the main file in the
+/// old layout and sets it aside again; it never finds a missing main file next to the old log (a fresh store opened there could replay
+/// it). Companions with NO main file beside them are a leftover of such a death: they are set aside too and the new name is returned.
+///
 /// # Errors
-/// The rename fails (the old file is then still where it was, and the caller must not start a store on it).
+/// A rename fails (the main file is then still where it was, and the caller must not start a store on it).
 pub async fn set_aside_if_old(path: &Path, opts: OpenOptions) -> std::io::Result<Option<PathBuf>> {
     if !path.is_file() {
-        return Ok(None);
+        let target = aside_name(path);
+        return Ok(move_companions(path, &target)?.then_some(target));
     }
     let old = match TursoStore::open_read_only(path, opts).await {
         Ok(store) => holds_old_layout(&store).await,
@@ -63,16 +85,7 @@ pub async fn set_aside_if_old(path: &Path, opts: OpenOptions) -> std::io::Result
         return Ok(None);
     }
     let target = aside_name(path);
+    move_companions(path, &target)?;
     std::fs::rename(path, &target)?;
-    for companion in ["-wal", "-shm", "-log"] {
-        let mut from = path.as_os_str().to_owned();
-        from.push(companion);
-        let from = PathBuf::from(from);
-        if from.exists() {
-            let mut to = target.as_os_str().to_owned();
-            to.push(companion);
-            std::fs::rename(&from, PathBuf::from(to))?;
-        }
-    }
     Ok(Some(target))
 }
