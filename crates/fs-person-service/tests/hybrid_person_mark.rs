@@ -62,3 +62,34 @@ fn ai_never_becomes_human_by_the_native() {
     }
     assert_eq!(marked(&w, &id).as_deref(), Some("core.ai"));
 }
+
+/// The host compares the names of the params EXACTLY (no case folding, no trimming, no nesting): a different case, a padded name, a
+/// nested path and a url-encoded name are each an unknown param, so none of them reaches the record.
+#[test]
+fn a_changed_spelling_of_the_key_is_refused_like_the_key() {
+    let w = world(true);
+    let id = w.profile("Bot");
+    let seen = w.revision(&id);
+    let variants = [
+        "FREESYNERGY.NET:ACTORKIND",
+        "freesynergy.net:actorkind",
+        " freesynergy.net:actorKind",
+        "freesynergy.net:actorKind ",
+        "freesynergy.net%3AactorKind",
+        "freesynergy.net:actorKind.0",
+        "x/freesynergy.net:actorKind",
+    ];
+    for key in variants {
+        assert!(
+            w.run_on_with("profile.update", &id, Some(&seen), &[(key, "core.human")])
+                .is_err(),
+            "{key:?} in an update"
+        );
+        assert!(
+            w.run("profile.create", &[("name", "Ada"), (key, "core.human")])
+                .is_err(),
+            "{key:?} in a create"
+        );
+    }
+    assert_eq!(marked(&w, &id), None);
+}
