@@ -88,6 +88,9 @@ fs-components-words = { version = "0.14", registry = "freesynergy" }
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy", features = ["fake"] }
 # The conformance suite of the contract `module_v1` (rule 11c: a row that offers an `expect: required` command carries its revision).
 fs-kernel-module = { version = "0.8", registry = "freesynergy", features = ["conformance"] }
+# tests/hybrid_person.rs: the in-memory store and the stamped asks of the host rows.
+fs-objects = { version = "0.5", registry = "freesynergy", features = ["testing"] }
+fs-kernel-rights = { version = "0.14", registry = "freesynergy" }
 serde_json = "1"
 tempfile = "3"
 uuid = "1"
