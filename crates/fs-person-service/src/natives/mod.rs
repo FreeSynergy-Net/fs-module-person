@@ -1,0 +1,15 @@
+//! The words this module answers itself on the host (CUT-person-hybrid): each is a `Handler<HostUnit>` that reads and writes through the
+//! unit of the host, never through a store handle of its own.
+//!
+//! Pattern: Command over the host's unit (Ports and Adapters): the host owns the one write path, a native only asks it.
+
+mod choose;
+
+pub use choose::MeChoose;
+
+/// The object type of the anchor record (the person "me").
+pub const ANCHOR_OBJECT: &str = "Person";
+/// The object type of a profile of the sheet.
+pub const PROFILE_OBJECT: &str = "ContactProfile";
+/// The field of a profile that says whom it describes (written only by the natives).
+pub const DESCRIBES: &str = "describes";

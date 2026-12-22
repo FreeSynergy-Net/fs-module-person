@@ -17,6 +17,7 @@
 // The generated `Server` trait is async for every method, also those that never wait.
 #![allow(clippy::unused_async_trait_impl)]
 
+mod natives;
 mod ai_change;
 mod ai_create;
 mod ai_form;

@@ -37,6 +37,9 @@ fs-trusted-path = { version = "0.14", registry = "freesynergy", optional = true 
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.8", registry = "freesynergy" }
 fs-objects = { version = "0.5", registry = "freesynergy" }
+# The hybrid (CUT-person-hybrid): the host that serves the sheet and the words this module answers itself.
+fs-object-host = { version = "0.3.1", registry = "freesynergy" }
+fs-record-words = { version = "0.14", registry = "freesynergy" }
 # The change feed every module service shares.
 fs-kernel-service-kit = { version = "0.14", registry = "freesynergy" }
 
@@ -85,8 +88,6 @@ fs-components-words = { version = "0.14", registry = "freesynergy" }
 fs-kernel-interfaces = { version = "0.8", registry = "freesynergy", features = ["fake"] }
 # The conformance suite of the contract `module_v1` (rule 11c: a row that offers an `expect: required` command carries its revision).
 fs-kernel-module = { version = "0.8", registry = "freesynergy", features = ["conformance"] }
-# S1 of CUT-person-hybrid: the host reads the sheet of this module in tests/hosted_profile.rs (the kinds, the declared words).
-fs-object-host = { version = "0.3", registry = "freesynergy" }
 serde_json = "1"
 tempfile = "3"
 uuid = "1"
