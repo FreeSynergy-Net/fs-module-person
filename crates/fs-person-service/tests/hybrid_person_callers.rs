@@ -61,7 +61,7 @@ fn refused_alike(said: &str) -> bool {
     said.starts_with("refused:") && said.contains(UNKNOWN_FORM)
 }
 
-/// The golden rows of the two computed forms per caller. Today's core (tests/people_reads_refused.rs): the owner reads; a run and
+/// The golden rows of the two computed forms per caller. Today's core (`tests/people_reads_refused.rs`): the owner reads; a run and
 /// another person are refused. Here: the owner and a run a PERSON started read (the run reads as that person: a CHANGE, more than
 /// the old core gave a run, flagged to the advisors); another person gets an EMPTY page (nothing leaks; the old core refused:
 /// "Changed (behaviour)"); a bot, an AI seat, an AI run and a neighbour get the refusal of a form nobody has.

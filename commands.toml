@@ -583,7 +583,7 @@ order = 1
 # The narrow reading other modules get over the host (the natives `people.names.get` and `people.names.find`): the display name, the account
 # the profile describes and the mark. Nothing else of a profile leaves through it.
 [projections.names]
-words = ["people.names.get", "people.names.find"]
+words = ["people.names.get", "people.names.find", "person.facts"]
 kinds = [
   { kind = "profile", fields = ["name", "describes", "actorKind"] },
   { kind = "people", fields = ["actorKind"] },

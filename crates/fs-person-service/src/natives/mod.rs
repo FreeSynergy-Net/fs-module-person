@@ -3,6 +3,7 @@
 //!
 //! Pattern: Command over the host's unit (Ports and Adapters): the host owns the one write path, a native only asks it.
 
+mod agent;
 mod choose;
 mod create;
 mod delete;

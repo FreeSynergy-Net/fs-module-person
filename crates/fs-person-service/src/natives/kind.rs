@@ -13,7 +13,7 @@ use fs_object_host::HostUnit;
 use fs_person::ActorKind;
 use fs_record_words::{Fields, RecordUnit as _, ResolvedKind, Write, WriteKind};
 
-use super::{ANCHOR_OBJECT, KIND_FIELD, KIND_REASON_FIELD};
+use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, KIND_REASON_FIELD};
 use crate::commands::{COMMAND_KIND_CHANGE, KIND_CHANGE_ARGS, bad, text_args};
 use crate::forms::{broken, refuse};
 
@@ -77,6 +77,19 @@ impl Handler<HostUnit> for KindChange {
                 .get(id)
                 .await?
                 .ok_or_else(|| refuse("unknown-record", 404, format!("no profile {id}")))?;
+            let describes_me = unit.anchor(&person).await?.is_some_and(|me| {
+                profile
+                    .fields
+                    .get(DESCRIBES)
+                    .is_some_and(|v| v.contains(&me.stored.id))
+            });
+            if describes_me {
+                return Err(refuse(
+                    "rejected",
+                    422,
+                    "the profile of me is never marked: it names the one person of this installation, who is core.human from its birth",
+                ));
+            }
             let from = profile
                 .fields
                 .get(KIND_FIELD)

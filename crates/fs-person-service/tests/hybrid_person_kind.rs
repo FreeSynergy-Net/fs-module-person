@@ -5,6 +5,8 @@
 mod common;
 
 use common::host_world::{KIND, World, refused, rt, world};
+use fs_kernel_interfaces::object::KindName;
+use fs_kernel_types::CheckedName as _;
 use fs_person_service::natives::KIND_FIELD;
 use fs_record_words::RecordUnit as _;
 
@@ -73,4 +75,35 @@ fn the_own_record_a_missing_reason_a_bad_kind_and_a_stale_revision_are_refused()
         .is_err()
     );
     assert_eq!(marked(&w, &id), None);
+}
+
+/// N1 (advisors 23.12.): the profile that describes "me" is refused like the anchor itself (delete refuses both); marking it would make the
+/// anchor (human) and its card disagree.
+#[test]
+fn the_profile_that_describes_me_cannot_be_marked() {
+    let w = world(false);
+    let me = w
+        .run(common::host_world::CREATE, &[("name", "Ada")])
+        .unwrap()
+        .record;
+    let card = rt()
+        .block_on(
+            w.unit
+                .list(&KindName::parse("ContactProfile").unwrap(), None, 10),
+        )
+        .unwrap()
+        .records
+        .into_iter()
+        .find(|r| {
+            r.stored
+                .fields
+                .get("describes")
+                .is_some_and(|v| v.contains(&me))
+        })
+        .expect("the profile of me")
+        .stored
+        .id;
+    let said = mark(&w, &card, "core.ai").unwrap_err();
+    assert!(said.contains("rejected") || said.contains("422"), "{said}");
+    assert_eq!(marked(&w, &card), None, "nothing was written");
 }

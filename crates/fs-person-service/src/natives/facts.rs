@@ -16,6 +16,7 @@ use fs_kernel_person_directory::facts_wire::to_text;
 use fs_kernel_types::{BasicValue as _, Reference};
 use fs_object_host::HostUnit;
 
+use super::agent::agent_of_account;
 use super::persons::known;
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
 
@@ -53,11 +54,12 @@ async fn about(
     unit: &HostUnit,
     account: &str,
 ) -> Result<PersonFactsAnswer, fs_kernel_interfaces::module::Refusal> {
+    // Whether the account is a person for THIS reader comes from the cards the reader sees; what the account says it is comes from ALL cards
+    // (the projection), so the answer cannot depend on who asks.
     let persons = known(unit).await?;
-    Ok(persons
-        .iter()
-        .find(|p| p.account == account)
-        .map_or_else(PersonFactsAnswer::unknown, |p| {
-            PersonFactsAnswer::until_seat_rule(p.agent)
-        }))
+    if !persons.iter().any(|p| p.account == account) {
+        return Ok(PersonFactsAnswer::unknown());
+    }
+    let agent = agent_of_account(unit, account).await?;
+    Ok(PersonFactsAnswer::until_seat_rule(agent))
 }

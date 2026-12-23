@@ -103,3 +103,18 @@ fn find_pages_with_the_cursor_of_this_module() {
     );
     assert!(w.run(NAMES_FIND, &[("limit", "many")]).is_err());
 }
+
+/// K1 (advisors 23.12.): the agent answer is ONE function over all cards: a core.ai card beside a core.human card disagrees, so the answer
+/// is `unknown` (the same in `names.get` and in the persons page), never `no`.
+#[test]
+fn two_cards_that_disagree_answer_unknown_everywhere() {
+    let w = world(true);
+    let account = "urn:uuid:00000000-0000-0000-0000-0000000000d1";
+    let a = describing(&w, "Dee", account);
+    let _b = describing(&w, "Dee Two", account);
+    let seen = w.revision(&a);
+    w.run_on_with(KIND, &a, Some(&seen), &[("to", "core.ai"), ("reason", "x")])
+        .unwrap();
+    let said = get(&w, account).unwrap().text;
+    assert!(said.contains("agent=unknown"), "{said}");
+}

@@ -16,34 +16,16 @@ use fs_kernel_person_directory::{
     PersonNamesPage,
 };
 use fs_kernel_types::{BasicValue as _, PageCursor, Reference};
-use fs_object_host::{HostUnit, Match, ProjectedRow};
+use fs_object_host::{HostUnit, Match};
 
-use super::persons::{agent_of, stated_in};
+use super::agent::{BATCH, PEOPLE, PROFILE, PROJECTION, cards, first, kind_over};
+use super::persons::agent_of;
 use crate::commands::{bad, no_expect, text_args};
 use crate::forms::{PAGE_MAX, refuse};
 use crate::names_read::{NAMES_FIND_ARGS, NAMES_GET_ARGS};
 
-/// The name of the projection of the sheet.
-const PROJECTION: &str = "names";
-/// The kind key of the profiles and of the anchor in the sheet.
-const PROFILE: &str = "profile";
-const PEOPLE: &str = "people";
-/// How many rows one read of the projection takes.
-const BATCH: usize = 100;
-
 fn no_name() -> Refusal {
     refuse("unknown-record", 404, "no such person with a name")
-}
-
-fn first(row: &ProjectedRow, field: &str) -> Option<String> {
-    row.fields.get(field).and_then(|v| v.first()).cloned()
-}
-
-fn name_key(row: &ProjectedRow) -> (String, String) {
-    (
-        first(row, "name").unwrap_or_default().to_lowercase(),
-        row.id.clone(),
-    )
 }
 
 /// A person as the projected rows say it: its account, display name and agent mark. `None` where no name is shown.
@@ -51,25 +33,6 @@ struct Named {
     account: String,
     name: String,
     agent: fs_kernel_interfaces::decision::Answer,
-}
-
-/// The cards (profiles) that describe `account`, in name order.
-async fn cards(unit: &HostUnit, account: &str) -> Result<Vec<ProjectedRow>, Refusal> {
-    let by = Match::Field("describes".into(), account.into());
-    let mut all = Vec::new();
-    let mut after: Option<String> = None;
-    loop {
-        let page = unit
-            .project_find(PROJECTION, PROFILE, &by, after.as_deref(), BATCH)
-            .await?;
-        all.extend(page.rows);
-        match page.next {
-            Some(next) => after = Some(next),
-            None => break,
-        }
-    }
-    all.sort_by_cached_key(name_key);
-    Ok(all)
 }
 
 /// The person of `account`, named, or `None` (unknown, or nothing shows a name).
@@ -83,18 +46,7 @@ async fn person(unit: &HostUnit, account: &str) -> Result<Option<Named>, Refusal
     else {
         return Ok(None);
     };
-    let kind = if let Some(me) = &anchor {
-        stated_in(me.fields.get("actorKind"))
-    } else {
-        let kinds: Vec<_> = cards
-            .iter()
-            .map(|c| stated_in(c.fields.get("actorKind")))
-            .collect();
-        match kinds.split_first() {
-            Some((first, rest)) if rest.iter().all(|k| k == first) => *first,
-            _ => None,
-        }
-    };
+    let kind = kind_over(anchor.as_ref(), &cards);
     Ok(Some(Named {
         account: account.to_owned(),
         name,

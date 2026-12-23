@@ -31,7 +31,7 @@ fn the_anchor_alone_is_one_unnamed_person() {
 
 #[test]
 fn without_the_anchor_there_is_no_person() {
-    assert!(persons(&world(false)).is_empty());
+    assert_eq!(persons(&world(false)).len(), 0);
 }
 
 #[test]

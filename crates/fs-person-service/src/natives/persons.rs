@@ -18,8 +18,8 @@ use fs_kernel_interfaces::object::KindName;
 use fs_kernel_types::CheckedName as _;
 use fs_object_host::{HostRecord, HostUnit};
 use fs_person::{ActorKind, AiAnswer};
-use fs_record_words::Fields;
 
+use super::agent::{Standing, kind_of};
 use super::{ANCHOR_OBJECT, DESCRIBES, KIND_FIELD, PROFILE_OBJECT};
 use crate::forms::broken;
 
@@ -39,14 +39,6 @@ pub struct PersonView {
 
 fn kind_name(object: &str) -> Result<KindName, Refusal> {
     KindName::parse(object).map_err(|_| broken(&format!("{object} is no kind name")))
-}
-
-/// The kind a record says it is (`None`: says nothing).
-pub(crate) fn stated(fields: &Fields) -> Option<ActorKind> {
-    fields
-        .get(KIND_FIELD)
-        .and_then(|v| v.first())
-        .and_then(|k| k.parse().ok())
 }
 
 /// The kind a projected value says (`None`: says nothing, or something this version does not read).
@@ -107,31 +99,28 @@ pub async fn known(unit: &HostUnit) -> Result<Vec<PersonView>, Refusal> {
             by_account.entry(account).or_default().push(profile);
         }
     }
-    let mut persons: Vec<PersonView> = by_account
-        .into_iter()
-        .map(|(account, cards)| {
-            let kind = match me.as_ref().filter(|m| m.stored.id == account) {
-                Some(me) => stated(&me.stored.fields),
-                None => agreed(&cards),
-            };
-            let name = cards.first().map(name_of).filter(|n| !n.is_empty());
-            PersonView {
-                account,
-                name,
-                agent: agent_of(kind),
-            }
-        })
-        .collect();
+    let mut persons: Vec<PersonView> = Vec::new();
+    for (account, cards) in by_account {
+        // The input is the cards THIS reader sees (a computed page has no projection grant: card to the host); `person.facts`
+        // replaces this answer with the one over all cards (`agent_of_account`).
+        let kinds: Vec<_> = cards
+            .iter()
+            .map(|c| stated_in(c.stored.fields.get(KIND_FIELD)))
+            .collect();
+        let standing = me
+            .as_ref()
+            .filter(|m| m.stored.id == account)
+            .map_or(Standing::Described, |m| {
+                Standing::Anchor(stated_in(m.stored.fields.get(KIND_FIELD)))
+            });
+        let agent = agent_of(kind_of(standing, &kinds));
+        let name = cards.first().map(name_of).filter(|n| !n.is_empty());
+        persons.push(PersonView {
+            account,
+            name,
+            agent,
+        });
+    }
     persons.sort_by_cached_key(|p| (p.name.as_deref().map(str::to_lowercase), p.account.clone()));
     Ok(persons)
-}
-
-/// The kind every card states, if they all state the same one.
-fn agreed(cards: &[HostRecord]) -> Option<ActorKind> {
-    let (first, rest) = cards.split_first()?;
-    let first = stated(&first.stored.fields);
-    rest.iter()
-        .all(|c| stated(&c.stored.fields) == first)
-        .then_some(first)
-        .flatten()
 }
