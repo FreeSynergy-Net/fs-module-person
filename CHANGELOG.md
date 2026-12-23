@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.9.0 (unreviewed; no tag yet)
+
+- Changed (version only; AI help, Claude Sonnet 5.5, c2): the workspace version moves to 0.9.0, the number of the person hybrid release (the sheet kinds `people` and `profile` on the object host, the natives, the persons pages, the names projection, the owner-only names and facts words, the set-aside of a 0.8 store). The semver gate against the registry needs a new number because `NewProfile` and `ProfilePatch` gained `notes`. No behaviour change in this commit.
+
 ## 0.8.0
 
 - Changed (breaking, with the rest of 0.8.0; AI help, Claude Sonnet 5.5, c2; the pin round of the 0.8 family, strategy order 22.12.): the pins move to the current family: `fs-types` 0.2 (`Reference` normalisation, `Revision` read/number), `fs-objects` 0.5, `fs-kernel-interfaces`/`fs-kernel-module`/`fs-kernel-person-directory` 0.8, the rpc family (`fs-rpc`, `fs-kernel-rights`, `fs-kernel-service-kit`, `fs-kernel-service-shell`, `fs-trusted-path`) 0.14, `fs-components-mf2`/`-words` 0.14. `fs-person` and `fs-person-service` re-export the new `fs-types`, so a caller on the old family does not build against them. `catalog/types.bin` is renewed (the type description of fs-types 0.2). No change of a command, a field or a word. The `profile` kind sheet is NOT in this release (the next patch).
