@@ -2,9 +2,17 @@
 
 Version = tag.
 
-## 0.9.0 (unreviewed; no tag yet)
+## 0.9.0
 
-- Changed (version only; AI help, Claude Sonnet 5.5, c2): the workspace version moves to 0.9.0, the number of the person hybrid release (the sheet kinds `people` and `profile` on the object host, the natives, the persons pages, the names projection, the owner-only names and facts words, the set-aside of a 0.8 store). The semver gate against the registry needs a new number because `NewProfile` and `ProfilePatch` gained `notes`. No behaviour change in this commit.
+AI-written (Claude Sonnet 5.5, c2). The person hybrid: the module becomes a sheet (kinds) on the object host plus native words. In this bundle the old service path (`PersonCore`, `client`) is still compiled; its removal, the `serve.rs` wiring and the AI section follow in the next commits of this release.
+
+- Added: the kind sheets `people` (object `Person`, the anchor, one read-only field `actorKind`) and `profile` (object `ContactProfile`, flat fields name, emails, phones, organizations, titles, addresses, notes, `describes`), in `commands.toml` and the generated `catalog/commands.json`; `ai_access = "no"` on both, `sees = published` on `people` only, the projection `names`.
+- Added: five natives on the host unit: `person.me.choose`, `me.create`, `person.delete`, `actor.kind.change` and `person.facts`; the two computed page forms `persons@1.0.0` and `person@1.0.0`; `people.names.get` and `people.names.find` as natives over the projection `names`.
+- Changed (behaviour): `person.facts`, `people.names.get` and `people.names.find` answer ONLY the owner in person (not through a run); every other caller, the module seat `seat.group` included, is refused alike (`forbidden` 403) until the seat and permit wiring of the next commits: the group module cannot call them yet.
+- Changed (behaviour): the persons pages show an account to a person-started run as to that person; another person gets an empty page; a bot, an AI seat, an AI run and a neighbour get the refusal of a form nobody has (golden table `tests/hybrid_person_callers.rs`).
+- Changed (behaviour): the kind mark (`actorKind`, `actorKindReason`) is a `read_only` field written only by `me.create` and `actor.kind.change`; the profile that describes "me" and "me" itself cannot be marked.
+- Added (not wired yet): a store written by 0.8.0 is SET ASIDE (renamed, kept, nothing reads it) instead of migrated, and a fresh store is started, "me" is made again (`src/layout.rs`, user rule 07.12.: no data migration). The call in `serve.rs` follows with the removal of the old path; until then the old path still opens the old store.
+- Changed: the version is 0.9.0 (the semver gate needed a new number: `NewProfile` and `ProfilePatch` gained `notes`).
 
 ## 0.8.0
 
