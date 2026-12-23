@@ -122,7 +122,7 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 21.12. Merge across different owners is accountable · the absorbed owner's log records the merge without the survivor's id; the undo right is kept for the undo window
 - [ ] 21.12. Merge only within the same kind · lean yes, the second view agreed; across kinds the right gesture is template (decision needed)
 - [ ] 21.12. Merge test cases T13 to T26 · conflicts block merge, references resolve to survivor, unmerge restores, owners get the same refusal, AI draft changes nothing, different people refused
-- [ ] 21.12. Migration of the person module's profile record · its AS2 profile and public describes field move to the new shape
+- [ ] 21.12. Migration of the person module's profile record · its AS2 profile and public describes field move to the new shape PARKED LATER (user rule 24.12.: no migration now; old data is set aside, never opened or rewritten).
 - [ ] 21.12. Module services assume one process each (person, planning, group, event, board, settings), spawn each other, and own the database by lock · part of the same process-model inventory (decision needed)
 - [ ] 21.12. More tests for mark handling · Add a table test over all five fields, an in-place change test, and a test on a store opened like the service that pins the refusal for content-only marks
 - [ ] 21.12. Move the mark keep-rule into the shared JSContact library · The keep rule and mark walk belong in fs-lib-jscontact so every program gets them; the module keeps only the envelope step, after the next library version
