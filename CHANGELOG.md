@@ -6,6 +6,7 @@ Version = tag.
 
 AI-written (Claude Sonnet 5.5, c2). The person hybrid: the module becomes a sheet (kinds) on the object host plus native words. In this bundle the old service path (`PersonCore`, `client`) is still compiled; its removal, the `serve.rs` wiring and the AI section follow in the next commits of this release.
 
+- Fixed (metadata): the `repository` field of the workspace names `fs-module-person` (it still said the old repo name `fs-modules-person`).
 - Added: the kind sheets `people` (object `Person`, the anchor, one read-only field `actorKind`) and `profile` (object `ContactProfile`, flat fields name, emails, phones, organizations, titles, addresses, notes, `describes`), in `commands.toml` and the generated `catalog/commands.json`; `ai_access = "no"` on both, `sees = published` on `people` only, the projection `names`.
 - Added: five natives on the host unit: `person.me.choose`, `me.create`, `person.delete`, `actor.kind.change` and `person.facts`; the two computed page forms `persons@1.0.0` and `person@1.0.0`; `people.names.get` and `people.names.find` as natives over the projection `names`.
 - Changed (behaviour): `person.facts`, `people.names.get` and `people.names.find` answer ONLY the owner in person (not through a run); every other caller, the module seat `seat.group` included, is refused alike (`forbidden` 403) until the seat and permit wiring of the next commits: the group module cannot call them yet.

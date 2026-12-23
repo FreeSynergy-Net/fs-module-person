@@ -260,7 +260,6 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 23.12. (audit of the old list, triaged by c2) Real Windows heartbeat instead of null object, pipe test on windows-latest — tests/heartbeat.rs exists, serve.rs uses `.with_heartbeat()`; Windows pipe test unverified (windows.yml exists)
 - [ ] 23.12. (audit of the old list, triaged by c2) Sensitive marks as an extension trait after jscontact decision — marks.rs exists (keep_marks); extension-trait form not seen; unverified
 - [ ] 23.12. (audit of the old list, triaged by c2) Move vCard import and export to a separate fs-format-vcard package — no vCard code found in this repo; the new package not seen; unverified
-- [ ] 23.12. (audit of the old list, triaged by c2) Fix repository field in Cargo.toml (still old fs-modules-person) — not done: /srv/FreeSynergy/.scratch/c2-person/Cargo.toml:8 still "FreeSynergy-Net/fs-modules-person".
 - [ ] 23.12. (audit of the old list, triaged by c2) Encrypted storage for the person service (serve.rs:103, ADR 0029) — crates/fs-person-service/src/build.rs has no encryption call; marked profiles refused
 - [ ] 23.12. (audit of the old list, triaged by c2) Re-validate a card after keep_marks, five fields, command to lift a mark, justify pattern line (PE-4) — marks.rs keep_marks:14 exists; lift command not found
 - [ ] 23.12. (audit of the old list, triaged by c2) Card that becomes sensitive loses same-person links and rejections — fs-person-match; same card is in CHECKLIST.md 21.12.
