@@ -19,6 +19,7 @@ use fs_kernel_types::{BasicValue as _, PageCursor, Reference};
 use fs_object_host::{HostUnit, Match};
 
 use super::agent::{BATCH, PEOPLE, PROFILE, PROJECTION, cards, first, kind_over};
+use super::audience::owner_only;
 use super::persons::agent_of;
 use crate::commands::{bad, no_expect, text_args};
 use crate::forms::{PAGE_MAX, refuse};
@@ -66,6 +67,7 @@ impl Keyed for NamesGet {
 impl Handler<HostUnit> for NamesGet {
     fn run<'a>(&'a self, unit: &'a HostUnit, sent: &'a Stamped) -> Reply<'a, Applied> {
         Box::pin(async move {
+            owner_only(unit, sent).await?;
             let what = &sent.command().what;
             let mut got = text_args(&what.args, &NAMES_GET_ARGS)?;
             no_expect(what)?;
@@ -112,6 +114,7 @@ fn place_of(cursor: &str) -> Result<usize, Refusal> {
 impl Handler<HostUnit> for NamesFind {
     fn run<'a>(&'a self, unit: &'a HostUnit, sent: &'a Stamped) -> Reply<'a, Applied> {
         Box::pin(async move {
+            owner_only(unit, sent).await?;
             let what = &sent.command().what;
             let mut got = text_args(&what.args, &NAMES_FIND_ARGS)?;
             no_expect(what)?;

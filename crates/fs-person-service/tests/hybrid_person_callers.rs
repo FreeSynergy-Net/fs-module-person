@@ -106,3 +106,59 @@ fn a_refused_caller_cannot_tell_a_known_person_from_an_unknown_one() {
         );
     }
 }
+
+/// M1 (advisors 23.12.): the names projection reads with the HOST's authority, so the check inside the word is the only guard of the private
+/// profile names. One row per word and caller on the host path (the handler the host runs): the owner is answered; another person, a bot, an
+/// AI seat, a run (person's or AI's) and a neighbour seat are refused ALIKE. NOT wired yet: `seat.group` and a run whose permit lists the
+/// key (door data of S4): the word says only what is enforced.
+#[test]
+fn the_three_projection_words_are_the_owners_only_on_the_host_path() {
+    use fs_kernel_interfaces::object::{Command, CommandKey, KindName};
+    use fs_kernel_types::{CheckedName as _, Utc};
+    use fs_rpc::handled::Parts;
+    let w = world(false);
+    let me = w.run(CREATE, &[("name", "Ada")]).unwrap().record;
+    for word in ["people.names.get", "people.names.find", "person.facts"] {
+        let mut refusals = Vec::new();
+        for (label, cx) in callers(&w) {
+            let mut c = Command::new(
+                KindName::parse("Person").unwrap(),
+                "View",
+                &CommandKey::parse(word).unwrap(),
+            );
+            c = if word == "people.names.get" {
+                c.arg("ref", &me)
+            } else if word == "people.names.find" {
+                c.arg("text", "ad")
+            } else {
+                c.on(&me)
+            };
+            let asked = c.stamped_by_connection(cx, Utc::from_millis(0));
+            let handler = Parts::handlers(&w.host).get(word).expect("a handler");
+            let said = rt().block_on(handler.run(&w.unit, &asked));
+            if label == "owner" {
+                assert!(said.is_ok(), "{word}: the owner is answered: {said:?}");
+            } else {
+                refusals.push((label, format!("{:?}", said.expect_err("refused"))));
+            }
+        }
+        let first = refusals[0].1.clone();
+        assert!(first.contains("forbidden"), "{word}: {first}");
+        for (label, said) in &refusals {
+            assert_eq!(said, &first, "{word}: {label} is refused alike");
+        }
+    }
+}
+
+/// The guard of K1 (advisors 23.12.): while the persons pages read the cards of the reader, no profile may be shown beyond the owner: the
+/// kind `profile` must not gain `sees` (published or any source). When the host grants a projection to page sources, this row goes.
+#[test]
+fn the_profile_kind_declares_no_sees_while_the_pages_read_the_readers_cards() {
+    let sheet: serde_json::Value = serde_json::from_str(common::host_world::COMMANDS).unwrap();
+    let kinds = sheet["kinds"].as_array().expect("kinds");
+    let profile = kinds
+        .iter()
+        .find(|k| k["kind"] == "profile")
+        .expect("the kind profile");
+    assert!(profile.get("sees").is_none(), "{profile}");
+}

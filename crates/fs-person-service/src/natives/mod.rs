@@ -4,6 +4,7 @@
 //! Pattern: Command over the host's unit (Ports and Adapters): the host owns the one write path, a native only asks it.
 
 mod agent;
+mod audience;
 mod choose;
 mod create;
 mod delete;
@@ -34,3 +35,8 @@ pub const DESCRIBES: &str = "describes";
 pub const KIND_FIELD: &str = "actorKind";
 /// The field with the reason of the last mark (a profile only).
 pub const KIND_REASON_FIELD: &str = "actorKindReason";
+
+/// The one refusal of a caller that may not ask: the same for every such caller, so nothing says which door was shut.
+pub(crate) fn refuse_forbidden() -> fs_kernel_interfaces::module::Refusal {
+    crate::forms::refuse("forbidden", 403, "this word is the owner's")
+}

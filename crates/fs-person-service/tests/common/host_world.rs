@@ -164,11 +164,18 @@ pub fn owner_context(owner: &PersonRef) -> Context {
     Context::from_connection(caller, Actor::Person, owner.clone())
 }
 
-pub fn stamped(key: &str, kind: &str, args: &[(&str, &str)], actor: Actor) -> Stamped {
-    stamped_on(key, kind, args, None, None, actor)
+pub fn stamped(
+    owner: &PersonRef,
+    key: &str,
+    kind: &str,
+    args: &[(&str, &str)],
+    actor: Actor,
+) -> Stamped {
+    stamped_on(owner, key, kind, args, None, None, actor)
 }
 
 pub fn stamped_on(
+    owner: &PersonRef,
     key: &str,
     kind: &str,
     args: &[(&str, &str)],
@@ -193,7 +200,7 @@ pub fn stamped_on(
         system_name: None,
     };
     c.stamped_by_connection(
-        Context::from_connection(caller, actor, person_of(ObjectId::new())),
+        Context::from_connection(caller, actor, owner.clone()),
         Utc::from_millis(0),
     )
 }
@@ -203,7 +210,7 @@ impl World {
         let handler = Parts::handlers(&self.host).get(key).expect("a handler");
         rt().block_on(handler.run(
             &self.unit,
-            &stamped(key, "ContactProfile", args, Actor::Person),
+            &stamped(&self.owner, key, "ContactProfile", args, Actor::Person),
         ))
     }
     /// A word on one record, with the revision the caller saw (`None`: none sent).
@@ -224,6 +231,7 @@ impl World {
     ) -> Result<Applied, Refusal> {
         let handler = Parts::handlers(&self.host).get(key).expect("a handler");
         let asked = stamped_on(
+            &self.owner,
             key,
             "ContactProfile",
             args,

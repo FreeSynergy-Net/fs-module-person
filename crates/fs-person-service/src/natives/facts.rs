@@ -17,6 +17,7 @@ use fs_kernel_types::{BasicValue as _, Reference};
 use fs_object_host::HostUnit;
 
 use super::agent::agent_of_account;
+use super::audience::owner_only;
 use super::persons::known;
 use crate::commands::{COMMAND_FACTS, FACTS_ARGS, no_args};
 
@@ -32,6 +33,7 @@ impl Keyed for Facts {
 impl Handler<HostUnit> for Facts {
     fn run<'a>(&'a self, unit: &'a HostUnit, sent: &'a Stamped) -> Reply<'a, Applied> {
         Box::pin(async move {
+            owner_only(unit, sent).await?;
             let what = &sent.command().what;
             no_args(what, &FACTS_ARGS)?;
             let account = what
