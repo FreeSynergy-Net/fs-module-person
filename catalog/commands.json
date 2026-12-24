@@ -1,4 +1,5 @@
 {
+  "catalog_version": "1.0.0",
   "commands": [
     {
       "access": "write",
@@ -6,10 +7,7 @@
       "call": "FormSource.invoke",
       "capability": "me.create",
       "help": {
-        "text": {
-          "de": "Legt die eine Person dieser Installation an (den Anker). Der Dienst tut das nicht bei seinem Start: \"me\" entsteht durch diesen Befehl, als erster Akt der Person (die Form \"Diese Installation einrichten\"), nie durch einen Start. Gibt es sie schon, kommt dieselbe Person zurueck und nichts wird geschrieben. Das eine Argument ist `name` (die Form verlangt es, dein Name genuegt; ein Aufruf ohne wird abgelehnt, wo \"me\" noch nicht existiert, und wie bisher beantwortet, wo es sie gibt), der Name der Person: daraus entsteht das erste Profil von \"me\". Niemand kann einen Akteur nennen; im Protokoll steht die neue Person (der Anker) als Akteur ihrer eigenen Geburt. Die Verbindung entscheidet nur, wer rufen darf (derselbe Benutzer).",
-          "en": "Create the one person of this installation (the anchor). The service does not do this at its start: \"me\" is born by this command, as the first act of the person (the form \"Set up this installation\"), never by a start. If it exists, the same person is answered and nothing is written. The one argument is `name` (the form asks for it, your name is enough; a call without one is refused where \"me\" does not exist yet, and answered as before where it does), the name of the person: it makes the first profile of \"me\". Nobody can name an actor; the log names the new person (the anchor) as the actor of its own birth. The connection only decides who may call (the same user)."
-        },
+        "text": "person.help.me-create",
         "topic": "person-me-create"
       },
       "human_only": true,
@@ -33,10 +31,7 @@
       "call": "FormSource.invoke",
       "capability": "person.profile.create",
       "help": {
-        "text": {
-          "de": "Legt ein Profil an, eine Kontaktkarte ohne Konto (ein Profil ist nie eine Person). Der Name ist Pflicht; E-Mail, Telefon, Organisation, Titel und Adresse (ein Text) sind frei, je ein Wert; `notes` ist ein freier mehrzeiliger Text (RFC 9553 notes; die groesste Laenge in Bytes ist Daten des Moduls, `limits.toml`). Der Parameter `describes` ist VERALTET und nimmt keinen Wert mehr (jeder Wert, auch \"me\", wird abgelehnt; ein leerer wird ignoriert): dieser Befehl ist nicht der eigene Akt der Person, er kann also kein Profil von mir machen; das erste Profil von me macht me.create, ein BESTEHENDES Profil wird mit person.me.choose zu mir. Die Antwort ist die Id des neuen Profils (urn:uuid:...). Rufen darf der Eigentuemer, wie bei me.create.",
-          "en": "Create a profile, a contact card without an account (a profile is never a person). The name is required; e-mail, phone, organization, title and address (one text) are optional, one value each; `notes` is one free multi-line text (RFC 9553 notes; the most bytes is data of the module, `limits.toml`). The param `describes` is DEPRECATED and takes no value any more (every value, \"me\" included, is refused; an empty one is ignored): this command is not the person's own act, so it cannot make a profile of me; the first profile of me is made by me.create, an EXISTING profile is made me by person.me.choose. The answer is the id of the new profile (urn:uuid:...). Who may call is the owner, the same as for me.create."
-        },
+        "text": "person.help.profile-create",
         "topic": "person-profile-create"
       },
       "label": "person.cmd.profile-create",
@@ -120,10 +115,7 @@
       "capability": "person.update",
       "expect": "required",
       "help": {
-        "text": {
-          "de": "Aendert ein Profil: die genannten Felder werden gesetzt, die anderen bleiben. Eine leere E-Mail, ein leeres Telefon, eine leere Organisation, ein leerer Titel, eine leere Adresse oder leere Notizen entfernt sie (hier ist nur die jeweils erste das Feld; `notes` ist ein mehrzeiliger Text); ein Name darf nicht leer sein. Das Profil ist der gewählte Eintrag; ohne ihn wird der Aufruf abgelehnt und nichts geschrieben. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: hat sich der Eintrag seither geaendert, wird nichts geschrieben und der Aufruf antwortet `conflict` (409) mit der jetzigen Fassung; ein fehlendes oder falsches `expect` wird abgelehnt. Mindestens ein Feld ist noetig, schicke also nur die geaenderten Felder. Die Beispieldaten sind nur lesbar.",
-          "en": "Change a profile: the fields that are given are set, the others stay. An empty e-mail, phone, organization, title, address or notes removes it (only the first of each is the field here; `notes` is one multi-line text); a name cannot be empty. The profile is the chosen record; without one the call is refused and nothing is written. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: if the record changed since, nothing is written and the call answers `conflict` (409) with the revision it has now; a missing or malformed `expect` is refused. At least one field is needed, so send only the fields that changed. The sample data is read only."
-        },
+        "text": "person.help.update",
         "topic": "person-update"
       },
       "label": "person.cmd.update",
@@ -198,10 +190,7 @@
       "call": "FormSource.invoke",
       "capability": "person.me.choose",
       "help": {
-        "text": {
-          "de": "Sagt, dass ein BESTEHENDES Profil ich ist: das Profil `id` (urn:uuid:...) wird das Profil, das die eine Person dieser Installation beschreibt. Das ist der eigene Akt der Person (ein Bot, ein KI-Platz und ein Lauf werden von der Tuer abgelehnt). Abgelehnt mit 422 `rejected`, wo schon ein ANDERES Profil mich beschreibt (es gibt ein Profil von mir; es von einem Profil zum anderen zu verschieben wird noch nicht angeboten); dasselbe Profil noch einmal antwortet als erledigt und schreibt nichts. `me.create` macht das erste Profil von mir; dieser Befehl ist fuer den Fall, dass kein Profil mich mehr beschreibt (zum Beispiel nach dem Loeschen). Das Modul bietet diesen Befehl an einem Profil (im `may` seines Eintrags) nur an, solange kein Profil mich beschreibt. Die Beispieldaten sind nur lesbar.",
-          "en": "Say that an EXISTING profile is me: the profile `id` (urn:uuid:...) becomes the profile that describes the one person of this installation. It is the person's own act (a bot, an AI seat and a run are refused by the door). Refused 422 `rejected` where ANOTHER profile already describes me (there is one profile of me; moving it from one profile to another is not offered yet); the same profile again answers as done and writes nothing. `me.create` makes the first profile of me; this command is for the case that no profile describes me any more (for example after it was deleted). The module offers this command on a profile (in the `may` of its record) only while no profile describes me. The sample data is read only."
-        },
+        "text": "person.help.me-choose",
         "topic": "person-me-choose"
       },
       "human_only": true,
@@ -225,10 +214,7 @@
       "capability": "person.delete",
       "expect": "required",
       "help": {
-        "text": {
-          "de": "Loescht das gewaehlte Profil; ohne gewaehlten Eintrag wird der Aufruf abgelehnt. Die Fassung, die der Aufrufer sah (die `revision` der Zeile oder des Eintrags, der ihn zeigte), ist Pflicht und steht im Feld `expect` des Aufrufs: ein Profil, das sich seither geaendert hat, wird nicht geloescht (`conflict`, 409); ein fehlendes oder falsches `expect` wird abgelehnt. Die eine Person dieser Installation (ich) wird nie geloescht: das wird mit Begruendung abgelehnt. Die Beispieldaten sind nur lesbar.",
-          "en": "Delete the chosen profile; without a chosen record the call is refused. The revision the caller saw (the `revision` of the row or record that showed it) is required, carried in the `expect` slot of the invocation: a profile that changed since is not deleted (`conflict`, 409); a missing or malformed `expect` is refused. The one person of this installation (me) is never deleted: that is refused with its reason. The sample data is read only."
-        },
+        "text": "person.help.delete",
         "topic": "person-delete"
       },
       "human_only": true,
@@ -243,10 +229,7 @@
       "capability": "actor.kind.change",
       "expect": "required",
       "help": {
-        "text": {
-          "de": "Sagt, was der gewaehlte Eintrag ist: `to` ist `core.human` oder `core.ai`, `reason` nennt den Grund (Pflicht). Erlaubt: eine erste Markierung auf einem Eintrag, der noch nichts sagt, und `core.human` -> `core.ai` (das berichtigt eine falsche Mensch-Markierung zur sicheren Seite). Abgelehnt: `core.ai` -> `core.human`, dieselbe Art noch einmal, der eigene Eintrag des Eigentuemers (nichts markiert sich selbst: ich sage ab der Geburt `core.human`) und ein Eintrag mit einer gespeicherten Art, die diese Fassung nicht lesen kann. Rufen darf nur der Eigentuemer als Person; ein Bot oder ein Lauf wird abgelehnt. Die Fassung, die der Aufrufer sah, ist Pflicht und steht im Feld `expect`; hat sich der Eintrag seither geaendert, ist es ein `conflict` (409). Die Markierung steht im Protokoll mit wer und wann. `person.facts` antwortet `agent` daraus fuer ein Konto, das ein Profil beschreibt: `core.human` ist no, `core.ai` ist yes, ein Eintrag ohne Aussage bleibt unknown; eine Markierung auf einem aufgeschriebenen Kontakt (ohne Konto) aendert keine Antwort. Die Beispieldaten sind nur lesbar.",
-          "en": "Say what the chosen record is: `to` is `core.human` or `core.ai`, `reason` says why (required). Allowed: a first mark on a record that says nothing yet, and `core.human` -> `core.ai` (it corrects a wrong human mark toward the safe side). Refused: `core.ai` -> `core.human`, the same kind again, and the own record of the owner (nothing marks itself: me says `core.human` from its birth). Only the owner, a person, may call it; a bot or a run is refused. The revision the caller saw is required, carried in the `expect` slot of the invocation; a record that changed since is a `conflict` (409). The mark is logged with who and when. `person.facts` answers `agent` from it for an account a profile describes: `core.human` is no, `core.ai` is yes, a record that says nothing stays unknown; a mark on a written-down contact (no account) changes no answer. A record whose stored kind this version cannot read is refused as a target (nothing is marked over it). The sample data is read only."
-        },
+        "text": "person.help.kind-change",
         "topic": "person-kind-change"
       },
       "human_only": true,
@@ -275,15 +258,11 @@
       "call": "FormSource.invoke",
       "capability": "person.facts",
       "help": {
-        "text": {
-          "de": "Sagt, was das Modul ueber eine Person weiss (der Eintrag ist ihre Konto-Id), als typisierte Antwort `PersonFactsAnswer`: `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine, open wenn es niemand gesagt hat. `supervised` ist vorerst immer open: hier steht nicht, wer wen beaufsichtigt, und die Sitzregel gilt noch nicht. Eine unbekannte Person, ein leerer Eintrag und eine kaputte Id antworten open, nie no. Heute wird nur der Eigentuemer als Person beantwortet (nicht ueber einen Lauf); jeder andere Aufrufer wird gleich abgelehnt (`forbidden`). Der Sitz eines Moduls, den das feste Profil `seat.<Modul>` nennt (das Gruppenmodul), ist noch nicht angeschlossen.",
-          "en": "Say what the module knows about a person (the record is its account id), as the typed answer `PersonFactsAnswer`: `agent` is yes for an account that says it is an AI, no for one that says it is not, open when nobody has said. `supervised` is always open for now: nothing here says who watches whom, and the seat rule is not in force. A person this module does not know, an empty record and a malformed id answer open, never no. Today only the owner in person (not through a run) is answered; every other caller is refused alike (`forbidden`). The seat of a module that the standing profile `seat.<module>` lists (the group module) is not wired yet."
-        },
+        "text": "person.help.facts",
         "topic": "person-facts"
       },
       "label": "person.cmd.facts",
       "object": "Person",
-      "params": [],
       "seat_only": true
     },
     {
@@ -292,10 +271,7 @@
       "call": "FormSource.invoke",
       "capability": "people.names.get",
       "help": {
-        "text": {
-          "de": "Nennt den Anzeigenamen und die Agent-Markierung einer Person (der Parameter `ref` ist ihre Konto-Id), je Zeile ein `key=value`: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` ist yes bei einem Konto, das sich als KI ausweist, no bei einem, das sagt, es sei keine, unknown, wenn niemand, der es weiss, es gesagt hat: unknown ist nie ein Mensch. Eine unbekannte Person oder eine ohne Namen wird abgelehnt (`unknown-record`). Mehr von der Person wird nicht beantwortet: keine Fakten ausser der Markierung, keine Kontakte, keine Notizen. Nur lesen; heute wird nur der Eigentuemer als Person beantwortet (eine Verbindung der Person dieser Installation, von ihr gestartet, nicht ueber einen Lauf); jeder andere Aufrufer wird gleich abgelehnt (`forbidden`). Der Sitz eines Moduls `seat.<Modul>` (das Gruppenmodul) und ein Lauf, dessen Erlaubnisprofil den Schluessel nennt, sind noch nicht angeschlossen.",
-          "en": "Say the display name and the agent mark of one person (the param `ref` is its account id), one `key=value` per line: `person=`, `name=`, `agent=<yes|no|unknown>`. `agent` is yes for an account that says it is an AI, no for one that says it is not, unknown when nobody who knows has said: unknown is never a human. A person this module does not know or one without a name is refused (`unknown-record`). Nothing else of the person is answered: no facts beyond the mark, no contacts, no notes. Read only; today only the owner in person (a connection of the person of this installation, started by that person, not through a run) is answered; every other caller is refused alike (`forbidden`). The module seat `seat.<module>` (the group module) and a run whose permit profile lists the key are not wired yet."
-        },
+        "text": "person.help.names-get",
         "topic": "person-names-get"
       },
       "label": "person.cmd.names-get",
@@ -317,10 +293,7 @@
       "call": "FormSource.invoke",
       "capability": "people.names.find",
       "help": {
-        "text": {
-          "de": "Findet Personen nach dem Namen, der fuer sie angezeigt wird, seitenweise: Eintraege aus `person=` und `name=`, durch eine Leerzeile getrennt, und ein letzter Block `cursor=<opak>`, wenn weitere Seiten folgen (als Parameter `cursor` zurueckschicken); ein leeres Ergebnis ist eine leere Antwort. Kein `agent` und nichts sonst von einer Person wird beantwortet. Nur lesen; heute wird nur der Eigentuemer als Person beantwortet (eine Verbindung der Person dieser Installation, von ihr gestartet, nicht ueber einen Lauf); jeder andere Aufrufer wird gleich abgelehnt (`forbidden`). Der Sitz eines Moduls `seat.<Modul>` (das Gruppenmodul) und ein Lauf, dessen Erlaubnisprofil den Schluessel nennt, sind noch nicht angeschlossen.",
-          "en": "Find persons by the name shown for them, one page at a time: records of `person=` and `name=` separated by one blank line, and a last `cursor=<opaque>` block when more pages follow (send it back as the param `cursor`); an empty result is an empty answer. No `agent` and nothing else of a person is answered. Read only; today only the owner in person (a connection of the person of this installation, started by that person, not through a run) is answered; every other caller is refused alike (`forbidden`). The module seat `seat.<module>` (the group module) and a run whose permit profile lists the key are not wired yet."
-        },
+        "text": "person.help.names-find",
         "topic": "person-names-find"
       },
       "label": "person.cmd.names-find",
@@ -355,15 +328,11 @@
       "activity": "View",
       "capability": "people.get",
       "help": {
-        "text": {
-          "de": "Liest eine Person nach Id (das Konto): der Name ist der eines Profils, das sie beschreibt. Eine Person ohne ein solches Profil hat keinen Namen. Ein Kontakt ohne Konto ist keine Person.",
-          "en": "Read a person by id (the account): the name is the one of a profile that describes it. A person without such a profile has no name. A contact without an account is not a person."
-        },
+        "text": "person.help.people-get",
         "topic": "person-people-get"
       },
       "label": "person.cmd.people-get",
       "object": "Person",
-      "params": [],
       "reads": "get"
     },
     {
@@ -371,10 +340,7 @@
       "activity": "View",
       "capability": "people.list",
       "help": {
-        "text": {
-          "de": "Listet die Personen: dich selbst und jedes Konto, das ein Profil beschreibt.",
-          "en": "List the persons: yourself and every account a profile describes."
-        },
+        "text": "person.help.people-list",
         "topic": "person-people-list"
       },
       "label": "person.cmd.people-list",
@@ -396,10 +362,7 @@
       "activity": "View",
       "capability": "people.search",
       "help": {
-        "text": {
-          "de": "Findet Personen nach dem Namen, der für sie angezeigt wird.",
-          "en": "Find persons by the name that is shown for them."
-        },
+        "text": "person.help.people-search",
         "topic": "person-people-search"
       },
       "label": "person.cmd.people-search",
@@ -430,10 +393,7 @@
       "call": "FormSource.invoke",
       "capability": "person.ai.create",
       "help": {
-        "text": {
-          "de": "Legt einen KI-Akteur an: einen Eintrag des Personenmoduls mit der Art core.ai und seinen KI-Einstellungen. name ist der Name des Akteurs; holder ist der Mensch, der fuer ihn einsteht und muss der Aufrufer sein (me, oder die eigene Referenz des Aufrufers, eine Person, die core.human sagt; eine KI, ein unbekanntes Konto oder ein fehlender Halter wird abgelehnt); transport ist ein Name des Transportkatalogs; model ist ein Modellschluessel Anbieter/Modell des Katalogs; role ist ein Rollenname des Katalogs. Nie freier Text: ein Wert, der nicht im Katalog steht, wird abgelehnt. Hier wird kein Schluessel und kein Geheimnis gespeichert. Rufen darf nur der Halter als Person: ein KI-Sitz legt nie eine Instanz an. Die Antwort ist die Id des neuen Akteurs (urn:uuid:...).",
-          "en": "Create an AI actor: a record of the person module marked core.ai, with its AI settings. name is the name of the actor; holder is the human who answers for it and must be the caller (me, or the caller's own reference, a person that says core.human; an AI, an unknown account or a missing holder is refused); transport is a name of the transport catalog; model is a model key provider/model of the catalog; role is a role name of the catalog. Never free text: a value that is not in the catalog is refused. No key or secret is stored here. Only the holder, a person, may call it: an AI seat never creates an instance. The answer is the id of the new actor (urn:uuid:...)."
-        },
+        "text": "person.help.ai-create",
         "topic": "person-ai-create"
       },
       "human_only": true,
@@ -500,10 +460,7 @@
       "call": "FormSource.invoke",
       "capability": "person.ai.rename",
       "help": {
-        "text": {
-          "de": "Aendert den Namen des gewaehlten KI-Akteurs (der Eintrag ist der Akteur). Rufen darf nur der Halter als Person: eine KI-Instanz aendert nie ihre eigenen Einstellungen, ein KI-Sitz wird abgelehnt. Ein Eintrag, der sich seither geaendert hat, ist ein conflict (409).",
-          "en": "Change the name of the chosen AI actor (the record is the actor). Only the holder, a person, may call it: an AI instance never changes its own settings, and an AI seat is refused. A record that moved on since it was read is a conflict (409)."
-        },
+        "text": "person.help.ai-rename",
         "topic": "person-ai-rename"
       },
       "human_only": true,
@@ -526,10 +483,7 @@
       "call": "FormSource.invoke",
       "capability": "person.ai.set-transport",
       "help": {
-        "text": {
-          "de": "Aendert den Transport des gewaehlten KI-Akteurs (der Eintrag ist der Akteur). Rufen darf nur der Halter als Person: eine KI-Instanz aendert nie ihre eigenen Einstellungen, ein KI-Sitz wird abgelehnt. Der Wert wird gegen den Katalog (Daten) geprueft, nie freier Text. Ein Eintrag, der sich seither geaendert hat, ist ein conflict (409).",
-          "en": "Change the transport of the chosen AI actor (the record is the actor). Only the holder, a person, may call it: an AI instance never changes its own settings, and an AI seat is refused. The value is checked against the catalog (data), never free text. A record that moved on since it was read is a conflict (409)."
-        },
+        "text": "person.help.ai-set-transport",
         "topic": "person-ai-set-transport"
       },
       "human_only": true,
@@ -556,10 +510,7 @@
       "call": "FormSource.invoke",
       "capability": "person.ai.set-model",
       "help": {
-        "text": {
-          "de": "Aendert das Modell des gewaehlten KI-Akteurs (der Eintrag ist der Akteur). Rufen darf nur der Halter als Person: eine KI-Instanz aendert nie ihre eigenen Einstellungen, ein KI-Sitz wird abgelehnt. Der Wert wird gegen den Katalog (Daten) geprueft, nie freier Text. Ein Eintrag, der sich seither geaendert hat, ist ein conflict (409).",
-          "en": "Change the model of the chosen AI actor (the record is the actor). Only the holder, a person, may call it: an AI instance never changes its own settings, and an AI seat is refused. The value is checked against the catalog (data), never free text. A record that moved on since it was read is a conflict (409)."
-        },
+        "text": "person.help.ai-set-model",
         "topic": "person-ai-set-model"
       },
       "human_only": true,
@@ -586,10 +537,7 @@
       "call": "FormSource.invoke",
       "capability": "person.ai.set-role",
       "help": {
-        "text": {
-          "de": "Aendert die Rolle des gewaehlten KI-Akteurs (der Eintrag ist der Akteur). Rufen darf nur der Halter als Person: eine KI-Instanz aendert nie ihre eigenen Einstellungen, ein KI-Sitz wird abgelehnt. Der Wert wird gegen den Katalog (Daten) geprueft, nie freier Text. Ein Eintrag, der sich seither geaendert hat, ist ein conflict (409).",
-          "en": "Change the role of the chosen AI actor (the record is the actor). Only the holder, a person, may call it: an AI instance never changes its own settings, and an AI seat is refused. The value is checked against the catalog (data), never free text. A record that moved on since it was read is a conflict (409)."
-        },
+        "text": "person.help.ai-set-role",
         "topic": "person-ai-set-role"
       },
       "human_only": true,
@@ -618,7 +566,6 @@
   "kinds": [
     {
       "ai_access": "no",
-      "extends": [],
       "fields": [
         {
           "basic": "text",
