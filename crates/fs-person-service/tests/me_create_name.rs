@@ -108,3 +108,33 @@ async fn a_bare_call_on_an_existing_me_stays_me_exists() {
         })
         .await;
 }
+
+/// Owner circle: "me" is made only by a person (`human_only`): a connection the gate seats as a bot (the starter without a proof, a
+/// run, an AI seat) is refused, and on a fresh store nothing is written, so no owner appears.
+#[tokio::test(flavor = "local")]
+async fn a_bot_cannot_make_me_on_a_fresh_store() {
+    use fs_person_service::{Owner, PersonCore, PersonService};
+    use fs_rpc::{AllBots, Ports};
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let repo: common::Repo = std::sync::Arc::new(fs_person::PersonStore(
+                fs_objects::TursoStore::open_in_memory().await.unwrap(),
+            ));
+            let owner = Owner::read(&*repo).await.unwrap();
+            let service = PersonService::guarding(
+                PersonCore::new(repo.clone(), owner.clone()),
+                Ports::new(AllBots, owner),
+                |_| {},
+            );
+            let (socket, _stop) = common::serve_service(dir.path(), service).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
+                .await
+                .unwrap();
+            let c: &form_source::Client = &connection.client;
+            let made = invoke(c, COMMAND_CREATE, "", &[("name", "Ana")]).await;
+            assert!(made.failed, "a bot made me: {made:?}");
+            assert!(repo.me().await.unwrap().is_none(), "nothing was written");
+        })
+        .await;
+}
