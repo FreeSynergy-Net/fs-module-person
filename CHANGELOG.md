@@ -17,6 +17,7 @@ AI-written (Claude Sonnet 5.5, c2). The person hybrid: the module becomes a shee
 - Changed (behaviour): the persons pages show an account to a person-started run as to that person; another person gets an empty page; a bot, an AI seat, an AI run and a neighbour get the refusal of a form nobody has (golden table `tests/hybrid_person_callers.rs`).
 - Changed (behaviour): the kind mark (`actorKind`, `actorKindReason`) is a `read_only` field written only by `me.create` and `actor.kind.change`; the profile that describes "me" and "me" itself cannot be marked.
 - Added (not wired yet): a store written by 0.8.0 is SET ASIDE (renamed, kept, nothing reads it) instead of migrated, and a fresh store is started, "me" is made again (`src/layout.rs`, user rule 07.12.: no data migration). The call in `serve.rs` follows with the removal of the old path; until then the old path still opens the old store.
+- Fixed (behaviour; AI help, Claude Sonnet 5.5): a store that fails (or a write that cannot finish) logs its real cause on the module's own log and answers the contentless `internal`: a neighbour never reads the store's words (a row proves the answer carries no detail). `people.names.find` tells a known candidate by one set pass instead of a search per name.
 - Changed: the version is 0.9.0 (the semver gate needed a new number: `NewProfile` and `ProfilePatch` gained `notes`).
 
 ## 0.8.0
