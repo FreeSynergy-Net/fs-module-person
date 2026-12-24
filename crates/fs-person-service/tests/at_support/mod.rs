@@ -11,3 +11,12 @@ pub fn at(path: impl AsRef<std::path::Path>) -> fs_rpc::Reach {
         &path.as_ref().to_string_lossy(),
     )
 }
+
+/// The place at `path` on the OS way of the test platform (a named pipe on Windows).
+#[cfg(windows)]
+pub fn at(path: impl AsRef<std::path::Path>) -> fs_rpc::Reach {
+    fs_rpc::Reach::named(
+        std::sync::Arc::new(fs_rpc::WindowsWay),
+        &path.as_ref().to_string_lossy(),
+    )
+}
