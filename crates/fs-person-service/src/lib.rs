@@ -64,6 +64,8 @@ mod rules;
 mod search;
 mod seats;
 mod service;
+#[cfg(test)]
+mod test_data;
 mod unmarked;
 mod viewer;
 mod write_commands;

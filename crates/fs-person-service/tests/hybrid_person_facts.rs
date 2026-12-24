@@ -2,6 +2,7 @@
 //! answer is decoded with the wire's own reader).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, FACTS, KIND, World, describing, world};

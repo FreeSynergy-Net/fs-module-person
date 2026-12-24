@@ -6,6 +6,7 @@
 //! rules of the module (`PersonRules`).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -48,7 +49,7 @@ async fn ask(asker: Asker) -> Seen {
             let core = PersonCore::new(repo.clone(), owner);
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let s = &c.client;
@@ -116,7 +117,7 @@ async fn the_sample_list_is_the_list_of_a_store_with_the_sample() {
         .run_until(async {
             let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let list = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();
@@ -151,7 +152,7 @@ async fn me_create_on_the_sample_makes_nothing() {
             let repo = Arc::new(SampleRepo::new());
             let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
@@ -176,7 +177,7 @@ async fn the_ai_account_is_marked_in_the_list_and_in_its_record() {
             let core = PersonCore::new(repo.clone(), owner);
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let list = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();
@@ -208,7 +209,7 @@ async fn the_older_minors_still_answer_without_the_mark() {
             let core = PersonCore::new(repo.clone(), owner);
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let new = page_with(&c.client, FORM_ROWS, "all", "", 0).await.unwrap();

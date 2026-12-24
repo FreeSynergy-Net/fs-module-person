@@ -5,6 +5,7 @@
 //! bot without a run (`outside profile`), whatever the rules say; the second lock for a bot is proven in `rights_module.rs`.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -68,7 +69,7 @@ async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool) {
     };
     let service = PersonService::guarding(core, ports, |_| {});
     let (socket, _stop) = serve_service(dir.path(), service).await;
-    let c = fs_rpc::connect::<form_source::Client>(&socket)
+    let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
         .await
         .unwrap();
     let s = &c.client;
@@ -130,7 +131,7 @@ async fn the_sample_data_is_read_only() {
             let core = PersonCore::new(repo.clone(), owner.clone());
             let service = PersonService::guarding(core, Ports::new(OsUserIsPerson, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let s = &c.client;

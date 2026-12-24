@@ -6,6 +6,7 @@
 //! not `Person`, a context for another person, and (through the door) a bot, even one whose run permits the command.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{invoke, page, serve};
@@ -77,23 +78,14 @@ fn the_me_form_is_declared_in_both_copies_with_both_languages() {
         (en.as_str(), de.as_str()),
         ("Set up this installation", "Diese Installation einrichten")
     );
-    // the help says "the first act of the person", in both languages, and never "at its first start"
-    for lang in ["en", "de"] {
-        let help = create["help"]["text"][lang].as_str().unwrap();
-        assert!(!help.contains("first start"), "{lang}: {help}");
+    // the help is a NAME of a text of the module (define once); the words say "the first act of the person", never "at its first start"
+    let help = create["help"]["text"].as_str().unwrap();
+    let (en, de) = (text_of(EN, help).unwrap(), text_of(DE, help).unwrap());
+    for (lang, text) in [("en", &en), ("de", &de)] {
+        assert!(!text.contains("first start"), "{lang}: {text}");
     }
-    assert!(
-        create["help"]["text"]["en"]
-            .as_str()
-            .unwrap()
-            .contains("first act")
-    );
-    assert!(
-        create["help"]["text"]["de"]
-            .as_str()
-            .unwrap()
-            .contains("erster Akt")
-    );
+    assert!(en.contains("first act"), "{en}");
+    assert!(de.contains("erster Akt"), "{de}");
 }
 
 macro_rules! connected {
@@ -102,7 +94,7 @@ macro_rules! connected {
         LocalSet::new()
             .run_until(async {
                 let (socket, $repo, _stop) = serve(dir.path()).await;
-                let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                     .await
                     .unwrap();
                 let $source = &connection.client;
@@ -154,10 +146,7 @@ async fn the_rules_refuse_the_act_for_a_bot_and_for_a_stranger() {
     let rules = PersonRules::new(owner.clone());
     let connection = Connection::new();
     let ask = |actor, person| {
-        let who = Caller::Connection {
-            system_id: "1000".into(),
-            system_name: None,
-        };
+        let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
         let cx = Context::from_connection(who, actor, person).over(&connection);
         match rules.decide(&Ask::new(&cx, COMMAND_CREATE, None, Utc::from_millis(0))) {
             Ruling::Yes(_) => None,

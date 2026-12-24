@@ -4,6 +4,7 @@
 //! Pattern: Scenario test (given a store, when the owner reads the list, then the page says what may be run).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

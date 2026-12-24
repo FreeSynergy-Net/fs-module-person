@@ -54,21 +54,21 @@ fn word(b: BasicType) -> &'static str {
     }
 }
 
-/// The name of the basic as `Art::allowed_basics` writes it.
-fn basic_name(word: &str) -> &'static str {
+/// The basic type a word of `fields` stands for (`Art::allowed_basics` takes the type, not a name).
+fn basic_type(word: &str) -> BasicType {
     match word {
-        "email" => "Email",
-        "phone" => "Phone",
-        "date" => "Date",
-        "date-time" => "DateTime",
-        "link" => "Link",
-        "image" => "Image",
-        "choice" => "Choice",
-        "keywords" => "Keywords",
-        "reference" => "Reference",
-        "number" => "Number",
-        "bool" => "Bool",
-        _ => "Text",
+        "email" => BasicType::Email,
+        "phone" => BasicType::Phone,
+        "date" => BasicType::Date,
+        "date-time" => BasicType::DateTime,
+        "link" => BasicType::Link,
+        "image" => BasicType::Image,
+        "choice" => BasicType::Choice,
+        "keywords" => BasicType::Keywords,
+        "reference" => BasicType::Reference,
+        "number" => BasicType::Integer,
+        "bool" => BasicType::Flag,
+        _ => BasicType::Text,
     }
 }
 
@@ -111,7 +111,7 @@ fn check_entry(f: &Value) {
                 .as_str()
                 .unwrap_or_else(|| panic!("{key}: field `{field}` has no type"));
             assert!(
-                channel.accepts_basic(basic_name(kind)),
+                channel.accepts_basic(basic_type(kind)),
                 "{key}: `{field}` ({kind}) does not fit `{name}`"
             );
         }

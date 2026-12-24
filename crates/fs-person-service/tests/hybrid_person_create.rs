@@ -2,6 +2,7 @@
 //! anchor and the first profile are read back through the host's own unit).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, refused, rt, world};

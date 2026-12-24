@@ -2,6 +2,7 @@
 //! the trash is read back through the host's own unit).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CHOOSE, DELETE, World, refused, rt, world};

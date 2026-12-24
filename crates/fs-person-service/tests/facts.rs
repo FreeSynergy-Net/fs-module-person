@@ -7,6 +7,7 @@
 //! change nothing, so the refusal is the door's).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -115,7 +116,7 @@ async fn ask(asker: Asker, lax: bool, records: &[String]) -> Vec<Said> {
                 _ => service,
             };
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let mut got = Vec::new();
@@ -250,7 +251,7 @@ async fn an_argument_is_refused() {
             let service = PersonService::guarding(PersonCore::new(repo, owner), ports, |_| {})
                 .attested_as(Attested::Module(provider("group")));
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let a = invoke(&c.client, COMMAND_FACTS, "", &[("agent", "no")]).await;
@@ -275,7 +276,7 @@ async fn a_known_person_nobody_has_answered_for_is_open() {
             let service = PersonService::guarding(PersonCore::new(repo, owner), ports, |_| {})
                 .attested_as(Attested::Module(provider("group")));
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let a = invoke(&c.client, COMMAND_FACTS, &me, &[]).await;

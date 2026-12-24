@@ -4,6 +4,7 @@
 //! Pattern: Scenario test over the real store, the real core and the real door.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{invoke, page_typed, serve};
@@ -19,7 +20,7 @@ async fn without_me_the_single_profile_read_answers_the_empty_page() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             for scope in ["", "me", "not an id"] {
@@ -49,7 +50,7 @@ async fn with_me_a_scope_that_is_no_id_stays_unknown() {
     LocalSet::new()
         .run_until(async {
             let (socket, _repo, _stop) = serve(dir.path()).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let made = invoke(&c.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;

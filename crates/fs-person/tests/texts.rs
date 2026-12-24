@@ -92,7 +92,11 @@ fn every_label_has_a_word_in_both_languages_and_no_word_is_left_over() {
     for (language, text) in [("en", EN), ("de", DE)] {
         let words = ids(text);
         let missing: Vec<_> = labels.difference(&words).collect();
-        let left_over: Vec<_> = words.difference(&labels).collect();
+        // the help texts are named by `commands.toml` (not type labels): `person.help.*`
+        let left_over: Vec<_> = words
+            .difference(&labels)
+            .filter(|w| !w.starts_with("person.help."))
+            .collect();
         assert!(missing.is_empty(), "{language}: no word for {missing:?}");
         assert!(
             left_over.is_empty(),

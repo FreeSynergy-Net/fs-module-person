@@ -3,6 +3,7 @@
 //! Pattern: Contract test (the rows of `fs-kernel-module`) + Scenario test over the real core and the real door.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -114,7 +115,7 @@ async fn through_the_door<R: PersonRepo + 'static>(
     let core = PersonCore::with_rules(repo, owner, Box::new(veil));
     let service = PersonService::guarding(core, ports, |_| {});
     let (socket, _stop) = serve_service(dir.path(), service).await;
-    let c = fs_rpc::connect::<form_source::Client>(&socket)
+    let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
         .await
         .unwrap();
     let mut pages = Vec::new();
@@ -271,7 +272,7 @@ async fn the_read_words_answer_for_persons_only() {
             let core = PersonCore::with_rules(repo, owner, Box::new(veil));
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let found = invoke(&c.client, "people.get", &soo_jin, &[]).await;

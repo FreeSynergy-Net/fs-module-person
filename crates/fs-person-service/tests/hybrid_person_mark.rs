@@ -2,6 +2,7 @@
 //! update can neither set nor change it (advisor MUST of 22.12.). Pattern: Conformance kit (one row per generic way in).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{KIND, World, rt, world};

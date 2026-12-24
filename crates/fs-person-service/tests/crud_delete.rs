@@ -3,6 +3,7 @@
 //! Pattern: Scenario test (given a store, when the owner calls, then the store shows exactly that).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

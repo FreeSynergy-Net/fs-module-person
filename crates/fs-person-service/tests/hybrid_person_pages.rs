@@ -2,6 +2,7 @@
 //! Conformance kit ("golden" rows of the old contract: scope, order, paging, same empty page for anything that is no person, the mark).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, KIND, World, describing, rt, world};

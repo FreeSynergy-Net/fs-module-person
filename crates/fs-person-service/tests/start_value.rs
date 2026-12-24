@@ -6,6 +6,7 @@
 
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::collections::BTreeSet;
@@ -68,9 +69,10 @@ async fn no_data_folder_no_module() {
     let dir = dir();
     let file = dir.path().join("file");
     std::fs::write(&file, b"x").unwrap();
+    // The start value takes only a checked folder (`PrivateDataDir`), so a folder that cannot be made is refused BEFORE any module
+    // exists: there is no start value to make a module of.
     for data in [file.clone(), file.join("below")] {
-        let made = PersonMaker.make(common::started(data)).await;
-        assert!(made.is_err());
+        assert!(fs_rpc::PrivateDataDir::prepare(&data).is_err());
     }
 }
 
@@ -84,7 +86,7 @@ async fn a_root_without_a_person_source_gets_bots_only() {
             let repo = Arc::new(fs_person::PersonStore(
                 fs_objects::TursoStore::open_in_memory().await.unwrap(),
             ));
-            let start = Start::new("unused", AllBots).with_self_caller(common::me());
+            let start = Start::new(common::unused_data(), AllBots).with_self_caller(common::me());
             let service = build_over(repo.clone(), &start).await.unwrap();
             assert_eq!(service.me(), None);
             assert!(repo.me().await.unwrap().is_none(), "no birth");
@@ -92,7 +94,7 @@ async fn a_root_without_a_person_source_gets_bots_only() {
             let told = build_over(stored, &start).await.unwrap().me();
             assert_eq!(told, Some(sample_anchor().person_ref()));
             let (socket, _stop) = common::serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             common::refused_at_the_door(common::page(&connection.client, "me").await);
@@ -115,12 +117,12 @@ async fn a_failed_birth_is_refused_at_me_create_not_at_the_start() {
     assert!(repo.me().await.unwrap().is_none());
     LocalSet::new()
         .run_until(async {
-            let service = build_over(repo.clone(), &common::started("unused"))
+            let service = build_over(repo.clone(), &common::unused_start())
                 .await
                 .unwrap();
             assert_eq!(service.me(), None);
             let (socket, _stop) = common::serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let refused = common::invoke(
@@ -144,19 +146,15 @@ async fn a_linked_data_folder_makes_no_module() {
     let (real, link) = (dir.path().join("real"), dir.path().join("link"));
     std::fs::create_dir(&real).unwrap();
     std::os::unix::fs::symlink(&real, &link).unwrap();
-    LocalSet::new()
-        .run_until(async {
-            let made = PersonMaker.make(common::started(&link)).await;
-            assert!(made.is_err());
-        })
-        .await;
+    // refused by the type that the start value takes: no module, and nothing is written behind the link
+    assert!(fs_rpc::PrivateDataDir::prepare(&link).is_err());
     assert_eq!(std::fs::read_dir(&real).unwrap().count(), 0);
 }
 
 /// The sample data and a service put together by hand tell no composition root a "me".
 #[tokio::test(flavor = "local")]
 async fn sample_data_and_an_unbuilt_service_tell_no_me() {
-    let start = common::started("unused");
+    let start = common::unused_start();
     let sample = build_over(Arc::new(SampleRepo::new()), &start)
         .await
         .unwrap();

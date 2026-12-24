@@ -5,6 +5,7 @@
 //! the second lock inside the commands (`holder_only`, kept by lax rules that let every caller through).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -171,7 +172,7 @@ async fn a_bot_is_refused_at_the_door() {
                 |_| {},
             );
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let a = make(&c.client, "advisor1", "me").await;
@@ -195,7 +196,7 @@ async fn an_instance_never_changes_itself_and_an_ai_seat_never_creates() {
     let (ai_urn, ai_ref) = LocalSet::new()
         .run_until(async {
             let (socket, _stop) = serve_service(dir.path(), common::open(repo.clone()).await).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let a = make(&c.client, "advisor1", "me").await;
@@ -225,7 +226,7 @@ async fn an_instance_never_changes_itself_and_an_ai_seat_never_creates() {
                 |_| {},
             );
             let (socket, _stop) = serve_service(dir2.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let own = invoke(

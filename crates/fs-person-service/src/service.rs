@@ -10,10 +10,10 @@
 use std::rc::Rc;
 
 use fs_kernel_types::PersonRef;
+use fs_kernel_way::{Caller, CallerError};
 use fs_person::PersonRepo;
 use fs_rpc::handled::{Handled, ReadForms};
 use fs_rpc::{Attested, Guarded, PerConnection, Ports, ReaderList};
-use fs_kernel_way::{Caller, CallerError};
 
 use crate::core::PersonCore;
 use crate::forms::{FORM_RECORD, FORM_ROWS, KIND_PERSON};

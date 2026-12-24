@@ -2,6 +2,7 @@
 //! the mark is read back from the record).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{KIND, World, refused, rt, world};

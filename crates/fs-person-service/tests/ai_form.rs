@@ -5,6 +5,7 @@
 //! words say the same). The form never opens a new write path: a reader that is no holder sees the values and no command.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -195,7 +196,7 @@ async fn as_stranger(rules: Box<dyn RightsRules>) -> (Result<common::Shown, ()>,
     let ai = LocalSet::new()
         .run_until(async {
             let (socket, _stop) = serve_service(dir.path(), common::open(repo.clone()).await).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             make(&c.client).await
@@ -216,7 +217,7 @@ async fn as_stranger(rules: Box<dyn RightsRules>) -> (Result<common::Shown, ()>,
                 |_| {},
             );
             let (socket, _stop) = serve_service(dir2.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let shown = page_typed(&c.client, TYPE, FORM_AI_SETTINGS, &ai, "", 10)

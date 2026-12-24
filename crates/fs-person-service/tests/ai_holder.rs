@@ -5,6 +5,7 @@
 //! the inner locks `holder_only` and the holder compare can refuse); each row has its counter-proof (the holder is let through).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -93,7 +94,7 @@ where
             };
             let (socket, _stop) =
                 serve_service(dir.path(), PersonService::guarding(core, ports, |_| {})).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             run(c.client).await

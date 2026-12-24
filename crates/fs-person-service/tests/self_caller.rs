@@ -4,6 +4,7 @@
 //! Pattern: Scenario test; every kind of caller (own user, none, a stranger) births nothing.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::process::{Command, Stdio};
@@ -12,11 +13,11 @@ use std::time::{Duration, Instant};
 
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::Actor;
+use fs_kernel_way::Caller;
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::build_over;
 use fs_rpc::{FixedActor, Made, OsUserIsPerson, Start};
-use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 /// The "me" a start with `start` leaves in an empty store; what is told to a root is the same or nothing.
@@ -51,7 +52,7 @@ fn the_service_binary_never_births_me_on_an_empty_folder() {
     LocalSet::new().block_on(&runtime, async {
         let until = Instant::now() + Duration::from_secs(10);
         loop {
-            match fs_rpc::connect::<form_source::Client>(&socket).await {
+            match fs_rpc::connect::<form_source::Client>(&at_support::at(&socket)).await {
                 Ok(c) => {
                     c.client.hello_request().send().promise.await.unwrap();
                     break;
@@ -60,7 +61,7 @@ fn the_service_binary_never_births_me_on_an_empty_folder() {
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        fs_rpc::stop_server(&socket).await.unwrap();
+        fs_rpc::stop_server(&at_support::at(&socket)).await.unwrap();
     });
     child.wait().unwrap();
     runtime.block_on(async {
@@ -78,18 +79,23 @@ fn the_service_binary_never_births_me_on_an_empty_folder() {
 /// The user's own caller under "the OS user is the person": nothing is born (only `me.create` births).
 #[tokio::test(flavor = "local")]
 async fn the_own_user_gets_no_me_at_start() {
-    let own = Caller::new(fs_rpc::own_user_id().unwrap(), None);
-    assert!(!born_by(Start::new("unused", OsUserIsPerson).with_self_caller(own)).await);
+    let own = Caller::made_up(fs_rpc::own_user_id().unwrap(), None);
+    assert!(
+        !born_by(Start::new(common::unused_data(), OsUserIsPerson).with_self_caller(own)).await
+    );
 }
 
 /// Without a self caller, or with a stranger's, a start births nothing either: no start ever does.
 #[tokio::test(flavor = "local")]
 async fn no_caller_and_no_stranger_gets_me() {
-    assert!(!born_by(Start::new("unused", FixedActor(Actor::Person))).await);
-    assert!(!born_by(Start::new("unused", OsUserIsPerson)).await);
+    assert!(!born_by(Start::new(common::unused_data(), FixedActor(Actor::Person))).await);
+    assert!(!born_by(Start::new(common::unused_data(), OsUserIsPerson)).await);
     let own = fs_rpc::own_user_id().unwrap();
     for id in [format!("{own}1"), "fs-person-service".to_owned()] {
-        let stranger = Caller::new(id, None);
-        assert!(!born_by(Start::new("unused", OsUserIsPerson).with_self_caller(stranger)).await);
+        let stranger = Caller::made_up(id, None);
+        assert!(
+            !born_by(Start::new(common::unused_data(), OsUserIsPerson).with_self_caller(stranger))
+                .await
+        );
     }
 }

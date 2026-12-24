@@ -6,6 +6,7 @@
 //! birth, a bot is refused `me.create`.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -26,7 +27,7 @@ type Repo = Arc<PersonStore<TursoStore>>;
 
 /// A start value of a test: the folder is not used by `build_over`.
 fn start() -> Start {
-    common::started("unused")
+    common::unused_start()
 }
 
 async fn memory() -> Repo {
@@ -98,7 +99,7 @@ async fn an_existing_anchor_is_left_alone_by_the_start() {
             assert_eq!(repo.me().await.unwrap().unwrap().kind, None);
             assert_eq!(writes(&repo).await, 1, "only the legacy birth");
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let again = invoke(&connection.client, COMMAND_CREATE, "", &[]).await;
@@ -122,7 +123,7 @@ async fn me_create_with_a_name_is_the_birth_after_the_start() {
             let repo = memory().await;
             let service = build_over(repo.clone(), &start()).await.unwrap();
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let made = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
@@ -156,7 +157,7 @@ async fn a_refusing_rule_stops_the_birth() {
             let core = PersonCore::with_rules(repo.clone(), owner.clone(), Box::new(DenyAll));
             let service = PersonService::guarding(core, Ports::new(OsUserIsPerson, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let denied = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
@@ -179,7 +180,7 @@ async fn a_stranger_is_refused_the_birth() {
             let core = PersonCore::new(repo.clone(), owner.clone());
             let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let denied = invoke(&connection.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;

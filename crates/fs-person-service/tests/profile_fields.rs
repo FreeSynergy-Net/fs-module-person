@@ -5,6 +5,7 @@
 //! `person.me.choose` for a bot is proven at the door in `rights_module.rs` (`a_bot_whose_run_permits_the_command_is_refused_by_the_module`).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

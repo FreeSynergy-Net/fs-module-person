@@ -4,6 +4,7 @@
 //! Pattern: Scenario test (given the real service over a socket, when a level 2 method is called, then it answers as declared).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

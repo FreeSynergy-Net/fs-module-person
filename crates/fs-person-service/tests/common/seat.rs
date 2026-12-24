@@ -27,7 +27,7 @@ pub async fn facts_as_group(repo: &Repo, account: &str) -> String {
             fs_rpc::ProviderName::parse("group").unwrap(),
         ));
     let (socket, _stop) = serve_service(dir.path(), service).await;
-    let c = fs_rpc::connect::<form_source::Client>(&socket)
+    let c = fs_rpc::connect::<form_source::Client>(&crate::at_support::at(&socket))
         .await
         .unwrap();
     let said = invoke(&c.client, fs_person_service::COMMAND_FACTS, account, &[]).await;

@@ -8,6 +8,7 @@
 //! counter-proof (`PersonCore::with_rules`).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -73,7 +74,7 @@ async fn run(stranger: Stranger, lax: bool) -> Outcome {
     };
     let service = PersonService::guarding(core, ports, |_| {});
     let (socket, _stop) = serve_service(dir.path(), service).await;
-    let connection = fs_rpc::connect::<form_source::Client>(&socket)
+    let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
         .await
         .unwrap();
     let source = &connection.client;
@@ -148,7 +149,7 @@ async fn a_refused_create_writes_nothing() {
             let core = PersonCore::new(repo.clone(), owner.clone());
             let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let made = invoke(&c.client, COMMAND_CREATE, "", &[]).await;
@@ -173,13 +174,13 @@ async fn the_reserved_anchor_is_the_one_that_is_born() {
             let core = PersonCore::new(repo.clone(), owner.clone());
             let service = PersonService::guarding(core, Ports::new(OsUserIsPerson, owner), |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let before = fs_rpc::connect::<form_source::Client>(&socket)
+            let before = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let made = invoke(&before.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
             assert_eq!(made.text, "me-created");
             assert_eq!(repo.me().await.unwrap().unwrap().person_ref(), reserved);
-            let after = fs_rpc::connect::<form_source::Client>(&socket)
+            let after = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             for c in [&before, &after] {
@@ -203,10 +204,7 @@ fn the_rules_know_the_owner_and_nobody_else() {
     let repo = PersonStore(rt.block_on(TursoStore::open_in_memory()).unwrap());
     let owner = rt.block_on(Owner::read(&repo)).unwrap();
     let rules = PersonRules::new(owner.clone());
-    let conn = || Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let conn = || Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let cx = |actor, person| Context::from_connection(conn(), actor, person);
     let at = Utc::from_millis(0);
     let asked = |c: &Context, command: &str| rules.decide(&Ask::new(c, command, None, at));

@@ -4,6 +4,7 @@
 //! Pattern: Contract test (the declaration against `catalog/forms.json`) + Scenario test (against the real service).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

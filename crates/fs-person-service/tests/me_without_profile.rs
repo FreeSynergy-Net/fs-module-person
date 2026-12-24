@@ -5,6 +5,7 @@
 //! start made it) and every test names what a wrong implementation would get wrong.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -31,7 +32,7 @@ macro_rules! profileless {
             .run_until(async {
                 let service = common::open($repo.clone()).await;
                 let (socket, _stop) = serve_service(dir.path(), service).await;
-                let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                     .await
                     .unwrap();
                 let $source = &connection.client;

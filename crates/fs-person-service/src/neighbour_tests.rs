@@ -15,12 +15,12 @@ use fs_kernel_interfaces::object::{Dispatch, Link};
 use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_kernel_rights::{KeptRecord, check_record_kinds};
 use fs_kernel_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, PersonRef};
+use fs_kernel_way::Caller;
 use fs_objects::{By, TursoStore};
 use fs_person::{
     MeRepo as _, NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo,
 };
 use fs_rpc::{KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
-use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use crate::published::{Accounts, PersonKinds};
@@ -31,11 +31,11 @@ const GROUP: &str = "group";
 const BEN: &str = "urn:uuid:01900000-0000-7000-8000-0000000000bb";
 
 fn me() -> Caller {
-    Caller::new("1000", None)
+    Caller::made_up("1000", None)
 }
 
 fn started() -> Start {
-    Start::new("unused", |_: &Caller| Actor::Person).with_self_caller(me())
+    Start::new(crate::test_data::unused_data(), |_: &Caller| Actor::Person).with_self_caller(me())
 }
 
 type Stored = PersonService<PersonStore<TursoStore>>;

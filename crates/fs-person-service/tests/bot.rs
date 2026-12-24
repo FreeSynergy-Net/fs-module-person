@@ -5,6 +5,7 @@
 //! Pattern: Scenario test.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{invoke, page_with, refused_at_the_door, seeded, serve_service};
@@ -54,7 +55,7 @@ async fn a_bot_sees_nothing_not_even_with_lax_rules() {
                 };
                 let service = PersonService::guarding(core, Ports::new(AllBots, owner), |_| {});
                 let (socket, _stop) = serve_service(dir.path(), service).await;
-                let c = fs_rpc::connect::<form_source::Client>(&socket)
+                let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                     .await
                     .unwrap();
                 // the record of the person carries its name (RN-6): refused like every record
@@ -106,7 +107,7 @@ async fn another_person_sees_no_tiles() {
                 |_| {},
             );
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             for form in [FORM_TILES, FORM_ROWS] {

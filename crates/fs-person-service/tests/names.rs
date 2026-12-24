@@ -5,6 +5,7 @@
 //! Pattern: Contract test (the declared commands) + Scenario test over the real core and the real door.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -51,7 +52,7 @@ async fn ask<R: PersonRepo + 'static>(
             let core = PersonCore::new(repo.clone(), owner);
             let service = PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let mut got = Vec::new();

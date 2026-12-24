@@ -2,6 +2,7 @@
 //! per way a person comes to be, is named and is marked; the order of what is shown).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, KIND, World, describing, rt, world};

@@ -5,6 +5,7 @@
 //! is refused) and the rule of the change (`ActorKind::becomes`).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -241,7 +242,7 @@ async fn a_bot_cannot_mark() {
                 |_| {},
             );
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let rev = rev_of(&repo, &profile).await;

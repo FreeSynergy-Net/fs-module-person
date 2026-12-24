@@ -7,7 +7,8 @@ const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 const FORMS: &str = include_str!("../../../catalog/forms.json");
 
 fn kinds() -> Vec<fs_object_host::HostedKind> {
-    JsonSheet::new("person", COMMANDS, FORMS)
+    JsonSheet::parse("person", COMMANDS, FORMS)
+        .unwrap()
         .kinds()
         .expect("the host reads the sheet of the person module")
 }

@@ -2,6 +2,7 @@
 //! temporary folder, every value a text.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{field, invoke, invoke_expect, page, serve};
@@ -18,7 +19,7 @@ macro_rules! connected {
         LocalSet::new()
             .run_until(async {
                 let (socket, $repo, _stop) = serve(dir.path()).await;
-                let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                     .await
                     .unwrap();
                 let $source = &connection.client;

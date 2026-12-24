@@ -2,6 +2,7 @@
 //! `alive`, and the loop that serves ticks it. On every system (Unix socket, Windows pipe): the test has no `cfg(unix)`.
 //! Both ways of starting count: the store and `--sample`.
 
+mod at_support;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -44,7 +45,10 @@ fn alive_within_ten_seconds(socket: &std::path::Path) -> fs_rpc::Pulse {
         .unwrap();
     let until = Instant::now() + Duration::from_secs(10);
     loop {
-        match runtime.block_on(fs_rpc::ask_beat(socket, Duration::from_secs(1))) {
+        match runtime.block_on(fs_rpc::ask_beat(
+            &at_support::at(socket),
+            Duration::from_secs(1),
+        )) {
             Ok(pulse) if pulse.beat == Beat::Alive => return pulse,
             other => assert!(
                 Instant::now() < until,

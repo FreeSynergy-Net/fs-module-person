@@ -13,7 +13,8 @@ use std::path::{Path, PathBuf};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference};
-use fs_rpc::{CommandStarter, Expected, SingleTimes, ensure_single};
+use fs_kernel_types::{CheckedName as _, ProviderName};
+use fs_rpc::{CommandStarter, Expected, Reach, SingleTimes, ensure_single};
 
 use super::{read, service_program};
 use crate::PROGRAM;
@@ -23,30 +24,33 @@ const SERVICE_PROGRAM: &str = "fs-person-service";
 
 /// Where the service is and how it is started.
 pub struct PersonServiceOwner {
-    socket: PathBuf,
+    socket: Reach,
     program: PathBuf,
     data: Option<PathBuf>,
     times: SingleTimes,
 }
 
 impl PersonServiceOwner {
-    /// The service on `socket`, started from the program file `program` if none runs.
+    /// The service at `socket`, started from the program file `program` if none runs.
     #[must_use]
-    pub fn new(socket: impl Into<PathBuf>, program: impl Into<PathBuf>) -> Self {
+    pub fn new(socket: Reach, program: impl Into<PathBuf>) -> Self {
         Self {
-            socket: socket.into(),
+            socket,
             program: program.into(),
             data: None,
             times: SingleTimes::default(),
         }
     }
 
-    /// The usual place: `default_socket("person")` and [`service_program`] (never on `PATH`). `None` if the system has no place
+    /// The usual place: the default `Reach` of `person` on the way of this system and [`service_program`] (never on `PATH`). `None` if the system has no place
     /// for the socket, `running` is not an absolute path or the installed program is refused.
     #[must_use]
     pub fn standard(running: &Path) -> Option<Self> {
         Some(Self::new(
-            fs_rpc::default_socket(PROGRAM)?,
+            Reach::default_of(
+                fs_kernel_service_shell::edge_way(),
+                &ProviderName::parse(PROGRAM).ok()?,
+            )?,
             service_program(running)?,
         ))
     }
@@ -67,12 +71,12 @@ impl PersonServiceOwner {
 
     async fn ask(&self) -> Result<Vec<String>, OwnerProblem> {
         let down = |why: String| OwnerProblem::Unreachable {
-            reason: format!("{}: {why}", self.socket.display()),
+            reason: format!("{}: {why}", self.socket.path().display()),
         };
         let mut args: Vec<&OsStr> = vec![
             "serve".as_ref(),
             "--socket".as_ref(),
-            self.socket.as_os_str(),
+            self.socket.path().as_os_str(),
         ];
         if let Some(data) = &self.data {
             args.extend(["--data".as_ref(), data.as_os_str()]);

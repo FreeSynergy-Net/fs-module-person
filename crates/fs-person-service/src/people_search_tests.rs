@@ -7,9 +7,9 @@ use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{Actor, ModuleRead as _, PageQuery, TargetType, Value};
 use fs_kernel_interfaces::object::{ConditionSpec, Dispatch};
+use fs_kernel_way::Caller;
 use fs_person::SampleRepo;
-use fs_rpc::{Start};
-use fs_kernel_way::{Caller};
+use fs_rpc::Start;
 use tokio::task::LocalSet;
 
 use fs_kernel_types::{CheckedName as _, KindName};
@@ -34,9 +34,9 @@ fn search(text: &str) -> PageQuery {
 async fn the_persons_are_found_by_the_shown_name_and_no_contact_is() {
     LocalSet::new()
         .run_until(async {
-            let me = Caller::new("1000", None);
-            let start =
-                Start::new("unused", |_: &Caller| Actor::Person).with_self_caller(me.clone());
+            let me = Caller::made_up("1000", None);
+            let start = Start::new(crate::test_data::unused_data(), |_: &Caller| Actor::Person)
+                .with_self_caller(me.clone());
             let service = build_over(Arc::new(SampleRepo::new()), &start)
                 .await
                 .unwrap();

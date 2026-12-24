@@ -25,10 +25,7 @@ async fn core() -> (
 ) {
     let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
     let owner = Owner::read(&*repo).await.unwrap();
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let cx = Context::from_connection(who, Actor::Person, owner.person());
     let core = Handled::new(PersonCore::new(repo.clone(), owner)).expect("declared = handled");
     (core, cx, repo)

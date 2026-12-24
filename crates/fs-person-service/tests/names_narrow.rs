@@ -6,6 +6,7 @@
 //! Pattern: Scenario test over the real core and the real door, Test double (Fake of the port `Permits`), counter-proof by data.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -68,7 +69,7 @@ async fn names_as(caller: Caller, seats: SeatProfiles) -> Vec<Answer> {
                 _ => service,
             };
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let who = account();
@@ -175,7 +176,7 @@ async fn names_in_a_run(keys: Vec<&'static str>) -> Vec<Answer> {
             let ports = Ports::new(fs_rpc::AllBots, owner).with_permits(Lists(keys));
             let door = Guarded::new(core, ports).door(run);
             let socket = dir.path().join("person.sock");
-            let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+            let bound = at_support::at(&socket).listen().await.unwrap();
             let (stop, stopped) = oneshot::channel::<()>();
             tokio::task::spawn_local(async move {
                 let _ = fs_rpc::serve_callers(bound, door, async {
@@ -183,7 +184,7 @@ async fn names_in_a_run(keys: Vec<&'static str>) -> Vec<Answer> {
                 })
                 .await;
             });
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let who = account();

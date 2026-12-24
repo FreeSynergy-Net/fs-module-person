@@ -3,6 +3,7 @@
 //! Pattern: Scenario test (given the sample profiles, when a client reads the tiles, then the facts are the preferred values).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{Repo, all, page_with, seeded, serve_service};
@@ -21,7 +22,7 @@ where
         .run_until(async {
             let service = common::open(repo).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             body(c.client.clone()).await;

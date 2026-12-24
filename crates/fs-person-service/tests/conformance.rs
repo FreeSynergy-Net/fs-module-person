@@ -6,6 +6,7 @@
 //! catalog files, one valid call). A rule the fixture cannot set up is skipped by the suite, never passed.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{seeded, serve_service};
@@ -115,7 +116,7 @@ async fn the_suite_of_module_v1_passes_on_the_person_service() {
         .run_until(async {
             let service = common::open(seeded().await).await;
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let source = fs_rpc::connect::<form_source::Client>(&socket)
+            let source = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let fixture = Person {

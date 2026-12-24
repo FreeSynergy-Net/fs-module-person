@@ -2,6 +2,7 @@
 //! Conformance kit over file stores (the old layout is written RAW here, so the row outlives the old layer).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;

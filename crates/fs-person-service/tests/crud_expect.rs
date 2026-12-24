@@ -6,6 +6,7 @@
 //! is a conflict or it is applied).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;

@@ -2,6 +2,7 @@
 //! (one row per way the word answers; the profiles are made through the shared create word, the anchor through `ensure_anchor`).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CHOOSE, refused, rt, world};

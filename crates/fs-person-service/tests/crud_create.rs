@@ -3,6 +3,7 @@
 //! Pattern: Scenario test (given a store, when the owner calls, then the store shows exactly that).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -205,7 +206,7 @@ async fn without_me_a_profile_is_refused_with_the_reason() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let s = &c.client;

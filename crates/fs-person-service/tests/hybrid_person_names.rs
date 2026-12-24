@@ -2,6 +2,7 @@
 //! (the rows of the old contract: the same refusal for everything absent, the DISPLAY name decides a find, paging, only name, account and mark).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, KIND, NAMES_FIND, NAMES_GET, World, describing, world};

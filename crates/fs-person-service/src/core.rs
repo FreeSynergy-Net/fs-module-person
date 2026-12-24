@@ -23,6 +23,7 @@ use fs_kernel_interfaces::module::{
 use fs_kernel_interfaces::object::{ConditionMaker, Handlers, Registry};
 use fs_kernel_module::{CommandKind, ModuleCatalog, declaration};
 use fs_kernel_service_kit::feed::Feeds;
+use fs_kernel_types::CheckedName as _;
 use fs_kernel_types::Utc;
 use fs_person::PersonRepo;
 use fs_person_ai::AiCatalogs;

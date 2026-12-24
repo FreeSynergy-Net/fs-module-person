@@ -31,6 +31,8 @@ fs-person-ai = { path = "../fs-person-ai", version = "0.9.0", registry = "freesy
 fs-rpc = { version = "0.17.0", registry = "freesynergy" }
 # The measured caller of a connection (sealed type; fs-rpc 0.17 no longer re-exports it).
 fs-kernel-way = { version = "0.15.1", registry = "freesynergy" }
+# The start of a service: the options, the data folder default, the way of this system (`edge_way`).
+fs-kernel-service-shell = { version = "0.16.0", registry = "freesynergy" }
 # The shipped list of readers (data/readers.toml) is TOML (the external-file rule); read once at the edge.
 toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
 fs-kernel-rights = { version = "0.16.0", registry = "freesynergy" }
@@ -40,8 +42,8 @@ fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.9.0", registry = "freesynergy" }
 fs-objects = { version = "0.5.1", registry = "freesynergy" }
 # The hybrid (CUT-person-hybrid): the host that serves the sheet and the words this module answers itself.
-fs-object-host = { version = "0.4.1", registry = "freesynergy", default-features = false }
-fs-record-words = { version = "0.15.0", registry = "freesynergy" }
+fs-object-host = { version = "0.5.0", registry = "freesynergy", default-features = false }
+fs-record-words = { version = "0.16.0", registry = "freesynergy" }
 # The change feed every module service shares.
 fs-kernel-service-kit = { version = "0.16.0", registry = "freesynergy" }
 
@@ -80,7 +82,6 @@ required-features = ["client"]
 
 [dev-dependencies]
 # tests/installation_source.rs: the owner slot of `serve_late` takes `installation_source`.
-fs-kernel-service-shell = { version = "0.16.0", registry = "freesynergy" }
 fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
 # `test-support`: a test folder stands in for the system places (tests only, no program switches it on).
 fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy", features = ["test-support"] }
@@ -99,3 +100,7 @@ serde_json = "1"
 tempfile = "3"
 uuid = "1"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+# The test servers listen on the Unix way (the OS way of the platform; the door takes it handed in).
+fs-os-unix-way = { version = "0.0.1", registry = "freesynergy" }

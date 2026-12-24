@@ -5,6 +5,7 @@
 //! Pattern: Scenario test over the real store and the real service as a `Made`.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;

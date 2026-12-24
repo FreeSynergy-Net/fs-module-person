@@ -2,6 +2,7 @@
 //! must not outlive its stop). The test proves the END of the process (no SIGKILL).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::process::{Child, Command, Stdio};
@@ -32,7 +33,7 @@ fn started_and_used(dir: &std::path::Path) -> (Child, std::path::PathBuf) {
     LocalSet::new().block_on(&runtime, async {
         let until = Instant::now() + Duration::from_secs(5);
         loop {
-            match fs_rpc::connect::<form_source::Client>(&socket).await {
+            match fs_rpc::connect::<form_source::Client>(&at_support::at(&socket)).await {
                 Ok(c) => {
                     c.client.hello_request().send().promise.await.unwrap();
                     break;
@@ -82,7 +83,7 @@ fn control_stop_ends_the_service_after_a_client() {
         .build()
         .unwrap();
     LocalSet::new()
-        .block_on(&runtime, fs_rpc::stop_server(&socket))
+        .block_on(&runtime, fs_rpc::stop_server(&at_support::at(&socket)))
         .unwrap();
     let ended = ends_within(&mut child, Duration::from_secs(5));
     let _ = child.kill();

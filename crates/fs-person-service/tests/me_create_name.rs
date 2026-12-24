@@ -4,6 +4,7 @@
 //! Pattern: Scenario test over the real store, the real core and the real door.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use common::{invoke, serve};
@@ -29,7 +30,7 @@ async fn the_name_makes_the_first_profile_once() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let c: &form_source::Client = &connection.client;
@@ -52,7 +53,7 @@ async fn without_a_name_no_profile_and_other_arguments_are_refused() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let c: &form_source::Client = &connection.client;
@@ -72,7 +73,7 @@ async fn a_bare_birth_is_refused_with_name_required_and_writes_nothing() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let c: &form_source::Client = &connection.client;
@@ -91,7 +92,7 @@ async fn a_bare_call_on_an_existing_me_stays_me_exists() {
     LocalSet::new()
         .run_until(async {
             let (socket, repo, _stop) = serve(dir.path()).await;
-            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+            let connection = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let c: &form_source::Client = &connection.client;

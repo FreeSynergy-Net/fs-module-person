@@ -2,6 +2,7 @@
 //! it through `ensure_single`), in a temporary folder; and without a service it can start.
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::path::{Path, PathBuf};
@@ -38,9 +39,10 @@ impl Stop {
 impl Drop for Stop {
     fn drop(&mut self) {
         let socket = self.0.clone();
-        let _ =
-            std::thread::spawn(move || local(async move { fs_rpc::stop_server(&socket).await }))
-                .join();
+        let _ = std::thread::spawn(move || {
+            local(async move { fs_rpc::stop_server(&at_support::at(&socket)).await })
+        })
+        .join();
         let until = std::time::Instant::now() + Duration::from_secs(5);
         while !self.pids().is_empty() && std::time::Instant::now() < until {
             std::thread::sleep(Duration::from_millis(50));
@@ -82,14 +84,14 @@ fn short() -> SingleTimes {
 
 fn owner_in(dir: &Path) -> (PersonServiceOwner, Stop) {
     let socket = dir.join("p.sock");
-    let owner = PersonServiceOwner::new(&socket, BIN).with_data(dir.join("data"));
+    let owner = PersonServiceOwner::new(at_support::at(&socket), BIN).with_data(dir.join("data"));
     (owner, Stop(socket))
 }
 
 /// What the person does in the module (not the client): `me.create` at the running service.
 fn create_me(socket: &Path) -> String {
     local(async {
-        let c = fs_rpc::connect::<form_source::Client>(socket)
+        let c = fs_rpc::connect::<form_source::Client>(&at_support::at(socket))
             .await
             .unwrap();
         let made = invoke(&c.client, COMMAND_CREATE, "", &[("name", "Ana")]).await;
@@ -151,8 +153,11 @@ fn p1_client_never_creates() {
 #[test]
 fn p8_unstartable_service_is_unreachable() {
     let dir = tmp();
-    let owner = PersonServiceOwner::new(dir.path().join("p.sock"), dir.path().join("none"))
-        .with_times(short());
+    let owner = PersonServiceOwner::new(
+        at_support::at(dir.path().join("p.sock")),
+        dir.path().join("none"),
+    )
+    .with_times(short());
     let got = owner.owner();
     let Err(OwnerProblem::Unreachable { reason }) = &got else {
         panic!("{got:?}");
@@ -165,7 +170,8 @@ fn p8_unstartable_service_is_unreachable() {
 #[test]
 fn p8_program_that_does_not_serve_is_unreachable() {
     let dir = tmp();
-    let owner = PersonServiceOwner::new(dir.path().join("p.sock"), "/bin/true").with_times(short());
+    let owner = PersonServiceOwner::new(at_support::at(dir.path().join("p.sock")), "/bin/true")
+        .with_times(short());
     let got = owner.owner();
     let Err(OwnerProblem::Unreachable { reason }) = &got else {
         panic!("{got:?}");
@@ -197,10 +203,14 @@ fn a_service_of_another_version_is_used_and_not_stopped() {
     let bound = socket.clone();
     let other = std::thread::spawn(move || {
         let identity = fs_rpc::ServerIdentity::new("fs-person-service", "999.0.0");
-        fs_rpc::run_until_signal_serving(&bound, fs_rpc::Serving::new(identity), || async {
-            let repo = common::seeded().await;
-            Ok(common::open(repo).await)
-        })
+        fs_rpc::run_until_signal_serving(
+            &at_support::at(&bound),
+            fs_rpc::Serving::new(identity),
+            || async {
+                let repo = common::seeded().await;
+                Ok(common::open(repo).await)
+            },
+        )
     });
     let until = std::time::Instant::now() + Duration::from_secs(5);
     while !socket.exists() && std::time::Instant::now() < until {
@@ -208,10 +218,10 @@ fn a_service_of_another_version_is_used_and_not_stopped() {
     }
     // No program to start a replacement from, as in the packages.
     // The default times: the socket exists before the module is built, which on a busy machine takes longer than `short()`.
-    let owner = PersonServiceOwner::new(&socket, dir.path().join("none"));
+    let owner = PersonServiceOwner::new(at_support::at(&socket), dir.path().join("none"));
     let first = owner.owner();
     let second = owner.owner();
-    let _ = local(fs_rpc::stop_server(&socket));
+    let _ = local(fs_rpc::stop_server(&at_support::at(&socket)));
     other.join().unwrap().unwrap();
     assert_eq!(first.expect("the running service answers"), second.unwrap());
 }

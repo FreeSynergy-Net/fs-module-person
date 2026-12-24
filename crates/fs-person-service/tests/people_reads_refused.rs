@@ -8,6 +8,7 @@
 //! the same asker then reads, so the refusal above is the rules of the module).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 
 use std::sync::Arc;
@@ -115,7 +116,7 @@ async fn serve_run(
         .readable("Person", &forms)
         .door(run);
     let socket = dir.join("person.sock");
-    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let bound = at_support::at(&socket).listen().await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(bound, door, async {
@@ -154,7 +155,7 @@ async fn answers(asker: Asker, lax: bool) -> Vec<(String, bool, String, String, 
                     serve_service(dir.path(), service).await
                 }
             };
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let mut got = Vec::new();

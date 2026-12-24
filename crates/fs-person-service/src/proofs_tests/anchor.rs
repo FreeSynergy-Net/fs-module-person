@@ -8,10 +8,10 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::{Actor, Context, ModuleRead as _, PageQuery, TargetType};
 use fs_kernel_interfaces::object::{Dispatch, Redeem};
 use fs_kernel_types::PersonRef;
+use fs_kernel_way::Caller;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
 use fs_rpc::{AllBots, Start};
-use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use super::{
@@ -55,7 +55,7 @@ async fn a_bot_root_over_the_same_store_proves_nothing() {
     LocalSet::new()
         .run_until(async {
             let (service, ben, owner, repo) = built_with_store().await;
-            let start = Start::new("unused", AllBots).with_self_caller(me());
+            let start = Start::new(crate::test_data::unused_data(), AllBots).with_self_caller(me());
             let bots = build_over(repo.clone(), &start).await.unwrap();
             let over = asker(&bots);
             // The door refuses a bot seat by its profile; the module behind it must show a bot nothing either.
@@ -99,7 +99,7 @@ async fn an_anchor_that_is_not_born_is_not_proven() {
     LocalSet::new()
         .run_until(async {
             let repo = Arc::new(PersonStore(TursoStore::open_in_memory().await.unwrap()));
-            let no_birth = Start::new("unused", |_: &Caller| Actor::Person);
+            let no_birth = Start::new(crate::test_data::unused_data(), |_: &Caller| Actor::Person);
             let service = build_over(repo, &no_birth).await.unwrap();
             let reserved: PersonRef = context(&service).person().clone();
             let over = asker(&service);

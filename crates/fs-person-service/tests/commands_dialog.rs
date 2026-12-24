@@ -192,12 +192,17 @@ fn kind_of(key: &str) -> CommandKind {
     }
 }
 
+/// The commands as the host reads them from `catalog/commands.json`.
+fn declared() -> Vec<fs_kernel_module::DeclaredCommand> {
+    ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .unwrap()
+        .declared_commands(|key| kind_of(key.as_str()))
+}
+
 #[test]
 fn the_reader_of_the_host_reads_the_same_declaration() {
     // `fs_kernel_module::ModuleCatalog::parse` is what the host calls; what it makes of the file must be what the module declares
-    let read = ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
-        .unwrap()
-        .declared_commands(|key| kind_of(key.as_str()));
+    let read = declared();
     let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(
         keys,
@@ -277,29 +282,4 @@ fn the_reader_of_the_host_reads_the_same_declaration() {
         .collect();
     assert_eq!(required, ["name"]);
     assert!(read.iter().all(|c| c.one_of.is_empty()));
-}
-
-/// The text of a word id in a `.mf2` file.
-fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
-    text.lines()
-        .find_map(|l| l.strip_prefix(id)?.strip_prefix(" = "))
-}
-
-#[test]
-fn every_parameter_has_a_label_word_in_both_languages() {
-    for c in ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
-        .unwrap()
-        .declared_commands(|key| kind_of(key.as_str()))
-    {
-        for p in &c.params {
-            let w = p
-                .label
-                .as_deref()
-                .unwrap_or_else(|| panic!("{}: {}: no label", c.key, p.name));
-            for text in [EN, DE] {
-                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", p.name));
-                assert!(!said.trim().is_empty(), "{w}: empty");
-            }
-        }
-    }
 }

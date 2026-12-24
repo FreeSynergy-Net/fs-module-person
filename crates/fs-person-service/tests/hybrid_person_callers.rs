@@ -2,6 +2,7 @@
 //! person started, a run an AI started and a neighbour module. Pattern: Conformance kit (one table, one row per caller and word).
 #![allow(clippy::result_large_err)]
 
+mod at_support;
 mod common;
 
 use common::host_world::{CREATE, World, owner_context, person_of, rt, world};
@@ -12,10 +13,7 @@ use fs_person_service::natives::{FORM_PERSON, FORM_PERSONS};
 use fs_rpc::NEIGHBOUR_READ;
 
 fn conn(actor: Actor, person: fs_kernel_types::PersonRef) -> Context {
-    let caller = Caller::Connection {
-        system_id: "2000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("2000", None));
     Context::from_connection(caller, actor, person)
 }
 

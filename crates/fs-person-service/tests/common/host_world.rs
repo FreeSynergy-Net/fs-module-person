@@ -76,7 +76,7 @@ pub fn world(with_anchor: bool) -> World {
 pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
     let me: ObjectId = owner.strip_prefix("urn:uuid:").unwrap().parse().unwrap();
     let owner = person_of(me);
-    let sheet = JsonSheet::new("person", COMMANDS, FORMS);
+    let sheet = JsonSheet::parse("person", COMMANDS, FORMS).unwrap();
     let kinds = sheet.kinds().expect("the sheet");
     let kind = kinds
         .iter()
@@ -157,10 +157,7 @@ pub fn world_over(store: Arc<TursoStore>, owner: &str) -> World {
 
 /// The context of the owner of the installation: a person on a connection.
 pub fn owner_context(owner: &PersonRef) -> Context {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     Context::from_connection(caller, Actor::Person, owner.clone())
 }
 
@@ -195,10 +192,7 @@ pub fn stamped_on(
         c = c.on(id);
     }
     c.what.expect = expect.and_then(fs_kernel_interfaces::module::RevisionToken::from_wire_text);
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     c.stamped_by_connection(
         Context::from_connection(caller, actor, owner.clone()),
         Utc::from_millis(0),

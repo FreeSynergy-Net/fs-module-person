@@ -17,7 +17,6 @@ use fs_person::{MeRepo as _, PersonStore, SampleRepo};
 use fs_person_service::{FORM_ROWS, PROVIDER, build_over, maker};
 use fs_rpc::{
     CatalogFile, Composition, FixedActor, KindSet, Made, Maker, Start, hold_linked, own_user_id,
-    prepare_data_dir,
 };
 
 /// What a holder was told when it asked for the persons.
@@ -89,17 +88,19 @@ fn answered(holders: &[&'static str]) -> Vec<(String, Result<usize, String>)> {
     let root = dir.path().to_owned();
     // A start never births "me" and this starter wants the owner module to tell one: the person of the installation is in the
     // store before the start, as after its first act (`me.create`).
-    let data = prepare_data_dir(&root.join(PROVIDER)).unwrap();
+    let data = fs_rpc::PrivateDataDir::prepare(&root.join(PROVIDER)).unwrap();
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap()
         .block_on(async {
-            let store = TursoStore::open(data.join("objects.db")).await.unwrap();
+            let store = TursoStore::open(data.path().join("objects.db"))
+                .await
+                .unwrap();
             PersonStore(store).create_me().await.unwrap();
         });
     let composition = Composition::new(PROVIDER, move |key| root.join(key))
-        .as_os_user(own_user_id().unwrap())
+        .as_os_user(fs_kernel_way::Caller::made_up(own_user_id().unwrap(), None))
         .with_link_actor(PROVIDER, FixedActor(Actor::Person));
     let held = hold_linked(composition, Arc::new(makers)).unwrap();
     drop(held);

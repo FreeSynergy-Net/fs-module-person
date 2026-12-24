@@ -18,7 +18,7 @@ macro_rules! connected {
                 let (socket, $repo, _stop) = crate::common::serve(dir.path()).await;
                 let connection = fs_rpc::connect::<
                     fs_kernel_interfaces::formsource_capnp::form_source::Client,
-                >(&socket)
+                >(&at_support::at(&socket))
                 .await
                 .unwrap();
                 let $source = &connection.client;

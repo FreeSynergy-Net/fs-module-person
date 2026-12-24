@@ -4,6 +4,7 @@
 //! Pattern: Scenario test over the real store, core and door (the same fixtures as `actor_kind.rs`).
 #![cfg(unix)]
 
+mod at_support;
 mod common;
 #[macro_use]
 mod crud_common;
@@ -121,7 +122,7 @@ async fn the_start_leaves_an_unreadable_kind_of_me_alone() {
     stamp(&repo, &born.anchor.urn(), serde_json::json!("core.machine")).await;
     LocalSet::new()
         .run_until(async {
-            fs_person_service::build_over(repo.clone(), &common::started("unused"))
+            fs_person_service::build_over(repo.clone(), &common::unused_start())
                 .await
                 .unwrap();
         })

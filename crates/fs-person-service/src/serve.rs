@@ -8,13 +8,18 @@
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
+use fs_kernel_service_shell::edge_way;
+use fs_kernel_types::{CheckedName as _, ProviderName};
+use fs_kernel_way::CallerError;
 use fs_person::{PersonRepo, SampleRepo};
 use fs_person_service::{PROGRAM, PersonService, build, build_over, socket_program};
-use fs_rpc::{OsUserIsPerson, ServerIdentity, ServerOptions, Serving, Start, default_data_dir, run_until_signal_serving};
-use fs_kernel_way::{CallerError};
+use fs_rpc::{
+    OsUserIsPerson, PrivateDataDir, Reach, ServerIdentity, ServerOptions, Serving, Start,
+    default_data_dir, run_until_signal_serving,
+};
 
 const USAGE: &str = "fs-person-service [serve] [--socket PATH] [--data DIR] [--instance DOMAIN] [--sample]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/person.sock (person-sample.sock with --sample), $XDG_DATA_HOME/freesynergy/modules/person\nServes the form source of the module person (forms me, rows, tiles, single-record; command me.create); nobody names an actor, the connection (same user) only decides who may call.\n--sample serves fixed test data instead of the store (for frontends and tests; the same rights, hello says fake, its own socket person-sample.sock).";
 
@@ -56,8 +61,14 @@ fn take_sample(args: Vec<OsString>) -> (bool, Vec<OsString>) {
 pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
     let mut err = io::stderr();
     let (sample, args) = take_sample(words(args));
-    let options = reject_actor(args.iter().map(OsString::as_os_str))
-        .and_then(|()| ServerOptions::parse(socket_program(sample), args));
+    let options = reject_actor(args.iter().map(OsString::as_os_str)).and_then(|()| {
+        ServerOptions::parse(
+            edge_way(),
+            &ProviderName::parse(socket_program(sample))
+                .expect("the socket name of this module is a provider name"),
+            args,
+        )
+    });
     let options = match options {
         Ok(Some(options)) => options,
         Ok(None) => {
@@ -69,7 +80,7 @@ pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
             return 2;
         }
     };
-    match run(&options.socket, options.data, sample) {
+    match run(&options.socket, &options.data, sample) {
         Ok(()) => 0,
         Err(e) if e.kind() == io::ErrorKind::Interrupted => {
             let _ = writeln!(err, "fs-person-service: {e}");
@@ -85,12 +96,12 @@ pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
 /// Make the start value of this process and serve what `build` makes of it. The binary NEVER births "me": its start value has
 /// no self caller (`Start::with_serving` would add the user of the process, so only the ending of the serving is taken), and
 /// `build_over` births only for a self caller. "Me" is born by the real account flow (`me.create`), never by a start.
-fn run(socket: &Path, data: PathBuf, sample: bool) -> io::Result<()> {
+fn run(socket: &Reach, data: &Path, sample: bool) -> io::Result<()> {
     let identity = ServerIdentity::new("fs-person-service", env!("CARGO_PKG_VERSION"));
     // The heartbeat (ADR 0104, a duty of every module service) is the one of fs-rpc: started once the socket is bound, before the
     // module is built, ticked every second by the loop that serves, on every system.
     let serving = Serving::new(identity).with_heartbeat();
-    let start = Start::new(data, OsUserIsPerson)
+    let start = Start::new(PrivateDataDir::prepare(data)?, OsUserIsPerson)
         .with_ending(serving.stop.clone(), serving.underway.clone());
     if sample {
         // fixed test data: no folder, no store, the same rights (`hello` says `fake`)

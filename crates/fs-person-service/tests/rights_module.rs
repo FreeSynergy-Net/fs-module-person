@@ -13,6 +13,7 @@
 #![cfg(unix)]
 #![allow(clippy::field_reassign_with_default)] // `PageQuery` is `#[non_exhaustive]`: built by Default plus assignment
 
+mod at_support;
 mod common;
 mod crud_common;
 
@@ -69,10 +70,7 @@ impl RightsRules for AllowAll {
 /// A context on a living connection (the returned `Connection` keeps it alive).
 fn context(actor: Actor, person: PersonRef) -> (Context, Connection) {
     let connection = Connection::new();
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let cx = Context::from_connection(who, actor, person).over(&connection);
     (cx, connection)
 }
@@ -173,7 +171,7 @@ async fn serve_run(dir: &std::path::Path, repo: Repo) -> (std::path::PathBuf, on
     let core = Handled::new(core).expect("declared = handled");
     let door = Guarded::new(core, ports).door(run);
     let socket = dir.join("person.sock");
-    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let bound = at_support::at(&socket).listen().await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(bound, door, async {
@@ -196,7 +194,7 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
             let id = format!("urn:uuid:{}", kept.id);
             let before = repo.count().await.unwrap();
             let (socket, _stop) = serve_run(dir.path(), repo.clone()).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             let s = &c.client;
@@ -262,7 +260,7 @@ async fn the_same_bot_without_a_run_does_not_reach_the_module() {
             let ports = Ports::new(AllBots, owner);
             let service = fs_person_service::PersonService::guarding(core, ports, |_| {});
             let (socket, _stop) = serve_service(dir.path(), service).await;
-            let c = fs_rpc::connect::<form_source::Client>(&socket)
+            let c = fs_rpc::connect::<form_source::Client>(&at_support::at(&socket))
                 .await
                 .unwrap();
             // not a `human_only` command: that one would be refused before the profile is asked

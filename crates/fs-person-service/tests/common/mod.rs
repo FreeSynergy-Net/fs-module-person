@@ -28,7 +28,7 @@ pub async fn serve_service<R: fs_person::PersonRepo + 'static>(
     service: PersonService<R>,
 ) -> (std::path::PathBuf, oneshot::Sender<()>) {
     let socket = dir.join("person.sock");
-    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let bound = crate::at_support::at(&socket).listen().await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(bound, service, async {
@@ -278,8 +278,23 @@ pub fn me() -> fs_kernel_way::Caller {
 }
 
 /// The start value of a program of this user over `data`: "the OS user is the person".
-pub fn started(data: impl Into<std::path::PathBuf>) -> fs_rpc::Start {
-    fs_rpc::Start::new(data, OsUserIsPerson).with_self_caller(me())
+pub fn started(data: impl AsRef<std::path::Path>) -> fs_rpc::Start {
+    fs_rpc::Start::new(checked(data), OsUserIsPerson).with_self_caller(me())
+}
+
+/// A data folder that went through the private-folder check (`Start::new` takes only that type).
+pub fn checked(data: impl AsRef<std::path::Path>) -> fs_rpc::PrivateDataDir {
+    fs_rpc::PrivateDataDir::prepare(data.as_ref()).expect("a private test folder")
+}
+
+/// The start value of a program whose data folder is never used ("the OS user is the person").
+pub fn unused_start() -> fs_rpc::Start {
+    fs_rpc::Start::new(unused_data(), OsUserIsPerson).with_self_caller(me())
+}
+
+/// A checked folder for a start that never uses its data.
+pub fn unused_data() -> fs_rpc::PrivateDataDir {
+    checked(tempfile::tempdir().expect("a temp folder").path())
 }
 
 pub mod seat;
