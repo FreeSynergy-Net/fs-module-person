@@ -272,3 +272,5 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 24.12. BEFORE V1: the vault's passphrase way as a second `KeyProvider` adapter for the person file (the keyring alone does not stop a same-user program). No passphrase typed by the person service itself.
 
 - [ ] 24.12. README.md, German half (line 36 "Aktuelle Version: 0.6.3 ..."): stale like the English half was (0.6.3, fs-rpc 0.6); renew it by the translation workflow from the English line, not by hand.
+- [ ] 24.12. README.md says "Current version: 0.9.0" but the last tag is v0.8.0: write "working version, not tagged yet" until the tag exists (A1, 24.12.).
+- [ ] 24.12. `handler.rs:56` still builds `internal` with `format!("the write: {e}")`: give it the shape of `broken()` (log the real cause, empty detail) (A2, 24.12.).
