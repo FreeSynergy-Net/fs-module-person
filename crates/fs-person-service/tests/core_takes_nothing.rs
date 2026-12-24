@@ -89,7 +89,8 @@ fn the_check_sees_what_a_composition_root_does() {
     assert!(read("main.rs").contains(&"env"));
     assert!(read("serve.rs").contains(&"OsUserIsPerson"));
     assert!(read("serve.rs").contains(&"default_data_dir"));
-    assert!(read("client/owner.rs").contains(&"CommandStarter"));
+    // (the owner client that used to show this row is gone; a planted line shows it instead)
+    assert!(found("let s = CommandStarter::new(p, a);").contains(&"CommandStarter"));
     for planted in [
         "static X: u8 = 0;",
         "use std::{env, fs};",

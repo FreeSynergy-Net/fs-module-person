@@ -3,7 +3,6 @@
 What is left to complete THIS repo (see the rules of the central checklist; an item that changes two or more repos stays there).
 
 ## Open
-- [ ] 0.9.0 (breaking): delete `crates/fs-person-service/src/client` (installation_source, PersonServiceOwner, service_program, Waiting, Pending) with NO re-export; the host switches to `fs_kernel_service_shell::installation_source` in the same pin-round wave (advisor condition 22.12.; the move is 5b0d5d4c in fs-kernel-rpc).
 - [ ] 0.9.0 (same wave as the hybrid, no shim): `fs-person/src/kind.rs` has its own closed enum `ActorKind {Human, Ai}` and `becomes` (human to ai only), which overlaps the contract's change judge. Use `ActorKindKey` and `KindDirectory::change` (directory in fs-lib-actor-kinds, C6 builds it on branch ak4-core) and DELETE the enum and `becomes` (Advisor1, Strategy 22.12.).
 - [ ] 0.9.0 (semver): fs-person 0.8.0 adds the public field `notes` to `NewProfile` and `ProfilePatch` (profile_write.rs lines 29 and 62), so `cargo semver-checks` against 0.7.2 wants a new major (lint constructible_struct_adds_field; run 51136211929 on branch unreviewed/c2-checklist-client-delete). Fix in the breaking release: mark both structs `#[non_exhaustive]` with a constructor, or release the change as the breaking one it is; check every public struct of fs-person for the same lint before the tag.
 
@@ -127,7 +126,6 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 21.12. More tests for mark handling · Add a table test over all five fields, an in-place change test, and a test on a store opened like the service that pins the refusal for content-only marks
 - [ ] 21.12. Move the mark keep-rule into the shared JSContact library · The keep rule and mark walk belong in fs-lib-jscontact so every program gets them; the module keeps only the envelope step, after the next library version
 - [ ] 21.12. Names-2 review step S1 (run and other person through people get and list and search) still open
-- [ ] 21.12. Neighbour hint text still says the person service creates the anchor at its first start · the hint in the owner client is stale
 - [ ] 21.12. Neighbour mark copy in the person module · The neighbours file of the person module has a copy of the neighbour-mark rule; use the rpc crate's one rule instead (design rule 8).
 - [ ] 21.12. New notes field on the profile · multi-line text on the profile record, in create, update and the manager form
 - [ ] 21.12. New parent fields start empty in children · New fields added to a parent kind start empty in existing children, never inherited; inherit only by the person's explicit tick; test
@@ -271,3 +269,4 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 23.12. (audit of the old list, triaged by c2) Show AI accounts as visibly marked in people list and detail view — CHECKLIST.md "AI actor kind not in people list rows"; AI mark exists in the data (hybrid_person_kind.rs), display field not added
 - [ ] 23.12. (audit of the old list, triaged by c2) Phone card info icon: phone basic in forms vocabulary and person contract — cross-repo (forms vocabulary); unverified
 - [ ] 23.12. (audit of the old list, triaged by c2) person.update requires an id, no fallback to current user — person.update is a host sheet command now (commands.toml:367 comment); the host requires the id; not verified for a missing-id call
+- [ ] 24.12. (Advisor4 K1) `--sample` of `fs-person-service` still makes and checks a real data folder (0700) because `Start` takes only a `PrivateDataDir`; the usage text says so. Later: a start value for sample data without a folder (ask the host owner whether `Start` may carry an absent folder for fake data).

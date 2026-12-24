@@ -7,8 +7,7 @@
 //! to the anchor comes with fs-identity).
 //!
 //! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
-//! in through [`maker()`], feature `maker`) hands it one start value, and [`build`] makes the module of it. The feature `client` is not part of
-//! the module: it is the way of OTHER composition roots to a running service.
+//! in through [`maker()`], feature `maker`) hands it one start value, and [`build`] makes the module of it.
 //!
 //! Pattern: Facade – this file only declares modules and re-exports.
 
@@ -23,8 +22,6 @@ mod ai_form;
 mod ai_guard;
 mod ai_handlers;
 mod build;
-#[cfg(feature = "client")]
-mod client;
 mod commands;
 mod core;
 mod expect_slot;
@@ -76,14 +73,6 @@ pub use ai_change::{
 };
 pub use ai_create::{AI_CREATE_ARGS, COMMAND_AI_CREATE};
 pub use build::{build, build_over};
-#[cfg(feature = "client")]
-pub use client::{
-    InstalledOwner, PersonServiceOwner, RetryWindow, Waiting, installation_owner,
-    installation_source, me_ids, no_me_message, service_program,
-};
-#[cfg(feature = "client")]
-#[allow(deprecated, reason = "re-exported until 0.7.0")]
-pub use client::{NOT_SET_UP_CODE, NotSetUp, Pending, installation_owner_late};
 pub use commands::{
     CHOOSE_ARGS, COMMAND_DELETE, COMMAND_FACTS, COMMAND_KIND_CHANGE, COMMAND_ME_CHOOSE,
     COMMAND_PROFILE_CREATE, COMMAND_UPDATE, CREATE_ARGS, DELETE_ARGS, DESCRIBES_ME, FACTS_ARGS,

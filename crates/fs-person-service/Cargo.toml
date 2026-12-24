@@ -20,8 +20,6 @@ path = "src/main.rs"
 default = ["maker"]
 # `maker()` and `PersonMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
 maker = []
-# `PersonServiceOwner`: the `LocalOwner` for other modules, over the service (reads the form `me`, never creates).
-client = ["dep:uuid", "dep:fs-kernel-trusted-path"]
 
 [dependencies]
 fs-person = { path = "../fs-person", version = "0.9.0", registry = "freesynergy" }
@@ -37,7 +35,6 @@ fs-kernel-service-shell = { version = "0.16.0", registry = "freesynergy" }
 toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
 fs-kernel-rights = { version = "0.16.0", registry = "freesynergy" }
 # The one check "where is the program of a module, and did the system put it there" (a crate of repo fs-kernel-rpc; fs-rpc carries it already).
-fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy", optional = true }
 fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy" }
 fs-kernel-person-directory = { version = "0.9.0", registry = "freesynergy" }
 fs-objects = { version = "0.5.1", registry = "freesynergy" }
@@ -54,7 +51,6 @@ async-trait = "0.1"
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
 fs-kernel-module = { version = "0.9.0", registry = "freesynergy" }
-uuid = { version = "1", optional = true }
 
 [[test]]
 name = "start_value"
@@ -68,20 +64,7 @@ required-features = ["maker"]
 name = "conformance"
 required-features = ["maker"]
 
-[[test]]
-name = "client"
-required-features = ["client"]
-
-[[test]]
-name = "installation_source"
-required-features = ["client"]
-
-[[test]]
-name = "sample_client"
-required-features = ["client"]
-
 [dev-dependencies]
-# tests/installation_source.rs: the owner slot of `serve_late` takes `installation_source`.
 fs-lib-jscontact = { version = "0.1", registry = "freesynergy" }
 # `test-support`: a test folder stands in for the system places (tests only, no program switches it on).
 fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy", features = ["test-support"] }
