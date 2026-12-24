@@ -9,6 +9,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use std::collections::HashSet;
+
 use fs_kernel_interfaces::module::{Applied, Refusal};
 use fs_kernel_interfaces::object::{Handler, Keyed, Reply, Stamped};
 use fs_kernel_person_directory::{
@@ -128,6 +130,7 @@ impl Handler<HostUnit> for NamesFind {
             let from = place_of(&got.remove("cursor").unwrap_or_default())?;
             // the candidates: the accounts of the cards whose name has the text; each person is then judged by its DISPLAY name
             let mut accounts: Vec<String> = Vec::new();
+            let mut seen: HashSet<String> = HashSet::new();
             let mut after: Option<String> = None;
             loop {
                 let page = unit
@@ -140,7 +143,9 @@ impl Handler<HostUnit> for NamesFind {
                     )
                     .await?;
                 for row in &page.rows {
-                    if let Some(account) = first(row, "describes").filter(|a| !accounts.contains(a))
+                    // one pass: a set tells at once whether an account is already a candidate (no list scan per row)
+                    if let Some(account) =
+                        first(row, "describes").filter(|a| seen.insert(a.clone()))
                     {
                         accounts.push(account);
                     }

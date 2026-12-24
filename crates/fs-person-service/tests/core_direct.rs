@@ -10,7 +10,7 @@ use fs_kernel_interfaces::module::{
     admit_revert,
 };
 use fs_kernel_interfaces::object::{Command, Keyed as _, Stamped};
-use fs_kernel_types::{CheckedName as _, CommandKey, KindName, Utc};
+use fs_kernel_types::{BasicValue as _, CheckedName as _, CommandKey, KindName, Utc};
 use fs_objects::{Envelope, StoredObject, TursoStore};
 use fs_person::{Anchor, CONTENT_TYPE, MeRepo, PROFILE_TYPE, PersonStore, Profile};
 use fs_person_service::{Owner, PersonCore, profile_records, state_word};
@@ -117,7 +117,7 @@ async fn the_facts_form_gives_a_stranger_scope_an_empty_page() {
 }
 
 async fn strangers() {
-    let (core, cx, _repo) = core().await;
+    let (core, cx, repo) = core().await;
     core.apply(&birth(&cx)).await.unwrap();
     for scope in [
         "facts:urn:uuid:00000000-0000-0000-0000-0000000000aa",
@@ -133,6 +133,15 @@ async fn strangers() {
         assert!(page.records.is_empty(), "no record for {scope:?}");
         assert_eq!(page.total, None, "{scope:?}");
     }
+    // the positive control: the owner's own account gives its one record and says it answered `PersonFacts`, so the empty pages above
+    // are the scope's doing and not a form that answers nothing at all (a mutant that drops the known-person check fails here too)
+    let me = repo.me().await.unwrap().expect("the birth made me");
+    let mut q = query("single-record@1.3.0");
+    q.scope = format!("facts:{}", me.person_ref().id.canonical());
+    q.source_type = Some(TargetType::parse("PersonFacts").expect("a type"));
+    let page = core.page(&cx, q).await.unwrap();
+    assert_eq!(page.records.len(), 1, "the own account gives its record");
+    assert_eq!(page.answered.as_str(), "PersonFacts");
 }
 
 fn profile(n: u8, name: &str, describes: Option<&str>) -> Profile {
