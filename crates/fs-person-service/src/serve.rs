@@ -13,10 +13,8 @@ use std::sync::Arc;
 
 use fs_person::{PersonRepo, SampleRepo};
 use fs_person_service::{PROGRAM, PersonService, build, build_over, socket_program};
-use fs_rpc::{
-    CallerError, OsUserIsPerson, ServerIdentity, ServerOptions, Serving, Start, default_data_dir,
-    run_until_signal_serving,
-};
+use fs_rpc::{OsUserIsPerson, ServerIdentity, ServerOptions, Serving, Start, default_data_dir, run_until_signal_serving};
+use fs_kernel_way::{CallerError};
 
 const USAGE: &str = "fs-person-service [serve] [--socket PATH] [--data DIR] [--instance DOMAIN] [--sample]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/person.sock (person-sample.sock with --sample), $XDG_DATA_HOME/freesynergy/modules/person\nServes the form source of the module person (forms me, rows, tiles, single-record; command me.create); nobody names an actor, the connection (same user) only decides who may call.\n--sample serves fixed test data instead of the store (for frontends and tests; the same rights, hello says fake, its own socket person-sample.sock).";
 

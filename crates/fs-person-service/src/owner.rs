@@ -10,7 +10,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_kernel_types::PersonRef;
 use fs_person::{Anchor, MeRepo};
-use fs_rpc::{Caller, PersonOfConnection};
+use fs_rpc::{PersonOfConnection};
+use fs_kernel_way::{Caller};
 
 /// The anchor of this installation: the stored one, or the one reserved for the birth. Cheap to clone (all clones share it).
 #[derive(Clone, Debug)]

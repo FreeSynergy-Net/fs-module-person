@@ -273,8 +273,8 @@ pub async fn open<R: fs_person::PersonRepo + 'static>(repo: Arc<R>) -> PersonSer
 }
 
 /// The caller of the user who runs the test, as a composition root hands it to a module (`Start::self_caller`).
-pub fn me() -> fs_rpc::Caller {
-    fs_rpc::Caller::new(fs_rpc::own_user_id().expect("own user id"), None)
+pub fn me() -> fs_kernel_way::Caller {
+    fs_kernel_way::Caller::made_up(fs_rpc::own_user_id().expect("own user id"), None)
 }
 
 /// The start value of a program of this user over `data`: "the OS user is the person".

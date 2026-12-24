@@ -10,7 +10,8 @@ use fs_kernel_interfaces::object::{Dispatch, Redeem};
 use fs_kernel_types::PersonRef;
 use fs_objects::TursoStore;
 use fs_person::PersonStore;
-use fs_rpc::{AllBots, Caller, Start};
+use fs_rpc::{AllBots, Start};
+use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use super::{

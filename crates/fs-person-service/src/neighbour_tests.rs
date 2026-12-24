@@ -19,7 +19,8 @@ use fs_objects::{By, TursoStore};
 use fs_person::{
     MeRepo as _, NewProfile, PersonStore, ProfileRepo as _, ProfileWrite as _, SampleRepo,
 };
-use fs_rpc::{Caller, KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
+use fs_rpc::{KindSet, Made, ProviderName, Reader, ReaderList, RecordKinds as _, Start};
+use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use crate::published::{Accounts, PersonKinds};

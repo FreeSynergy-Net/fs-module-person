@@ -8,7 +8,8 @@ use std::sync::Arc;
 use fs_kernel_interfaces::module::{Actor, ModuleRead as _, PageQuery, TargetType, Value};
 use fs_kernel_interfaces::object::{ConditionSpec, Dispatch};
 use fs_person::SampleRepo;
-use fs_rpc::{Caller, Start};
+use fs_rpc::{Start};
+use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use fs_kernel_types::{CheckedName as _, KindName};

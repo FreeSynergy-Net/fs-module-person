@@ -15,7 +15,8 @@ use fs_kernel_interfaces::module::Actor;
 use fs_objects::{ActivityFilter, Store, TursoStore};
 use fs_person::{MeRepo, PersonStore};
 use fs_person_service::build_over;
-use fs_rpc::{Caller, FixedActor, Made, OsUserIsPerson, Start};
+use fs_rpc::{FixedActor, Made, OsUserIsPerson, Start};
+use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 /// The "me" a start with `start` leaves in an empty store; what is told to a root is the same or nothing.

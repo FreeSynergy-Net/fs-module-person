@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_trusted_path::{
+use fs_kernel_trusted_path::{
     ModulePlaces, ModuleRefusal, SystemPlaces, program_file, system_modules_dir,
 };
 

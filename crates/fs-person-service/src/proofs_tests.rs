@@ -17,7 +17,8 @@ use fs_person::{
     sample_profiles,
 };
 use fs_rpc::handled::Handled;
-use fs_rpc::{Caller, Linked, Made, Redeemer, Start};
+use fs_rpc::{Linked, Made, Redeemer, Start};
+use fs_kernel_way::{Caller};
 use tokio::task::LocalSet;
 
 use crate::{FORM_RECORD, PersonCore, PersonService, build_over};
