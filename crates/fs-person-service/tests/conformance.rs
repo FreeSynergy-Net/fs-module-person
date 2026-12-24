@@ -12,7 +12,7 @@ use common::{seeded, serve_service};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_module::conformance::run_conformance;
 use fs_kernel_module::{
-    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify, read_commands,
+    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, ModuleCatalog, Sample, Verify,
 };
 use fs_kernel_types::CheckedName as _;
 use fs_person_service::{COMMAND_CREATE, COMMAND_PROFILE_CREATE, FORM_ROWS, PROVIDER};
@@ -81,14 +81,15 @@ impl FormSourceFixture for Person {
     }
 
     fn commands(&self) -> Vec<DeclaredCommand> {
-        read_commands(commands_json(), |key| {
-            if key == COMMAND_CREATE || key == COMMAND_PROFILE_CREATE {
-                CommandKind::Set
-            } else {
-                CommandKind::Record
-            }
-        })
-        .unwrap()
+        ModuleCatalog::parse(commands_json())
+            .unwrap()
+            .declared_commands(|key| {
+                if key.as_str() == COMMAND_CREATE || key.as_str() == COMMAND_PROFILE_CREATE {
+                    CommandKind::Set
+                } else {
+                    CommandKind::Record
+                }
+            })
     }
 
     /// Only the create: the suite sends no revision, so a call of an `expect: required` command (update, delete) is not a sample
@@ -131,7 +132,8 @@ async fn the_suite_of_module_v1_passes_on_the_person_service() {
 /// the declared file says so for exactly update, delete and the kind change (a mutation of the file would make the rule skip).
 #[test]
 fn the_declared_commands_make_rule_11c_run() {
-    let required: Vec<String> = read_commands(commands_json(), |_| CommandKind::Record)
+    let required: Vec<String> = ModuleCatalog::parse(commands_json())
+        .map(|catalog| catalog.declared_commands(|_| CommandKind::Record))
         .unwrap_or_default()
         .into_iter()
         .filter(|c| c.expect.is_required())

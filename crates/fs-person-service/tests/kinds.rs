@@ -14,7 +14,7 @@ use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::module::{
     Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Verdict,
 };
-use fs_kernel_module::{CommandKind, check_kind_names, check_sets, read_commands, read_kinds};
+use fs_kernel_module::{CommandKind, ModuleCatalog, check_kind_names, check_sets};
 use fs_person::{
     PersonRepo, Row as ListRow, SampleRepo, sample_anchor, sample_profiles, type_registry,
 };
@@ -26,8 +26,9 @@ const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 
 #[test]
 fn the_people_kind_keeps_the_kit_rows() {
-    let all = read_kinds(COMMANDS).unwrap();
-    let commands = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
+    let catalog = ModuleCatalog::parse(COMMANDS).unwrap();
+    let all = catalog.declared_kinds();
+    let commands = catalog.declared_commands(|_| CommandKind::Record);
     // The catalog holds the hand-written `people` kind and the hosted kind sheet `profile` (step 1f); the rows below are the
     // hand-written one's (the host proves the sheet's own words).
     let names: Vec<String> = all.iter().map(|k| k.kind.to_string()).collect();

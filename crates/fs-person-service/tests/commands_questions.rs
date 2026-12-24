@@ -1,8 +1,8 @@
 //! A delete without a revert asks, with the name of the record, in both languages (`catalog/commands.json` and the words of `texts/`).
 //!
-//! Pattern: Contract test – the declaration is read by `fs_kernel_module::read_commands`; the words of `texts/` are what it must agree with.
+//! Pattern: Contract test – the declaration is read by `fs_kernel_module::ModuleCatalog::parse`; the words of `texts/` are what it must agree with.
 
-use fs_kernel_module::{Access, CommandKind, read_commands};
+use fs_kernel_module::{Access, CommandKind, ModuleCatalog};
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
@@ -15,10 +15,9 @@ fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
 
 #[test]
 fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
-    for c in read_commands(include_str!("../../../catalog/commands.json"), |_| {
-        CommandKind::Record
-    })
-    .unwrap()
+    for c in ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .unwrap()
+        .declared_commands(|_| CommandKind::Record)
     {
         let asks = c.access == Some(Access::Delete) && c.revert.is_none();
         assert_eq!(

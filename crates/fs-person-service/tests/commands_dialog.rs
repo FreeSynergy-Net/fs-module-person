@@ -1,11 +1,11 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
-//! Pattern: Contract test – the file is read as plain JSON and by `fs_kernel_module::read_commands` (the reader of the host; names and
+//! Pattern: Contract test – the file is read as plain JSON and by `fs_kernel_module::ModuleCatalog::parse` (the reader of the host; names and
 //! types as in the contract of fs-kernel-interfaces `fs-kernel-module`), the argument lists of the service and the words of `texts/` are the truth it must agree with.
 
 use std::collections::BTreeSet;
 
-use fs_kernel_module::{Access, CommandKind, ParamKind, read_commands};
+use fs_kernel_module::{Access, CommandKind, ModuleCatalog, ParamKind};
 use fs_kernel_types::CheckedName as _;
 use fs_person_service::{CREATE_ARGS, DELETE_ARGS, FACTS_ARGS, UPDATE_ARGS};
 use serde_json::Value;
@@ -194,8 +194,10 @@ fn kind_of(key: &str) -> CommandKind {
 
 #[test]
 fn the_reader_of_the_host_reads_the_same_declaration() {
-    // `fs_kernel_module::read_commands` is what the host calls; what it makes of the file must be what the module declares
-    let read = read_commands(include_str!("../../../catalog/commands.json"), kind_of).unwrap();
+    // `fs_kernel_module::ModuleCatalog::parse` is what the host calls; what it makes of the file must be what the module declares
+    let read = ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .unwrap()
+        .declared_commands(|key| kind_of(key.as_str()));
     let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(
         keys,
@@ -285,7 +287,10 @@ fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
 
 #[test]
 fn every_parameter_has_a_label_word_in_both_languages() {
-    for c in read_commands(include_str!("../../../catalog/commands.json"), kind_of).unwrap() {
+    for c in ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .unwrap()
+        .declared_commands(|key| kind_of(key.as_str()))
+    {
         for p in &c.params {
             let w = p
                 .label

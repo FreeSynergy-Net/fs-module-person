@@ -11,7 +11,7 @@ mod crud_common;
 use std::collections::BTreeSet;
 
 use crud_common::{create, id_of, rewrite, update};
-use fs_kernel_module::{CommandKind, DeclaredCommand, read_commands};
+use fs_kernel_module::{CommandKind, DeclaredCommand, ModuleCatalog};
 use fs_kernel_types::CheckedName as _;
 use fs_person::ProfileRepo;
 use fs_person_service::COMMAND_UPDATE;
@@ -19,10 +19,9 @@ use serde_json::Value;
 
 /// The profile commands of `catalog/commands.json` as the host reads them.
 fn declared() -> Vec<DeclaredCommand> {
-    read_commands(include_str!("../../../catalog/commands.json"), |_| {
-        CommandKind::Record
-    })
-    .unwrap()
+    ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .unwrap()
+        .declared_commands(|_| CommandKind::Record)
 }
 
 /// The field of the record a parameter sets, as the host reads it: the declared `field`, else its own name.
