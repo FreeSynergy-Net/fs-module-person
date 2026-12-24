@@ -17,7 +17,6 @@ use fs_rpc::Underway;
 
 use crate::ai_handlers::{AiCreate, AiRename, AiSetModel, AiSetRole, AiSetTransport};
 use crate::facts_handler::Facts;
-use crate::forms::refuse;
 use crate::me_create::MeCreate;
 use crate::names_find_handler::NamesFind;
 use crate::names_get_handler::NamesGet;
@@ -53,7 +52,7 @@ impl<R> Unit<R> {
         self.underway
             .run_to_end(write)
             .await
-            .unwrap_or_else(|e| Err(refuse("internal", 500, format!("the write: {e}"))))
+            .unwrap_or_else(|e| Err(crate::forms::broken(&format!("the write: {e}"))))
     }
 }
 
