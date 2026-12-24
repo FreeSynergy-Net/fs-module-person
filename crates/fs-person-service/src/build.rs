@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use fs_objects::TursoStore;
 use fs_person::{PersonRepo, PersonStore};
-use fs_rpc::{NeighbourRead, NoPermits, Start, prepare_data_dir};
+use fs_rpc::{NeighbourRead, NoPermits, Start};
 
 use crate::core::PersonCore;
 use crate::owner::Owner;
@@ -26,7 +26,7 @@ use crate::service::PersonService;
 /// # Errors
 /// The data folder is not private to this user or cannot be made, the store does not open, or as [`build_over`].
 pub async fn build(start: &Start) -> io::Result<PersonService<PersonStore<TursoStore>>> {
-    let data = prepare_data_dir(start.data())?;
+    let data = start.data().path();
     let store = TursoStore::open(data.join("objects.db"))
         .await
         .map_err(io::Error::other)?;

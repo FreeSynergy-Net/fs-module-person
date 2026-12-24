@@ -21,7 +21,7 @@ use fs_kernel_interfaces::module::{
     StepRef,
 };
 use fs_kernel_interfaces::object::{ConditionMaker, Handlers, Registry};
-use fs_kernel_module::{CommandKind, declaration, read_commands};
+use fs_kernel_module::{CommandKind, ModuleCatalog, declaration};
 use fs_kernel_service_kit::feed::Feeds;
 use fs_kernel_types::Utc;
 use fs_person::PersonRepo;
@@ -60,18 +60,20 @@ pub struct PersonCore<R> {
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
 fn declared() -> Declaration {
     // the commands on the whole set (the two creates) are `Set`, every other one works on one record: `expect: required` is for a record only
-    let commands = read_commands(include_str!("../data/commands.json"), |key| {
-        if key == COMMAND_CREATE
-            || key == COMMAND_PROFILE_CREATE
-            || key == COMMAND_ME_CHOOSE
-            || key == COMMAND_AI_CREATE
-        {
-            CommandKind::Set
-        } else {
-            CommandKind::Record
-        }
-    })
-    .expect("the embedded commands.json reads");
+    let commands = ModuleCatalog::parse(include_str!("../data/commands.json"))
+        .expect("the embedded commands.json reads")
+        .declared_commands(|key| {
+            let key = key.as_str();
+            if key == COMMAND_CREATE
+                || key == COMMAND_PROFILE_CREATE
+                || key == COMMAND_ME_CHOOSE
+                || key == COMMAND_AI_CREATE
+            {
+                CommandKind::Set
+            } else {
+                CommandKind::Record
+            }
+        });
     declaration(&commands).expect("the embedded commands.json declares every command completely")
 }
 
