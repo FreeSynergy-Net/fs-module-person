@@ -263,6 +263,7 @@
       },
       "label": "person.cmd.facts",
       "object": "Person",
+      "params": [],
       "seat_only": true
     },
     {
@@ -333,6 +334,7 @@
       },
       "label": "person.cmd.people-get",
       "object": "Person",
+      "params": [],
       "reads": "get"
     },
     {
@@ -566,6 +568,7 @@
   "kinds": [
     {
       "ai_access": "no",
+      "extends": [],
       "fields": [
         {
           "basic": "text",
@@ -735,5 +738,5 @@
   },
   "rights": "owner-only",
   "scope": "own-contract",
-  "version": "0.9.0"
+  "version": "0.9.1"
 }

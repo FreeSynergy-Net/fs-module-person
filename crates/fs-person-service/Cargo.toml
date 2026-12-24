@@ -22,9 +22,9 @@ default = ["maker"]
 maker = []
 
 [dependencies]
-fs-person = { path = "../fs-person", version = "0.9.0", registry = "freesynergy" }
+fs-person = { path = "../fs-person", version = "0.9.1", registry = "freesynergy" }
 # The AI section of an AI actor: its settings, its catalogs (data) and its seed.
-fs-person-ai = { path = "../fs-person-ai", version = "0.9.0", registry = "freesynergy" }
+fs-person-ai = { path = "../fs-person-ai", version = "0.9.1", registry = "freesynergy" }
 # Versions from the registry `freesynergy` (ADR 0093, workflow bibliothek-fassung): taken by a range `0.N`, no `git`, no `rev`.
 fs-rpc = { version = "0.17.0", registry = "freesynergy" }
 # The measured caller of a connection (sealed type; fs-rpc 0.17 no longer re-exports it).

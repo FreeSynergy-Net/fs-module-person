@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.9.1
+
+- Changed (release pipeline; AI help, Claude Sonnet 5.5): the pin: the workflows (`check`, `release`, `semver`, `windows`) call the tool at the round commit `4e2217bd`, whose `fs-blueprint` reads the `projections` field of `commands.toml`. The release run of the tag v0.9.0 stopped at the package step on that field ("unknown field `projections`"), so 0.9.0 was never packaged; 0.9.1 is the same code, version and pin only.
+
 ## 0.9.0
 
 AI-written (Claude Sonnet 5.5, c2). What RUNS in this release: the `fs-person-service` program serves the old `PersonService` over the `PersonStore`, now on the rpc 0.17 family (the installer route and the settings service need it), with the typed catalog, the owner client removed from this crate and the checked private data folder. The hybrid code (kind sheets and native words on the object host) is PRESENT in the tree and tested, but NOT served by this release: its wiring in `serve.rs` and the removal of the old path come in a later release. The entries under "Present, not served by this release" describe that code and are not behaviour of the running service.
