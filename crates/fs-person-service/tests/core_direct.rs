@@ -134,7 +134,7 @@ async fn strangers() {
         assert_eq!(page.total, None, "{scope:?}");
     }
     // the positive control: the owner's own account gives its one record and says it answered `PersonFacts`, so the empty pages above
-    // are the scope's doing and not a form that answers nothing at all (a mutant that drops the known-person check fails here too)
+    // are the scope's doing and not a form that answers nothing at all (a mutant that drops the known-person check fails in the loop above; this control proves the form can answer)
     let me = repo.me().await.unwrap().expect("the birth made me");
     let mut q = query("single-record@1.3.0");
     q.scope = format!("facts:{}", me.person_ref().id.canonical());

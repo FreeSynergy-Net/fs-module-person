@@ -57,13 +57,12 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refu
     Refusal::from_wire(kind, status, &detail.into(), None)
 }
 
-/// A store that fails or holds something that is no anchor: told with its words, never guessed.
+/// A store that fails or holds something that is no anchor: the refusal is the `internal` of the contract, which carries no detail
+/// whoever builds it (review C-6: a neighbour never reads the store's words); the real cause goes to the log of the module, where
+/// its owner reads it.
 pub(crate) fn broken(e: &impl std::fmt::Display) -> Refusal {
-    refuse(
-        "internal",
-        500,
-        format!("the store of the module failed: {e}"),
-    )
+    eprintln!("fs-person-service: the store of the module failed: {e}");
+    refuse("internal", 500, "")
 }
 
 /// The store of this module has an owner that is no person of this module: a named state, not an internal fault (409).
@@ -81,5 +80,21 @@ pub(crate) fn birth_broken(e: &fs_objects::Error) -> Refusal {
             "the store of the module already has another owner",
         ),
         other => broken(other),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use fs_kernel_interfaces::object::Keyed as _;
+
+    use super::*;
+
+    /// The `internal` refusal of a failing store says nothing of the cause: a neighbour must not read the store's words (a path, a
+    /// table, a SQL text) in `detail` (review C-6). The contract drops the detail of `internal`; this row catches a change of that.
+    #[test]
+    fn a_store_failure_is_told_without_the_words_of_the_store() {
+        let refusal = broken(&"no such table: profiles in /home/owner/private/objects.db");
+        assert_eq!(refusal.kind().key(), "internal");
+        assert_eq!(refusal.detail(), "");
     }
 }
