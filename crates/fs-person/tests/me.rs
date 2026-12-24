@@ -155,3 +155,36 @@ async fn a_person_that_is_no_anchor_is_an_error_not_an_owner() {
         OwnerProblem::UNREACHABLE
     );
 }
+
+/// Owner circle (Advisor1, 24.12.): the birth of "me" is once-only and atomic. Of several parallel creates, each with its own
+/// anchor, exactly ONE wins (`new`); every other answer carries the winner's anchor, never a second owner and never an overwrite;
+/// afterwards the store holds that one anchor and a further create says "already there" (`new == false`).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn parallel_births_of_me_make_exactly_one_owner() {
+    let me = std::sync::Arc::new(StoreMe(store().await));
+    let anchors: Vec<Anchor> = (0..8).map(|_| Anchor::new()).collect();
+    let tasks: Vec<_> = anchors
+        .iter()
+        .cloned()
+        .map(|a| {
+            let me = me.clone();
+            tokio::spawn(async move { me.create_me_as(a).await.unwrap() })
+        })
+        .collect();
+    let mut made = Vec::new();
+    for t in tasks {
+        made.push(t.await.unwrap());
+    }
+    let winners: Vec<_> = made.iter().filter(|c| c.new).collect();
+    assert_eq!(winners.len(), 1, "exactly one birth wins: {made:?}");
+    let owner = me.me().await.unwrap().expect("the winner is stored");
+    assert_eq!(owner, winners[0].anchor, "the stored owner is the winner's");
+    assert!(
+        made.iter().all(|c| c.anchor == owner),
+        "every answer names the one owner"
+    );
+    let again = me.create_me_as(Anchor::new()).await.unwrap();
+    assert!(!again.new, "afterwards it is already set up");
+    assert_eq!(again.anchor, owner);
+    assert_eq!(me.me().await.unwrap(), Some(owner));
+}
