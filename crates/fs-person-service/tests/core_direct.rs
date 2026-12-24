@@ -6,7 +6,8 @@
 use std::sync::Arc;
 
 use fs_kernel_interfaces::module::{
-    Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, admit_revert,
+    Actor, Applied, Caller, ChangesQuery, Context, ModuleCore, ModuleRead, PageQuery, TargetType,
+    admit_revert,
 };
 use fs_kernel_interfaces::object::{Command, Keyed as _, Stamped};
 use fs_kernel_types::{CheckedName as _, CommandKey, KindName, Utc};
@@ -106,6 +107,32 @@ async fn narrower() {
         "unknown-form",
         "tiles is no form of this module"
     );
+}
+
+/// The facts form asked straight at the core by the owner: a scope that names no person of this module (an unknown account, a
+/// profile id, a malformed id, no scope) gives the EMPTY page, so nobody learns which it was (review C-7; the door is covered in `hybrid_person_facts.rs`).
+#[tokio::test(flavor = "current_thread")]
+async fn the_facts_form_gives_a_stranger_scope_an_empty_page() {
+    LocalSet::new().run_until(strangers()).await;
+}
+
+async fn strangers() {
+    let (core, cx, _repo) = core().await;
+    core.apply(&birth(&cx)).await.unwrap();
+    for scope in [
+        "facts:urn:uuid:00000000-0000-0000-0000-0000000000aa",
+        "urn:uuid:00000000-0000-0000-0000-0000000000aa",
+        "facts:not-an-id",
+        "facts:",
+        "",
+    ] {
+        let mut q = query("single-record@1.3.0");
+        scope.clone_into(&mut q.scope);
+        q.source_type = Some(TargetType::parse("PersonFacts").expect("a type"));
+        let page = core.page(&cx, q).await.unwrap();
+        assert!(page.records.is_empty(), "no record for {scope:?}");
+        assert_eq!(page.total, None, "{scope:?}");
+    }
 }
 
 fn profile(n: u8, name: &str, describes: Option<&str>) -> Profile {
