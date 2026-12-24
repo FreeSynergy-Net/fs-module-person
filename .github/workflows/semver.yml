@@ -23,15 +23,22 @@ jobs:
       - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@4e2217bd432d86880f9c31b51dbae42766ab61ab
         with:
           cache-key: semver
+      - name: version of the tag
+        if: github.ref_type == 'tag'
+        # a tag run names the version it releases (the pinned semver gate refuses a tag run without it)
+        run: echo "TAG_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - name: semver fs-person
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4e2217bd432d86880f9c31b51dbae42766ab61ab
         with:
           package: fs-person
+          version: ${{ env.TAG_VERSION }}
       - name: semver fs-person-service
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4e2217bd432d86880f9c31b51dbae42766ab61ab
         with:
           package: fs-person-service
+          version: ${{ env.TAG_VERSION }}
       - name: semver fs-person-ai
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4e2217bd432d86880f9c31b51dbae42766ab61ab
         with:
           package: fs-person-ai
+          version: ${{ env.TAG_VERSION }}
